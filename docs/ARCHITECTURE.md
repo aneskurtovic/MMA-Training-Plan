@@ -49,3 +49,11 @@ Store the originally approved plan, the current prescription, occurrences and lo
 Enforce at most one active plan and non-overlapping approved ranges across the account, including concurrent approvals from two devices. Proposed implementation checks the athlete's local date on open, reconnect and the date boundary. Reconcile missed transitions in order. Repeating the check must never duplicate occurrences, archive the same plan twice or start a draft. If a scheduled cutover needs a materially different decision, request review. Do not delay independent logging while it is pending.
 
 Compute progress and summaries deterministically from stored dates, dispositions and actual logs. A late correction updates derived reports without rewriting a previously shared prompt. Keep weekly feedback optional and separate from actual attendance.
+
+## Calendar storage and reminders
+
+Migrate existing timed bookings as exact. Represent window, day and week placements explicitly through all reads, writes, validation, backup and sync. Keep timetable options separate from selected occurrences. Stable links between a weekly target, an occurrence and its log prevent double counting. Store recurring rules and expand the requested date range on demand so the current 364-day materialization limit does not restrict advance planning.
+
+Evaluate the same scheduling warnings for manual changes, AI previews and bulk actions. Never use placeholder midnight values to infer conflicts. Preserve the athlete's override for the specific reviewed change. Recheck the comparison if another device changes those records. Separate replay detection from an intentional second similar booking.
+
+Offer in-app prompts without requiring notification permission. For background delivery evaluate supported PWA push, explicit permission and account-scoped subscriptions. Recheck reminder eligibility before sending, deduplicate by athlete, reminder type and relevant period, and stop delivery after opt-out. A service worker alone cannot guarantee a wake-up at a specific time. No calendar OAuth scopes are needed.

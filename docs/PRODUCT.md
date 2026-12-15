@@ -50,6 +50,22 @@ The [onboarding design](UX-SPECIFICATION.md) proposes a minimum set of required 
 
 The [lifecycle](DOMAIN-MODEL.md) distinguishes agreed behavior from provisional rules for pausing, classifying missed work and evaluating priorities. See [flows F12–F17](USER-FLOWS.md) for examples.
 
+## Batch 04 · Calendar and weekly scheduling
+
+| Decision | First release |
+| --- | --- |
+| Navigation | Today for doing the work, Week for planning. Jump directly to any future week. Defer Month. |
+| Time precision | Support an exact time, a customizable window, any time on a chosen day, or a flexible session within a week. An exact start is always optional. |
+| Club attendance | Save fixed attendance, a full timetable to choose from, or both across clubs. Timetable entries remain options until selected. |
+| Flexible targets | A plan can require three MMA sessions in a week while leaving their dates open. Show the target, what is placed and what is completed separately. |
+| Life changes | Skip a session or replace it with another activity in a few taps. Keep the original for review. No cancellation form or explanation required. |
+| Add training | Start now, schedule for later or log something already done. Reuse saved and recent workouts, fulfil a flexible target, move a session or prepare an AI prompt. |
+| Athlete discretion | All scheduling warnings can be overridden. Show the old value, proposed value, reason and consequence. Preserve the choice to keep the old value. |
+| Calendar actions | Prioritize mobile move, copy and swap actions, including moving a day and copying a week. Drag-and-drop is a desirable enhancement. |
+| Rest | Recognize planned rest as following the plan. Distinguish active recovery, empty days, unavailability and a break. |
+| Reminders | Offer configurable opt-in reminders. Only suggest planning next week when it is unscheduled. Planning is available at any time, as far ahead as needed. Never require weekly confirmation. |
+| External calendars | No calendar integration, export, subscription or sync in the initial release. |
+
 ## Starting points for a plan
 
 Use these as examples during onboarding and in the AI brief. Allow the athlete to describe a different goal.
@@ -81,4 +97,4 @@ Make SYLAR an installable progressive web app (PWA). Keep normal browser access.
 
 ## Discovery sequence
 
-Batches 01–03 cover product identity, onboarding and training plans. Batch 04 covers the calendar and weekly scheduling. The [implementation handoff](IMPLEMENTATION-PLAN.md) records proposed defaults, outstanding questions, milestones and acceptance scenarios. A proposal in these documents is not evidence that the feature exists.
+Batches 01–04 cover product identity, onboarding, training plans and scheduling. Batch 05 covers workout structure. The [implementation handoff](IMPLEMENTATION-PLAN.md) records proposed defaults, outstanding questions, milestones and acceptance scenarios. A proposal in these documents is not evidence that the feature exists.

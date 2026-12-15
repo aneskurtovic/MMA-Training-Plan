@@ -66,13 +66,42 @@ For this fixture the saved request allows April 5–18, 2027 inclusive in Europe
 }
 ```
 
-- Require title, goal, inclusive bounds, commitment references, workouts and schedule. Allow optional phases and an optional event date within the plan. Use explicit local dates so a partial first week is unambiguous. If present, phases are ordered, named, in range and non-overlapping.
+- Require title, goal, inclusive bounds and arrays for commitment references, workouts and schedule. Arrays may be empty for a plan built entirely from weekly targets. Allow optional phases and an optional event date within the plan. Use explicit local dates so a partial first week is unambiguous. If present, phases are ordered, named, in range and non-overlapping.
 - For full AI programs, request a handbook and weekly guidance across the whole date range. Manual plans can begin with only a name, goal and dates. The proposed handbook uses plain text and an equipment list. Benchmarks and sources are optional. Never require nutrition content.
 - Proposed weekly boundaries are Monday–Sunday clipped to the plan dates. Weekly entries have a focus and priorities. Ensure coverage with no gaps or overlaps. Compute totals from expanded bookings, including confirmed commitments once. Ask for correction if output stops early. Do not require an activity every day.
 - Optional dated variations append a plain-text instruction to exactly one workout occurrence. If the reference is missing or ambiguous, request a distinct workout key. Use a separate workout for materially different sessions. Repeated occurrences cannot depend on live AI calculations or executable formulas.
-- A commitment reference points to an existing series or occurrence. Reuse actual dates with their exceptions. For unknown class times, supply pending aliases in the prompt. The proposed optional `plan.classSuggestions` array lets the AI return a time learned during the interview. An example entry is `{"alias":"class-tue","weekday":"tuesday","time":"19:00","minutes":75}`. Each entry must match exactly one pending alias in `commitments`. The athlete confirms the time and whether it continues beyond the plan. Location is optional. For a one-off selection use a specific local date instead of a weekday. If the suggestion is missing, resolve the alias manually before approval. Check the expanded schedule again. Never guess a continuing recurrence.
+- A commitment reference points to an existing series or occurrence. Reuse actual dates with their exceptions. For unconfirmed bookings, supply pending aliases in the prompt. The proposed optional `plan.classSuggestions` array lets the AI return a time learned during the interview. An example entry is `{"alias":"class-tue","weekday":"tuesday","time":"19:00","minutes":75}`. Each entry must match exactly one pending alias in `commitments`. The athlete confirms the selection and whether it continues beyond the plan. Time is optional. Location is optional. For a one-off selection use a specific local date instead of a weekday. If the suggestion is missing, resolve the alias manually before approval. Check the expanded schedule again. Never guess a continuing recurrence.
 - Each workout key is unique inside the draft. Resolve every schedule entry to one workout and one permitted place when specified. Allow a null place when no location is needed. Expand each listed date once. Use the planner's supported activity categories. Instructions are ordered plain text and can describe sets, rounds, rest or timed work. Coach-led sessions can use quick logging.
-- A plan can consist entirely of confirmed commitments. Reject a plan with no scheduled activity. A summary or a phase name alone cannot be followed in Today.
+- A program may consist entirely of weekly targets. An individually empty week can be intentional rest. A summary without any workouts, commitments, weekly targets or planned rest needs clarification.
+
+## Flexible scheduling in create and revise drafts
+
+Proposed field conventions for a schedule row or an explicit replacement. Keep existing dated examples valid. For a revision, keep the target identity and respect the approved date range.
+
+| Placement | Representation |
+| --- | --- |
+| Exact | Supply dates and a local `time` such as `19:00`. |
+| Window | Supply dates and a `window` with local `start` and `end`. Do not assign a start time inside it. |
+| Day | Supply dates and omit both time and window. |
+| Week | A `weekStart` from the plan's weekly guidance replaces the date fields. Omit time and window. Each such workout row represents one flexible session. |
+
+For a single replacement use `date` in place of the create row's `dates` array when dated. Reject mutually inconsistent precision fields. A saved club timetable is a source of allowed options. The optional `weeklyTargets` list records quantities and eligibility. The following fragment illustrates a single week, with two independent workouts and a target for three classes.
+
+```json
+{
+  "commitments": ["fixed-mon"],
+  "weeklyTargets": [
+    {"weekStart":"2027-04-12","activity":"club","discipline":"MMA","count":3,"included":["fixed-mon"],"options":["wed-mma","fri-mma","sat-mma"]}
+  ],
+  "schedule": [
+    {"workout":"gym-a","dates":["2027-04-13"],"window":{"start":"07:00","end":"10:00"},"optional":false},
+    {"workout":"gym-b","weekStart":"2027-04-12","optional":false}
+  ],
+  "restDates": ["2027-04-18"]
+}
+```
+
+Resolve the commitment and timetable aliases within the request and both workout keys against the full draft. A quantity is the total desired for the week. Count confirmed occurrences in that week once. This example leaves two class choices open. Never generate a booking for every option. Keep flexible session counts separate from distinct days until dates are known. Rest dates do not create workout records.
 
 ## Example B · Revise one session
 
@@ -123,9 +152,9 @@ Support selective profile enrichment from the first release. The proposed envelo
 ## Validation order
 
 1. Bound input size before parsing. Accept one JSON object, optionally inside a single fenced JSON block. Reject partial objects, surrounding prose, duplicate keys, unsupported fields and ambiguous types. Render strings as text.
-2. Validate the envelope and kind-specific fields, real dates, local 24-hour times, integer minutes, nonblank labels and bounded collections. Set numerical limits together with long-plan fixtures before freezing the schema. Limit expanded occurrences too.
-3. Resolve aliases in the correct account and request. Enforce range and scope. Expand the proposed schedule and compare intervals against each other and the entire current calendar, including independent sessions, exceptions and linked logs. Use half-open intervals so adjacent sessions can meet at a boundary.
-4. Block protected edits, unresolved references, duplicates and scheduling collisions. Warn on softer preferences such as exceeding the weekly target. Summarize total days, sessions, phases, changed commitments and all warnings.
+2. Validate the envelope and kind-specific fields, real dates, local 24-hour times when present, integer minutes, nonblank labels and bounded collections. Set numerical limits together with long-plan fixtures before freezing the schema. Limit expanded occurrences too.
+3. Resolve aliases in the correct account and request. Enforce range and scope. Expand the proposed schedule and compare known intervals against each other and the entire current calendar, including independent sessions, exceptions and linked logs. Use half-open intervals so adjacent sessions can meet at a boundary.
+4. Reject protected edits, invalid references and repeated identifiers. For distinct sessions that look duplicated, overlap, or conflict with preferences, show a warning with old and proposed values, the reason and an explicit override. Show unknown times as flexible. The AI cannot grant its own override. Summarize dated days, flexible work, sessions, phases and changed commitments.
 5. Compare current state again on approval. A material difference requires a new preview. Apply the complete accepted change once, preserving original values and logs. Rejecting a draft leaves all training records unchanged.
 
 For long plans, test repeat references first. If a chatbot still truncates results, design a staged multi-part review before supporting it. Never activate an incomplete plan silently.

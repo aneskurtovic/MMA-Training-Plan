@@ -15,12 +15,12 @@ Use Monday April 12 through Sunday April 18, 2027 in Europe/Sarajevo. The athlet
 | T03 | Complete F01 through a plain text assistant. Close and reopen SYLAR between copying and pasting. | Resume the request. Show four training days, two independent classes, zero duplicates and no bookings before approval. S02, S12. |
 | T04 | Deny clipboard permissions. Use manual selection and paste a single fenced JSON object. | Same validation and review as plain JSON. No clipboard read on page load. |
 | T05 | Try truncated text, an unknown version, duplicate keys, a backup, a wrong request, invalid dates, excessive expansion and script-like notes. | Reject unusable input without partial writes. Show safe correction details. Render any accepted notes as inert text. S09. |
-| T06 | Propose a gym workout Thursday 18:45–19:30, then try one ending exactly at 19:00. | Detect the first collision even if the class is outside the plan. Allow adjacent time intervals. |
+| T06 | Propose a gym workout Thursday 18:45–19:30, then try one ending exactly at 19:00. | Warn about the first collision across plan boundaries, offer an override, and allow adjacent intervals without warning. |
 | T07 | Log Monday after copying a prompt. Paste a revision moving it. Omit Saturday. | Block the logged edit. Preserve Monday's original and actual values. Saturday remains intact. S05, S10. |
 | T08 | Change Friday only, then repeat approval and reload. | One replacement and one approval receipt. All other sessions and recurring commitments survive. S06. |
 | T09 | Change the schedule from another device during review. Simulate a failed save and retry. | No blind overwrite or half-active plan. Show a fresh comparison before confirming changed effects. S04, S06. |
 | T10 | Reject an immediate camp replacement, then accept a valid one. | First action leaves the plan intact. Second archives the prior plan and activates exactly one camp. Preserve classes and logs. P02–P04. |
-| T11 | Complete the reference week, then log the optional Friday session for 20 minutes. | Actual time rises from 227 to 247 minutes. Required completion remains four of four. Sunday is neutral. |
+| T11 | Complete the reference week, then log the optional Friday session for 20 minutes. | Actual time rises from 227 to 247 minutes. Required completion remains four of four. Sunday counts as planned rest without adding a workout. |
 | T12 | Move a single class in a series, skip another, cross a daylight-saving change and finish the plan. | Exceptions survive, future classes keep their local hour and no new duplicates appear. P03, S03, S13. |
 | T13 | Install after loading online. Relaunch offline, log a shortened workout, close, reopen and reconnect. | For a verified local profile the log survives and syncs once. Otherwise offer explicit recovery. Never silently write to guest. S11. |
 | T14 | Switch from account A with pending changes to B. Attempt to open A's draft, including via cached screens. | B sees none of A's private content. Pending writes stay with A. P05. |
@@ -40,6 +40,14 @@ Use Monday April 12 through Sunday April 18, 2027 in Europe/Sarajevo. The athlet
 | T28 | Save or skip a weekly check-in and generate a follow-up brief. | Next week is available in both cases. Selected feedback appears once. No private notes or weight data without consent. P19. |
 | T29 | End a period with 43 of 48 required workouts completed. Repeat it, then choose a continuation from an archived program. | Report 89.6% required attendance and elapsed period separately. New drafts carry no logs, completion flags or duplicate classes. P20, P21. |
 | T30 | Build manually, copy a week containing an existing class, edit one workout and change a future goal. | The class appears once. The reusable template and past records stay unchanged. Show proposed future changes before applying. |
+| T31 | Create exact, window, day and week placements manually and via pasted JSON. Sync and restore. | No fabricated starts or early misses. A flexible-only plan can activate. P22. |
+| T32 | Choose three MMA sessions from five options including one fixed booking. Log a flexible session directly. | Update the remaining count once. Never count a class option or duplicate the fixed booking. P23. |
+| T33 | Move the gym session as in F20 and repeat through an AI revision. Test cancel, edit, override and retry. | Show old and new values and the 15-minute overlap. Saving anyway succeeds once. P24. |
+| T34 | Skip one club session. Replace another with an already completed run. | No mandatory reason. Show original versus actual. Record one run and no fabricated club attendance. P26. |
+| T35 | Plan beyond a year, move a day, swap workouts and copy a week with a fixed class. | Tap controls work without drag-and-drop. No artificial horizon or silent duplicate. P25. |
+| T36 | Show all five day states and train on an unavailable day. | States stay distinct. An override is offered. Rest adds no workout minutes. P24, P27. |
+| T37 | Test an empty, partly planned, fully planned and intentional rest week with reminders on and off. Plan after a reminder is queued. | Only an eligible unscheduled week receives a planning nudge. Suppress stale and duplicate alerts. Denied permission blocks nothing. P25, P28. |
+| T38 | Try Start now, Schedule later and Log past training with recent or saved workouts. | Each action opens the appropriate path. Only an actual log increases training time. P22, P23. |
 
 ## Verification layers
 

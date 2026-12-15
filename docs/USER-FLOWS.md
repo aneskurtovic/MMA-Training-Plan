@@ -56,20 +56,20 @@ After an online visit, the athlete launches the installed app at the gym. Today 
 
 ## F07 · Review the week
 
-On Sunday, show planned work, completed sessions, skips, extra sessions and actual time. A shortened workout is visible as completed with its actual duration. Rest days are neutral. Open any session to compare what was prescribed and what happened. Offer to build a new brief using a selected summary. Never send it automatically.
+On Sunday, show planned work, completed sessions, skips, extra sessions and actual time. A shortened workout is visible as completed with its actual duration. Credit planned rest separately from training sessions. Empty days are neutral. Open any session to compare what was prescribed and what happened. Offer to build a new brief using a selected summary. Never send it automatically.
 
 ## F08 · A club changes its timetable midweek
 
 An athlete has a fixed Monday class at one club and chooses two MMA classes from five at another. They pick Tuesday and Thursday this week. Only the three selected classes appear as commitments. The club cancels Thursday after Tuesday has been logged.
 
-1. The athlete marks Thursday as cancelled by the club. Keep the reason separate from a voluntary skip.
-2. Show possible replacements, including Friday. A Friday overlap with a gym session must be visible before the athlete chooses. No automatic reshuffling.
-3. The athlete can move the gym session, choose a different class or leave the gap. Recheck collisions and update this week only.
-4. Keep Tuesday's log, the other club and next week's choices intact. Proposed reporting keeps the cancelled occurrence for context without double-counting its replacement.
+1. Tap **Skip** or **Replace** on Thursday. A reason is optional.
+2. If replacing, choose another class or any activity, including something already done. Show the original and replacement together.
+3. For a Friday overlap, explain which booking conflicts and for how long. Allow the athlete to save anyway, edit or cancel without moving unrelated work.
+4. Keep Tuesday's log, the other club and next week's choices intact. Report the actual activity once and retain the original for comparison.
 
 ## F09 · Approve only part of what the AI learned
 
-The assistant learns about new home dumbbells, a preferred Sunday rest day and a one-week trip. The athlete approves the equipment, declines the permanent rest preference and confirms the trip's actual dates. Show the effect of these decisions on the proposed workouts. If the plan requires rejected equipment, resolve affected sessions before activation. On the next request the approved equipment is available, the rejected preference is absent and expired travel is excluded.
+The assistant learns about new home dumbbells, a preferred Sunday rest day and a one-week trip. The athlete approves the equipment, declines the permanent rest preference and confirms the trip's actual dates. Show the effect of these decisions on the proposed workouts. If the plan requires rejected equipment, show the affected sessions and let the athlete adjust them or accept the warning. On the next request the approved equipment is available, the rejected preference is absent and expired travel is excluded.
 
 ## F10 · Correct a past session or weight entry
 
@@ -89,7 +89,7 @@ An athlete creates a draft with a name, goal and dates. They select recurring cl
 
 ## F14 · Return after an interruption (proposed)
 
-An athlete missed Tuesday but actually attended. They log it retrospectively. A separate missed workout stays in place until they decide what to do. After a week away they preview shifting remaining sessions. A conflict with a future camp prevents that shift. They can resume on the original dates or request a revision without disturbing recorded work or the event date.
+An athlete missed Tuesday but actually attended. They log it retrospectively. A separate missed workout stays in place until they decide what to do. After a week away they preview shifting remaining sessions. The proposed shift overlaps a future camp. Show the affected dates and allow the athlete to override a session conflict, retain the original schedule or request a revision. A change to which primary plan is active requires an explicit cutover decision. The event date stays fixed unless the athlete changes it.
 
 ## F15 · Optional weekly check-in
 
@@ -102,3 +102,19 @@ After eight weeks, SYLAR shows completed versus planned sessions, actual hours, 
 ## F17 · Revise a goal during a plan
 
 In week three the athlete changes the objective and updates the remaining structure. Show changes to the handbook, priorities and future sessions alongside any conflicts. Keep historical plan details, logged results and independent classes intact. A goal edit alone does not regenerate workouts. A fresh AI draft is optional.
+
+## F18 · Plan as far ahead as needed
+
+From Week, jump several months ahead. Pick a fixed class, browse a second club's timetable and leave two strength sessions flexible. Save without choosing exact times. Later give one workout a morning window and leave the other open. No weekly unlock, recurring planning wizard or end-of-week approval is required.
+
+## F19 · Train spontaneously
+
+Tap **Add training**. Choose **Start now**, **Schedule later** or **Log past training**. The athlete can fulfil a remaining weekly target, repeat a recent workout, open a saved one, move an upcoming workout, add a new activity or copy a prompt for a new workout. Finishing a flexible workout removes the open slot and creates one dated log. Extra activity stays visible even when no target applies.
+
+## F20 · Override a warning
+
+The athlete moves Thursday gym from 08:00–08:45 to 19:00–19:45. Class begins at 19:30. SYLAR displays both gym times and “Overlaps your class by 15 minutes.” **Keep original** leaves both bookings untouched. **Save anyway** keeps both at the athlete's chosen times. Retrying after a connection error cannot create a third booking.
+
+## F21 · Return to an unscheduled week
+
+The athlete opted into planning reminders. If the coming week is unscheduled, offer a shortcut to that week. Dismissal changes nothing. If the athlete already planned ahead, suppress the nudge. The athlete can schedule further ahead, log now or ignore planning entirely.

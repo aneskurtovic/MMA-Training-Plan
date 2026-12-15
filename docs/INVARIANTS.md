@@ -27,12 +27,19 @@ These are requirements for the proposed product. They do not describe the test c
 | P19 | A weekly check-in is optional. | Skipping F15 never changes attendance or locks future weeks. |
 | P20 | Copies and continuations start fresh. | Repeating an archived plan creates no duplicate log, completion flag or independent booking. |
 | P21 | Calendar completion and adherence are separate measures. | A plan can reach its end with missed work. Its report shows the actual results. |
+| P22 | Time of day is optional for all sessions. | F18 saves exact, window, day and week work without fabricating timestamps. |
+| P23 | One activity earns credit only once toward its weekly target. | One fixed and two chosen classes fill three slots, even if the timetable contains five. |
+| P24 | The athlete can override all scheduling warnings. | F20 shows old and new values, overlap and consequence. Saving anyway preserves the reviewed choice. |
+| P25 | Planning is never gated by a weekly confirmation, planning horizon or reminder permission. | F21 allows immediate logging even with no planned weeks. |
+| P26 | Skip and replace require no cancellation workflow. | F08 preserves the original session and credits the actual activity once. |
+| P27 | Planned rest, active recovery, empty days, unavailability and breaks are distinct. | Following a rest day is recognized without inflating workouts or time. |
+| P28 | The weekly planning nudge is opt-in and only applies to an unscheduled week ahead. | Scheduling ahead suppresses the corresponding reminder. |
 
 ## Proposed safeguards to verify during design
 
 | ID | Rule | Acceptance example |
 | --- | --- | --- |
-| S01 | Unknown schedule details remain unknown. | Reporting two classes per week creates zero dated bookings until the athlete confirms times. |
+| S01 | Unknown schedule details remain unknown. | A target of two weekly classes creates zero dated bookings until the athlete chooses the days or attends. |
 | S02 | A recurring occurrence can contribute to a plan exactly once. | A plan references an existing Tuesday class. Today shows one class and logging it counts once. |
 | S03 | The time horizon of a change is explicit. | One Friday off leaves future Fridays untouched. A six-week preference does not silently become a permanent rule. |
 | S04 | Approval covers only the changes the athlete reviewed. | A new booking on another device triggers revalidation before applying a draft. A changed result requires another review. |
@@ -44,4 +51,4 @@ These are requirements for the proposed product. They do not describe the test c
 | S10 | A revision changes only explicitly identified targets within the request. | F05 omits Saturday. Saturday is untouched. |
 | S11 | SYLAR keeps device saves and confirmed account sync distinguishable. | F06 shows a pending log until the server acknowledges the write. Switching accounts cannot transfer it. |
 | S12 | Availability never implies a booking. | Seven available mornings and a four-day target produce no automatic seven-day commitment. |
-| S13 | Each plan occurrence has one date, local time and time zone after scheduling. | A weekly 19:00 class stays at 19:00 local time across a clock change. Ambiguous times require resolution. |
+| S13 | Each placement retains its chosen precision and local time zone. | A weekly 19:00 class stays at 19:00 local time across a clock change. Ambiguous times require resolution. |

@@ -44,7 +44,7 @@ After one month, show a short summary of current sports, priorities and commitme
 | Week | See bookings and completion by day | Add, move or skip once. Distinguish optional, fixed, completed and missed using text as well as color. |
 | Plan | See the current week, phase, goal and remaining duration | Start a new draft, review upcoming changes or view past plans. Camp adds event countdown and phase emphasis. |
 | AI planning | Review and copy the prompt | Resume a pending request, paste the response or return to the app later. Keep text fields usable without clipboard permissions. |
-| Draft review | Accept after inspecting the full date range | Edit, reject or copy a correction request. Show additions, replacements, future cancellations, repeated commitments and conflicts. Explain why acceptance is blocked. |
+| Draft review | Accept after inspecting the full date range | Edit, reject or copy a correction request. Show additions, replacements, future cancellations, repeated commitments and conflicts. Offer overrides for scheduling warnings. Explain any invalid draft fields separately. |
 | Guided session | Check off ordered instructions with sets, rounds, timings or notes | Resume after interruption, open existing timers or quick-log a shortened workout. Checking every block is optional. |
 | Quick log | Confirm actual duration and effort | Notes, unplanned session or edit previous log. No requirement to enter individual sets for a coach-led class. |
 | Progress | Compare the week with the plan | Open individual sessions, browse history or choose a summary for a new prompt. |
@@ -66,3 +66,25 @@ After one month, show a short summary of current sports, priorities and commitme
 - **Edit preview** shows what changes, from when, and what remains untouched. Keep a single-session edit local by default. Surface overlaps and equipment issues beside the affected dates.
 - **Weekly review** invites a quick check-in with optional notes. Keep the next week accessible without a response.
 - **Completion report** separates training results from calendar progress. Offer a fresh plan with AI, repeat, continue from history or return to independent tracking. An early replacement opens an archive summary without claiming the athlete finished the program.
+
+## Calendar interactions
+
+- **Today** shows exact bookings in order, windows by label and anytime sessions in a separate group. Offer this week's flexible work without implying it is due today.
+- **Week** shows seven days, weekly goals, flexible sessions and a way to choose from each club timetable. Let the athlete jump to any week and plan immediately. No Month screen or external calendar integration at launch.
+- **Add training** starts with **Start now**, **Schedule later** or **Log past training**. Reuse recent sessions, templates, club options and open targets. Keep the manual path fast and the AI prompt path optional.
+- **Move, copy or swap** uses tap-accessible actions. Show affected dates, current and proposed values and a warning for any conflicts. Support moving a day or copying a week with one preview. For repeated sessions, choose this occurrence, this and future occurrences, or the series. Preserve existing logs and one-off exceptions. Drag-and-drop is an enhancement.
+- **Skip or replace** works directly on one session. A reason is optional. Replacement can be a different activity already done. Retain the original and count actual work once.
+
+| Day state | Meaning |
+| --- | --- |
+| Planned rest | Recognize following the program without adding a workout or minutes. |
+| Active recovery | An actual session that can be followed and logged. |
+| Empty | Nothing scheduled. Neutral. |
+| Unavailable | A personal constraint the athlete can override. |
+| Training break | A deliberate interruption with its own date range. |
+
+## Reminders
+
+Offer separate opt-ins for a morning briefing, upcoming sessions, unresolved logs, planning the coming week, weekly review, phase transitions, plan ending and weight logging. Let the athlete choose timing or turn each off. No exact-time alert for a flexible session unless the athlete chooses a reminder time.
+
+For weekly planning, suggest at most one reminder when the next week is unscheduled. Proposed interpretation is no dated sessions, confirmed classes or intentional rest or break plan. A flexible-only week may receive a nudge. A partly scheduled week receives none. Suppress stale reminders if the athlete has since planned the week. Dismissing a reminder, denying permission or leaving every day flexible never blocks use.

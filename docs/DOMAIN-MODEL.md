@@ -17,10 +17,38 @@ The central distinction is between **what usually happens**, **what the athlete 
 | Phase | Optional named interval within a plan, with a focus the athlete can understand. |
 | Camp | A plan organized around a competition date. Reuses the same calendar, sessions and logging model. |
 | Workout | Reusable ordered instructions for a session. Preserve enough detail for the athlete to follow it at the gym. |
-| Session | One dated training intention with original and current details. Can belong to a plan or stand alone. |
+| Weekly target | A quantity and qualifying activity or workout for a particular week. It can be met by existing commitments, newly placed sessions or matching logs. |
+| Session | One training intention with original and current details. Can belong to a plan or stand alone. Placement can be as broad as a week. |
 | Log | Actual duration, effort, notes and optional link to a session. Independent of later plan changes. An extra session can have a log alone. |
 | Planning request | Saved scope, allowed aliases and baseline for checking a reply. Separate from a live plan. |
 | Draft | Proposed plan or changes awaiting validation and approval. Never contributes to weekly counts. |
+
+## When a session happens
+
+| Placement | Example | Calendar rule |
+| --- | --- | --- |
+| Exact | Tuesday 19:00, 75 minutes | Compare actual intervals for overlap. Adjacent sessions can meet at a boundary. |
+| Window | Tuesday between 07:00 and 10:00 | User-defined window or editable preset. A workout needs a suitable gap, not the entire window. Flag a possible timing issue if it cannot fit. |
+| Day | Tuesday, anytime | Show on Tuesday without an hour. Do not infer midnight or reserve the whole day. |
+| Week | Once this week | Keep visible in Week until placed or completed. No fabricated day or exact start. |
+
+Changing placement preserves identity. A flexible workout can go straight from Week to a log dated today. Removing a date returns it to the same week's flexible list. A completed log needs a training date, never an exact start. Apply the original time zone to local boundaries. Don't mark work missed while its available period is still open.
+
+### Counting one weekly target
+
+A club offers five classes. The athlete wants three and already attends a fixed Monday class. They select Wednesday, attend Monday and leave the third slot open.
+
+| State | Count |
+| --- | --- |
+| Completed | 1 of 3 |
+| Scheduled and still to do | 1 |
+| Flexible and still to place | 1 |
+
+The five options add zero sessions. The Monday class and log fulfil one slot together. If the athlete attends a different qualifying class on Saturday, let them link that log to the flexible slot. A fourth attendance adds training time without increasing the original target. Moving one booking changes placement only. Skipping one leaves its intended activity visible. Proposed scoring for a different replacement activity is to credit the actual activity and show the original target separately.
+
+### Calendar warnings
+
+For a possible duplicate booking, overlapping exact sessions, equipment mismatch, unavailable day, recovery concern or workload preference, show the comparison before saving. Allow **Keep original**, **Edit** or **Save anyway**. A warning informs the athlete and does not block scheduling. Retrying the same save cannot create another record. Deliberately choosing two similar sessions is different from replaying a save. Account ownership, valid payloads, protected history and one active primary plan remain data rules. A scheduling override never authorizes the AI to change those rules.
 
 ## Scope of athlete edits
 
@@ -56,7 +84,7 @@ A plan running through May 31 can be followed by a plan starting June 1. Startin
 ## Proposed rules for unresolved cases
 
 - **Priority.** Start with required and optional. Extra work adds time. Completing the required work meets the target. Keep a third recommended tier open for discussion.
-- **Missed sessions.** Treat an unlogged session after its local date as awaiting review. Offer to log retrospectively, leave missed, record a reason, reschedule or request a shorter alternative. Distinguish a club cancellation. No reason is required. Preserve the original date when moving a session.
+- **Missed sessions.** Treat unlogged work as awaiting review after its day or flexible week ends. Offer to log retrospectively, leave missed, record a reason, reschedule or request a shorter alternative. A club cancellation can use the same quick skip or replacement action. No reason is required. Preserve the original date when moving a session.
 - **Pause.** Suspend upcoming plan-only work. Keep independent bookings visible. On return offer to follow the original calendar, shift eligible remaining dates after preview, revise with AI or stop early. Check collisions with upcoming plans. Never silently shift an event or its countdown.
 - **Completion.** Show the report after the last local day regardless of adherence. Present elapsed time separately from sessions completed. If no required sessions were due, show the counts without a percentage. Recompute when the athlete corrects history.
 
