@@ -33,6 +33,13 @@ Use Monday April 12 through Sunday April 18, 2027 in Europe/Sarajevo. The athlet
 | T21 | Paste F09 suggestions, decline a preference, approve equipment and set travel dates. Retry approval. | Only approved changes persist once. Temporary data expires and a rejected dependency requires review. P11. |
 | T22 | Edit an earlier workout, backdate a weigh-in and change display units without an active plan. | Weekly totals and trend recalculate. Preserve the original plan and latest reading. Weight remains excluded from prompts by default. P12, P13. |
 | T23 | Simulate background sync during an inactive month. Test a visit just before and at the threshold, plus a review deferral. | Offer review at the threshold. Keep existing training accessible and prevent repeated prompts on every screen. P14. |
+| T24 | Import a full eight-week program, then omit its last week in a second fixture. | The full plan opens in week eight without AI. Incomplete output receives a correction request before approval. P16. |
+| T25 | Approve consecutive plans, try a one-day overlap, cross the boundary on two devices and reopen. | No overlap or duplicate transition. A draft remains inert. Independent classes survive. P02, P17. |
+| T26 | Leave Tuesday unlogged, open Wednesday and later record Tuesday's actual duration. | No automatic move. The correct week's attendance and time update once. P18. |
+| T27 | Preview a shift after a break that would move work into a scheduled camp. | Show the collision and preserve the event date, completed history and current schedule until resolved. Proposed pause behavior. |
+| T28 | Save or skip a weekly check-in and generate a follow-up brief. | Next week is available in both cases. Selected feedback appears once. No private notes or weight data without consent. P19. |
+| T29 | End a period with 43 of 48 required workouts completed. Repeat it, then choose a continuation from an archived program. | Report 89.6% required attendance and elapsed period separately. New drafts carry no logs, completion flags or duplicate classes. P20, P21. |
+| T30 | Build manually, copy a week containing an existing class, edit one workout and change a future goal. | The class appears once. The reusable template and past records stay unchanged. Show proposed future changes before applying. |
 
 ## Verification layers
 

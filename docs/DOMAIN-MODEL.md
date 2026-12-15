@@ -34,19 +34,31 @@ The central distinction is between **what usually happens**, **what the athlete 
 
 The athlete can edit each category at any time. AI drafts never edit past training. When duration or scope is unclear, leave the suggestion pending for clarification. Save no permanent default merely because it applied this week.
 
-## Proposed lifecycle
+## Plan content
+
+Store a plan's handbook, optional phases and weekly focus separately from actual training. A scheduled occurrence points to a specific prescription. Reuse a workout across dates and apply a dated variation for progression or a one-off exception. A change to one occurrence cannot silently rewrite the template, other occurrences or a completed log. A weekly check-in belongs to the athlete and the relevant week. It is optional, including at the end of a plan.
+
+## Plan lifecycle
 
 | Event | Athlete-visible effect |
 | --- | --- |
 | Prepare or revise a draft | Existing Today and weekly totals stay as they were. |
 | Approve an immediate start | Activate the new plan and archive any replaced plan in one operation. Show the outgoing future entries before confirmation. |
-| Approve a future start | Proposed default is a scheduled plan. Keep today's plan until the effective local date. Recheck conflicts at transition. |
+| Schedule a future start | Reserve a non-overlapping range. Keep the current plan active through its own end or the agreed cutover. Any intervening days still show independent bookings. |
+| Reach the start date | Only a previously approved upcoming plan can start. Recheck the calendar. If a conflict changes what was approved, pause the transition for review. Never open two active plans. |
 | Skip a workout | Keep its original prescription for review. Do not compress the rest of the week automatically. |
 | Miss a week | Offer to revise the remaining dates. Keep a competition date fixed unless the athlete explicitly changes it. |
 | Finish or stop a plan | Keep logs and historical comparisons. End future plan-only work according to the reviewed change. Leave independent commitments available. |
 | Start another block | Reuse saved profile and chosen progress summaries. Create a new dated plan. |
 
-The future-start, interruption and stopping policies are proposals. Resolve them before implementing automatic transitions. A draft cannot silently promote itself.
+A plan running through May 31 can be followed by a plan starting June 1. Starting the second plan on May 31 would overlap. Require an explicit replacement preview or new dates. Keep the original end date and distinguish a replaced or stopped plan from a completed one in the archive. Repeat and continue create fresh drafts without copying logs or completion marks.
+
+## Proposed rules for unresolved cases
+
+- **Priority.** Start with required and optional. Extra work adds time. Completing the required work meets the target. Keep a third recommended tier open for discussion.
+- **Missed sessions.** Treat an unlogged session after its local date as awaiting review. Offer to log retrospectively, leave missed, record a reason, reschedule or request a shorter alternative. Distinguish a club cancellation. No reason is required. Preserve the original date when moving a session.
+- **Pause.** Suspend upcoming plan-only work. Keep independent bookings visible. On return offer to follow the original calendar, shift eligible remaining dates after preview, revise with AI or stop early. Check collisions with upcoming plans. Never silently shift an event or its countdown.
+- **Completion.** Show the report after the last local day regardless of adherence. Present elapsed time separately from sessions completed. If no required sessions were due, show the counts without a percentage. Recompute when the athlete corrects history.
 
 ## Counting example
 

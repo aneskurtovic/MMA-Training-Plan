@@ -36,6 +36,20 @@ This is the working specification for the next version. [PLAN.MD](../PLAN.MD) de
 
 The [onboarding design](UX-SPECIFICATION.md) proposes a minimum set of required answers. Saving a profile is required. Detailed personal information, an AI conversation and an active plan remain optional.
 
+## Batch 03 · Training plans
+
+| Decision | Meaning for the first release |
+| --- | --- |
+| Complete program | Support custom dates, including partial weeks. Generate a followable plan for the entire period in one exchange using reusable workouts, progression and exceptions. Subsequent AI conversations are optional. |
+| Plan handbook | Include the purpose, strategy, rationale, expected outcomes, equipment, individual considerations, recovery and progression guidance. Allow benchmarks and sources. Detailed nutrition is a later discussion. |
+| Weeks and phases | Each AI-generated week explains its focus and priorities alongside the schedule. Phases are optional. SYLAR computes counts and minutes from actual calendar entries. |
+| Athlete control | Allow changing goals, structure, future weeks, sessions, exercises, duration and location. Preserve original prescriptions and logs. Show the impact before applying changes. Never automatically move missed work. |
+| Scheduling plans | Keep multiple drafts, one active primary plan at most, non-overlapping upcoming plans and an archive. Show the proposed transition before replacing a current plan. Preserve the previous program for a possible continuation. |
+| Reflection | Encourage an optional weekly check-in. Completing the period produces a report and a selectable summary for the next prompt. Repeating a program, preparing the next one and continuing independently are equally valid exits. |
+| Manual builder | Start from title, objective and dates. Add optional event and phases, reference regular commitments, copy a week, repeat or duplicate a session, save workout templates or duplicate a previous plan. A manually created plan can grow over time. |
+
+The [lifecycle](DOMAIN-MODEL.md) distinguishes agreed behavior from provisional rules for pausing, classifying missed work and evaluating priorities. See [flows F12–F17](USER-FLOWS.md) for examples.
+
 ## Starting points for a plan
 
 Use these as examples during onboarding and in the AI brief. Allow the athlete to describe a different goal.
@@ -67,4 +81,4 @@ Make SYLAR an installable progressive web app (PWA). Keep normal browser access.
 
 ## Discovery sequence
 
-Product identity, onboarding direction and AI transfer are settled. Batch 03 covers the plan lifecycle. The [implementation handoff](IMPLEMENTATION-PLAN.md) records proposed defaults, outstanding questions, milestones and acceptance scenarios. A proposal in these documents is not evidence that the feature exists.
+Batches 01–03 cover product identity, onboarding and training plans. Batch 04 covers the calendar and weekly scheduling. The [implementation handoff](IMPLEMENTATION-PLAN.md) records proposed defaults, outstanding questions, milestones and acceptance scenarios. A proposal in these documents is not evidence that the feature exists.

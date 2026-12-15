@@ -40,7 +40,7 @@ A gym-only athlete saves a basic profile and skips AI setup, records a completed
 
 The athlete receives a fight date during week three of an existing plan. They start a camp draft, choose which history to share and review the proposed transition. Inspect any future sessions that would be replaced. Rejecting the draft leaves the original plan intact. Accepting an immediate switch archives the original plan and activates the camp together. The athlete keeps their logs and independent commitments.
 
-Batch 03 will settle future start dates, the gap before camp and what happens to pending sessions from the previous plan.
+For a future camp, preview the cutover and list displaced unlogged plan sessions. Preserve commitments in the gap. Leave an unapproved camp in drafts. After camp the athlete can use the archived program and actual history to prepare a new continuation.
 
 ## F04 · Fix a response without starting over
 
@@ -78,3 +78,27 @@ An athlete changes yesterday's actual workout duration and corrects an older mea
 ## F11 · Return after a month
 
 At the first visit after a month of inactivity, the athlete sees a summary and confirms or updates it. They can also go straight to logging. A changed profile informs future prompts. Replacing or revising an existing plan remains a separate decision.
+
+## F12 · Follow an entire program without another chat
+
+The athlete accepts eight weeks at once. They open the handbook, see the training rationale and choose week three. Its focus and priorities explain why the same workout has different instructions this week. Today displays the resulting prescription directly. Editing Friday changes only that occurrence unless the athlete selects a broader scope. Week eight is already available, even if they never request an adjustment.
+
+## F13 · Build manually and queue the next plan
+
+An athlete creates a draft with a name, goal and dates. They select recurring classes, add one gym session, save it as a reusable workout and copy a week. SYLAR identifies commitments already present at the destination. Before the current plan ends on May 31 they schedule the new plan for June 1. A second overlapping proposal remains a draft. On June 1 the approved program starts once if its reviewed schedule is still valid.
+
+## F14 · Return after an interruption (proposed)
+
+An athlete missed Tuesday but actually attended. They log it retrospectively. A separate missed workout stays in place until they decide what to do. After a week away they preview shifting remaining sessions. A conflict with a future camp prevents that shift. They can resume on the original dates or request a revision without disturbing recorded work or the event date.
+
+## F15 · Optional weekly check-in
+
+At weekly review the athlete can record perceived difficulty, recovery, realism and a comment. Skipping has no effect on next week. Choosing **Adjust upcoming weeks** prepares a brief limited to the remaining period and selected feedback. Only approved future changes take effect.
+
+## F16 · Complete, review and continue
+
+After eight weeks, SYLAR shows completed versus planned sessions, actual hours, missed work and activity breakdown. The athlete may revisit individual entries, repeat the plan, prepare a continuation, start a different plan or keep tracking independently. When planning again they see a proposed summary, choose what to include and copy the resulting prompt. No previous chat access is assumed.
+
+## F17 · Revise a goal during a plan
+
+In week three the athlete changes the objective and updates the remaining structure. Show changes to the handbook, priorities and future sessions alongside any conflicts. Keep historical plan details, logged results and independent classes intact. A goal edit alone does not regenerate workouts. A fresh AI draft is optional.

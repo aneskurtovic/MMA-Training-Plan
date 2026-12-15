@@ -57,3 +57,12 @@ After one month, show a short summary of current sports, priorities and commitme
 - Preserve the athlete's position through app switching. On return, lead with paste or resume. Avoid logging pasted content to analytics or error reports.
 - Clearly distinguish **Saved on this device**, **Synced**, **Offline** and **Needs review**. Provide recovery when storage fails or another device changed the plan.
 - Offer installation after the athlete experiences value. Keep the same core flow available in a normal browser. Browser-specific install or share support must never gate planning.
+
+## Plan screens and decisions
+
+- **Plan library** groups active, upcoming, draft and archived plans. Show dates and disposition, including completed, replaced or ended early. A draft can overlap another plan without crowding the calendar.
+- **Plan detail** opens at the current week. Show date range, elapsed weeks, phase if present, weekly focus, required work completed, scheduled minutes and actual minutes. Use separate labels for elapsed time and attendance. Make the full handbook and future weeks easy to browse.
+- **Manual builder** starts with three questions about name, objective and dates. Show optional event and phases on demand. Let the athlete select regular bookings, save a workout, repeat it, copy a week or start from a previous program.
+- **Edit preview** shows what changes, from when, and what remains untouched. Keep a single-session edit local by default. Surface overlaps and equipment issues beside the affected dates.
+- **Weekly review** invites a quick check-in with optional notes. Keep the next week accessible without a response.
+- **Completion report** separates training results from calendar progress. Offer a fresh plan with AI, repeat, continue from history or return to independent tracking. An early replacement opens an archive summary without claiming the athlete finished the program.

@@ -27,6 +27,23 @@ For this fixture the saved request allows April 5–18, 2027 inclusive in Europe
     "goal": "Keep two classes and one gym session each week",
     "start": "2027-04-05",
     "end": "2027-04-18",
+    "handbook": {
+      "description": "Two weeks of club training and strength work.",
+      "strategy": "Keep club nights steady and repeat one short gym workout.",
+      "rationale": "A consistent time makes it easier to fit around work.",
+      "outcome": "Establish a three-day routine.",
+      "equipment": ["Dumbbells"],
+      "considerations": "Leave both coach-led sessions intact.",
+      "progression": "Repeat the session and compare how it feels.",
+      "recovery": "Keep Wednesday free of planned training."
+    },
+    "weeks": [
+      {"start":"2027-04-05","end":"2027-04-11","focus":"Set a rhythm","priorities":["Attend both classes","Try Monday at the gym"]},
+      {"start":"2027-04-12","end":"2027-04-18","focus":"Repeat and review","priorities":["Keep all three days","Compare Monday effort"]}
+    ],
+    "variations": [
+      {"workout":"gym-a","date":"2027-04-12","instruction":"Use the same loads and record how the session felt."}
+    ],
     "phases": [{"name": "Set a rhythm", "start": "2027-04-05", "end": "2027-04-18"}],
     "commitments": ["class-tue", "class-thu"],
     "workouts": [
@@ -50,6 +67,9 @@ For this fixture the saved request allows April 5–18, 2027 inclusive in Europe
 ```
 
 - Require title, goal, inclusive bounds, commitment references, workouts and schedule. Allow optional phases and an optional event date within the plan. Use explicit local dates so a partial first week is unambiguous. If present, phases are ordered, named, in range and non-overlapping.
+- For full AI programs, request a handbook and weekly guidance across the whole date range. Manual plans can begin with only a name, goal and dates. The proposed handbook uses plain text and an equipment list. Benchmarks and sources are optional. Never require nutrition content.
+- Proposed weekly boundaries are Monday–Sunday clipped to the plan dates. Weekly entries have a focus and priorities. Ensure coverage with no gaps or overlaps. Compute totals from expanded bookings, including confirmed commitments once. Ask for correction if output stops early. Do not require an activity every day.
+- Optional dated variations append a plain-text instruction to exactly one workout occurrence. If the reference is missing or ambiguous, request a distinct workout key. Use a separate workout for materially different sessions. Repeated occurrences cannot depend on live AI calculations or executable formulas.
 - A commitment reference points to an existing series or occurrence. Reuse actual dates with their exceptions. For unknown class times, supply pending aliases in the prompt. The proposed optional `plan.classSuggestions` array lets the AI return a time learned during the interview. An example entry is `{"alias":"class-tue","weekday":"tuesday","time":"19:00","minutes":75}`. Each entry must match exactly one pending alias in `commitments`. The athlete confirms the time and whether it continues beyond the plan. Location is optional. For a one-off selection use a specific local date instead of a weekday. If the suggestion is missing, resolve the alias manually before approval. Check the expanded schedule again. Never guess a continuing recurrence.
 - Each workout key is unique inside the draft. Resolve every schedule entry to one workout and one permitted place when specified. Allow a null place when no location is needed. Expand each listed date once. Use the planner's supported activity categories. Instructions are ordered plain text and can describe sets, rounds, rest or timed work. Coach-led sessions can use quick logging.
 - A plan can consist entirely of confirmed commitments. Reject a plan with no scheduled activity. A summary or a phase name alone cannot be followed in Today.

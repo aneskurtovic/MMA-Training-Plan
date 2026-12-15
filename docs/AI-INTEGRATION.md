@@ -25,6 +25,8 @@ This illustrates the interview and style. At runtime the prompt must include the
 >
 > Explain your proposed weekly pattern, how it changes over the plan and how it fits my commitments. Respect fixed classes and include them when counting training days. Distinguish optional sessions from required ones. Give usable instructions for independent sessions. Leave coach-led classes to my coach. Flag unresolved conflicts and ask me to choose. Do not invent missing times or equipment.
 >
+> Design the full date range so I can follow it without coming back every week. Include the strategy, reasoning, realistic expected outcomes, equipment, individual considerations, progression and recovery notes. Give each week a focus and priorities. Use phases only when they help. Reuse workouts and specify what changes on particular dates. Keep the choices I need to make on a training day clear. Distinguish flexible club options from confirmed attendance.
+>
 > Wait for me to agree on the approach. Only then return one complete JSON object in the supplied format, without commentary. Use the provided references exactly and keep keys stable across languages. Repeat workouts by reference where possible. Never submit data to a website.
 
 For a single-session change, narrow the interview to the reason for the change, available time, equipment and any constraints that affect that session. Avoid copying a full training history.
@@ -32,6 +34,14 @@ For a single-session change, narrow the interview to the reason for the change, 
 ## Review what the AI learned
 
 Present a separate list of optional profile, commitment and temporary suggestions. Show the current value, proposed change and time span for each. The athlete can accept, correct or decline each suggestion. The plan does not authorize all related suggestions. Revalidate against the athlete's actual choices, including changes made during the conversation. An athlete may retain a confirmed profile improvement even if they discard the plan, through a separate explicit save. Never copy chat history or sensitive information into the profile by inference.
+
+## Review and continuation
+
+For a new block, SYLAR computes a concise summary from the selected periods. Include objectives, completion counts, planned versus actual time, distinct training days, average recorded effort, common missed slots, available exercise results and selected check-ins. Use recorded effort only where supplied. Show sample size and dates. A missing log is not evidence of zero effort. Distinguish club cancellations from intentional skips where recorded.
+
+For an interrupted plan, show what was actually completed and the remaining goal. Ask the assistant to confirm what has changed since the break. For a weekly revision, restrict changes to the allowed future targets. A revised goal or new camp requiring a wider schedule change goes through a complete replacement preview.
+
+The athlete previews and deselects information before copying. Weight trends and individual notes require explicit inclusion. Keep raw history out by default. The external assistant has no automatic access to earlier conversations. An expired travel restriction should never be described as current.
 
 ## Recovery design
 

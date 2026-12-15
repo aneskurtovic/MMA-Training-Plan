@@ -21,6 +21,12 @@ These are requirements for the proposed product. They do not describe the test c
 | P13 | Weight history is independent of plans and optional. | Correcting an older measurement updates the trend and leaves the latest reading unchanged. |
 | P14 | One month of inactivity triggers a profile review invitation. | F11 preserves the profile, history and existing plan. |
 | P15 | A change to one week's class selection remains local to that week. | F08 leaves other clubs, future choices and logged work untouched. |
+| P16 | An accepted AI plan covers the entire agreed period. | F12 opens the last week with its instructions and progression without another AI conversation. |
+| P17 | Only approved non-overlapping plans can be scheduled. | F13 keeps an overlapping draft out of the calendar and starts the scheduled plan once. |
+| P18 | Missed sessions never move automatically. | Opening Today after a missed Tuesday creates no additional Wednesday workout. |
+| P19 | A weekly check-in is optional. | Skipping F15 never changes attendance or locks future weeks. |
+| P20 | Copies and continuations start fresh. | Repeating an archived plan creates no duplicate log, completion flag or independent booking. |
+| P21 | Calendar completion and adherence are separate measures. | A plan can reach its end with missed work. Its report shows the actual results. |
 
 ## Proposed safeguards to verify during design
 

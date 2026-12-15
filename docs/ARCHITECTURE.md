@@ -41,3 +41,11 @@ Preserve offline session logging. For account-wide plan activation, prefer a cur
 Provide a web app manifest, appropriate icons, theme, display mode and scope for the deployed path. Cache the versioned public shell and static exercise assets. Exclude auth, API responses, private prompts and backups from service-worker caches. Keep local planner records scoped to the correct account. The current shell uses tab session storage as an offline hint. Explicitly test a cold standalone launch after the tab is gone, an expired login and a shared device. Define trusted-device behavior before exposing personal data offline. A failed account check must not silently misroute writes into the guest store.
 
 Notify the athlete of pending changes before an update or sign-out. Verify recovery after storage errors, interrupted sync and stale assets. Do not promise offline access before a successful initial load or after the browser removes local data. External AI availability depends on the athlete's chosen provider.
+
+## Plan transitions and reporting
+
+Store the originally approved plan, the current prescription, occurrences and logs with stable relationships. Snapshot reusable workouts so a later template change leaves earlier prescriptions intact. Version handbook, weekly guidance, optional phase and date-specific instructions alongside calendar data. Include these fields and check-ins in migrations and round trips.
+
+Enforce at most one active plan and non-overlapping approved ranges across the account, including concurrent approvals from two devices. Proposed implementation checks the athlete's local date on open, reconnect and the date boundary. Reconcile missed transitions in order. Repeating the check must never duplicate occurrences, archive the same plan twice or start a draft. If a scheduled cutover needs a materially different decision, request review. Do not delay independent logging while it is pending.
+
+Compute progress and summaries deterministically from stored dates, dispositions and actual logs. A late correction updates derived reports without rewriting a previously shared prompt. Keep weekly feedback optional and separate from actual attendance.
