@@ -2,3 +2,10 @@ _escaped_content.tmp
 ~$*.xlsx
 *.tmp
 __pycache__/
+node_modules/
+.svelte-kit/
+build/
+.sylar-static/
+.env
+.env.*
+!.env.example

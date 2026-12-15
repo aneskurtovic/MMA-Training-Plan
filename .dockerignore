@@ -1,0 +1,8 @@
+.git
+.github
+.woodpecker
+.env*
+node_modules
+.svelte-kit
+.sylar-static
+build

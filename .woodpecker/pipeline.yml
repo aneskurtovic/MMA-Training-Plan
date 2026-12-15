@@ -1,0 +1,40 @@
+when:
+  - event: pull_request
+  - event: push
+    branch: main
+
+steps:
+  - name: check-and-build
+    image: node:24.14.0-bookworm-slim
+    commands:
+      - npm ci
+      - npm run check
+      - npm run build
+
+  - name: deploy
+    image: alpine:3.23.3
+    when:
+      - event: push
+        branch: main
+    environment:
+      DEPLOY_HOST:
+        from_secret: deploy_host
+      DEPLOY_USER:
+        from_secret: deploy_user
+      DEPLOY_SSH_KEY:
+        from_secret: deploy_ssh_key
+      DEPLOY_KNOWN_HOSTS:
+        from_secret: deploy_known_hosts
+    commands:
+      - apk add --no-cache git openssh-client rsync
+      - mkdir -m 700 "$HOME/.ssh"
+      - umask 077
+      - printenv DEPLOY_SSH_KEY > "$HOME/.ssh/id_ed25519"
+      - printenv DEPLOY_KNOWN_HOSTS > "$HOME/.ssh/known_hosts"
+      - target="$DEPLOY_USER@$DEPLOY_HOST"
+      - release="/opt/sylar-mma/releases/$CI_COMMIT_SHA"
+      - mkdir /tmp/sylar-release
+      - git archive "$CI_COMMIT_SHA" | tar -x -C /tmp/sylar-release
+      - ssh -o BatchMode=yes -o StrictHostKeyChecking=yes "$target" "mkdir -p '$release'"
+      - rsync -a -e 'ssh -o BatchMode=yes -o StrictHostKeyChecking=yes' /tmp/sylar-release/ "$target:$release/"
+      - ssh -o BatchMode=yes -o StrictHostKeyChecking=yes "$target" "bash '$release/deploy/release.sh' '$CI_COMMIT_SHA'"

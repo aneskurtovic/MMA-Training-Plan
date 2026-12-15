@@ -2,7 +2,7 @@ import {exercises, templates} from './catalog.js';
 import {translate} from './strings.js';
 import {
   activities, equipment, exerciseById, timezone, uid, today, shift, monday, inRange,
-  load, commit, schedule, exportPlan, inspectRevision, applyRevision, validateBackup, samePlan, isDate,
+  load, commit, schedule, exportPlan, inspectRevision, applyRevision, validateBackup, samePlan, isDate, backupData,
 } from './model.js';
 
 const page = document.querySelector('#page');
@@ -341,6 +341,7 @@ async function save(mutator, message = 'saved', after) {
   mutator(next);
   try {
     state = await commit(next, expected);
+    dispatchEvent(new Event('sylar:local-change'));
   } catch (error) {
     if (error?.message === 'stale') {
       state = await load();
@@ -696,7 +697,7 @@ const actions = {
   'stop-timer': () => restTimer.stop(),
   'preview-revision': () => showRevision(),
   'download-backup': () => {
-    const {revision, ...data} = state;
+    const data = backupData(state);
     download('sylar-mma-backup-' + today() + '.json', {format: 'sylar-mma-backup', version: 1, data});
   },
   close: () => dialog.close(),
@@ -798,6 +799,18 @@ page.addEventListener('submit', event => {
 addEventListener('hashchange', () => {
   if (!redirectLegacyRoute()) render();
 });
+addEventListener('sylar:cloud-change', async () => {
+  if (dialog.open) return;
+  state = await load();
+  render();
+});
+dialog.addEventListener('close', async () => {
+  if (!state) return;
+  const latest = await load();
+  if (latest.revision === state.revision) return;
+  state = latest;
+  render();
+});
 addEventListener('online', showConnection);
 addEventListener('offline', showConnection);
 
@@ -817,7 +830,9 @@ if (!redirectLegacyRoute()) {
     page.innerHTML = `<p class="panel error" role="alert">${t('loadError')}</p>`;
   }
   if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('./sw.js').then(() => navigator.serviceWorker.ready).then(() => {
+    const registration = document.documentElement.hasAttribute('data-sylar-server')
+      ? Promise.resolve() : navigator.serviceWorker.register('./sw.js');
+    registration.then(() => navigator.serviceWorker.ready).then(() => {
       offlineReady = true;
       showConnection();
     }).catch(() => {

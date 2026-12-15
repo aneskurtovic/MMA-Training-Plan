@@ -36,28 +36,43 @@ export function newState() {
   return {version: 1, revision: 0, periods: [], locations: [], series: [], sessions: [], logs: [], applied: []};
 }
 
+const guestStore = 'sylar-mma';
+let storageName = guestStore;
 let connection;
-function database() {
-  connection ??= new Promise((resolve, reject) => {
-    const request = indexedDB.open('sylar-mma', 1);
+
+export function useAccountStorage(id) {
+  const name = guestStore + ':' + id;
+  if (name !== storageName) {
+    connection?.then(db => db.close()).catch(() => {});
+    connection = undefined;
+    storageName = name;
+  }
+}
+
+function openDatabase(name) {
+  return new Promise((resolve, reject) => {
+    const request = indexedDB.open(name, 1);
     request.onupgradeneeded = () => request.result.createObjectStore('data');
-    request.onsuccess = () => {
-      request.result.onversionchange = () => {
-        request.result.close();
-        connection = null;
-      };
-      resolve(request.result);
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(request.error);
+  });
+}
+
+function database() {
+  connection ??= openDatabase(storageName).then(db => {
+    db.onversionchange = () => {
+      db.close();
+      connection = undefined;
     };
-    request.onerror = () => {
-      connection = null;
-      reject(request.error);
-    };
+    return db;
+  }).catch(error => {
+    connection = undefined;
+    throw error;
   });
   return connection;
 }
 
-export async function load() {
-  const db = await database();
+function readState(db) {
   return new Promise((resolve, reject) => {
     const request = db.transaction('data').objectStore('data').get('state');
     request.onsuccess = () => resolve(request.result ?? newState());
@@ -65,24 +80,74 @@ export async function load() {
   });
 }
 
-// The revision check and write share one transaction so stale tabs cannot overwrite newer logs.
-export async function commit(next, expectedRevision) {
-  const db = await database();
+export async function load() {
+  return readState(await database());
+}
+
+export async function loadGuest() {
+  const db = await openDatabase(guestStore);
+  try {
+    return await readState(db);
+  } finally {
+    db.close();
+  }
+}
+
+export function backupData(state) {
+  const {version, periods, locations, series, sessions, logs, applied} = state;
+  return {version, periods, locations, series, sessions, logs, applied};
+}
+
+export function hasTrainingData(state) {
+  return Boolean(state.periods.length || state.locations.length || state.sessions.length || state.logs.length);
+}
+
+function writeState(db, update) {
   return new Promise((resolve, reject) => {
     const tx = db.transaction('data', 'readwrite', {durability: 'strict'});
     const store = tx.objectStore('data');
     const request = store.get('state');
-    let stale = false;
+    let result;
+    let failure;
     request.onsuccess = () => {
-      if ((request.result?.revision ?? 0) !== expectedRevision) {
-        stale = true;
+      try {
+        result = update(request.result ?? newState());
+        if (result) store.put(result, 'state');
+      } catch (error) {
+        failure = error;
         tx.abort();
-        return;
       }
-      store.put({...next, revision: expectedRevision + 1}, 'state');
     };
-    tx.oncomplete = () => resolve({...next, revision: expectedRevision + 1});
-    tx.onabort = () => reject(stale ? new Error('stale') : tx.error);
+    tx.oncomplete = () => resolve(result);
+    tx.onabort = () => reject(failure ?? tx.error);
+  });
+}
+
+// The revision check and write share one transaction so stale tabs cannot overwrite newer logs.
+export async function commit(next, expectedRevision) {
+  return writeState(await database(), current => {
+    if (current.revision !== expectedRevision) throw new Error('stale');
+    const updated = {...backupData(next), revision: expectedRevision + 1};
+    if (storageName !== guestStore) {
+      updated.sync = {base: current.sync?.base ?? 0, writeId: uid()};
+    }
+    return updated;
+  });
+}
+
+export async function acceptRemote(expectedRevision, serverRevision, state, replaceLocal = false) {
+  return writeState(await database(), current => {
+    if (current.revision !== expectedRevision || (!replaceLocal && current.sync?.writeId)) return;
+    return {...backupData(state), revision: current.revision + 1, sync: {base: serverRevision}};
+  });
+}
+
+export async function markSynced(base, writeId, serverRevision) {
+  return writeState(await database(), current => {
+    if (current.sync?.base !== base) return;
+    const sync = current.sync.writeId === writeId
+      ? {base: serverRevision} : {...current.sync, base: serverRevision};
+    return {...current, sync};
   });
 }
 

@@ -1,0 +1,34 @@
+{
+  "name": "sylar-mma",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "node scripts/stage-assets.js && vite dev",
+    "build": "node scripts/stage-assets.js && vite build",
+    "check": "node scripts/stage-assets.js && svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
+    "start": "node build",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "node scripts/migrate.js"
+  },
+  "dependencies": {
+    "better-auth": "1.7.30",
+    "drizzle-orm": "0.45.4",
+    "pg": "8.23.1"
+  },
+  "devDependencies": {
+    "@sveltejs/adapter-node": "6.0.7",
+    "@sveltejs/kit": "3.5.3",
+    "@sveltejs/vite-plugin-svelte": "7.3.3",
+    "@types/node": "26.6.12",
+    "@types/pg": "8.23.1",
+    "drizzle-kit": "0.31.11",
+    "svelte": "5.61.1",
+    "svelte-check": "4.8.1",
+    "typescript": "6.0.3",
+    "vite": "8.4.4"
+  }
+}

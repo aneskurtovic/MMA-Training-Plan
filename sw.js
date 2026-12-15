@@ -1,5 +1,5 @@
 const prefix = 'sylar-mma-';
-const cacheName = prefix + 'v1';
+const cacheName = prefix + 'v2';
 const root = self.registration.scope;
 const shell = [
   'index.html', 'camp.html', 'planner/app.js', 'planner/model.js', 'planner/style.css',
