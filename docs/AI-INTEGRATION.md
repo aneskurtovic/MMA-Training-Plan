@@ -21,11 +21,17 @@ This illustrates the interview and style. At runtime the prompt must include the
 >
 > I train MMA twice weekly, have gym and home access and want four training days including classes for six weeks. I have not confirmed class times. Ask which sessions I actually attend, their duration, how demanding they are and whether they repeat beyond the plan. Confirm my main goal, recent workload, realistic time windows, available equipment, rest preferences and any limitations I want considered. Ask what matters most if two preferences conflict. Avoid asking again for information I already confirmed.
 >
+> Separate active training from past experience. An MMA class can include multiple disciplines. Ask which sessions are actually separate and which club times are options. If I speak casually about a change, check whether it is permanent, specific to this plan or temporary. Propose updates only to fields the prompt allows. Ask about the dates if the duration is unclear. Never claim that a suggestion has been saved.
+>
 > Explain your proposed weekly pattern, how it changes over the plan and how it fits my commitments. Respect fixed classes and include them when counting training days. Distinguish optional sessions from required ones. Give usable instructions for independent sessions. Leave coach-led classes to my coach. Flag unresolved conflicts and ask me to choose. Do not invent missing times or equipment.
 >
 > Wait for me to agree on the approach. Only then return one complete JSON object in the supplied format, without commentary. Use the provided references exactly and keep keys stable across languages. Repeat workouts by reference where possible. Never submit data to a website.
 
 For a single-session change, narrow the interview to the reason for the change, available time, equipment and any constraints that affect that session. Avoid copying a full training history.
+
+## Review what the AI learned
+
+Present a separate list of optional profile, commitment and temporary suggestions. Show the current value, proposed change and time span for each. The athlete can accept, correct or decline each suggestion. The plan does not authorize all related suggestions. Revalidate against the athlete's actual choices, including changes made during the conversation. An athlete may retain a confirmed profile improvement even if they discard the plan, through a separate explicit save. Never copy chat history or sensitive information into the profile by inference.
 
 ## Recovery design
 

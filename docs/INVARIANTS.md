@@ -2,7 +2,7 @@
 
 These are requirements for the proposed product. They do not describe the test coverage of the current build. Flow references point to [user flows](USER-FLOWS.md).
 
-## Derived from batch 01
+## Product decisions
 
 | ID | Rule | Acceptance example |
 | --- | --- | --- |
@@ -14,6 +14,13 @@ These are requirements for the proposed product. They do not describe the test c
 | P06 | The primary planning exchange works with plain text alone. | An athlete can complete F01 with an assistant that cannot fetch links, attach files or submit HTTP requests. |
 | P07 | SYLAR makes no paid or free model calls in the initial release. | Generating a prompt, checking JSON and reviewing a draft require no model credentials or provider requests. |
 | P08 | The prompt instructs the AI to interview before generating the final plan. | Even with a filled profile, the prompt asks the assistant to verify assumptions and resolve priorities with the athlete. SYLAR cannot enforce the external conversation. |
+| P09 | Personal training requires Google sign-in and one saved athlete profile. | F00 never imports demo data. Switching from tracking to AI planning reuses the same profile. |
+| P10 | Past training, components of MMA and available club options create no implied bookings. | A former BJJ practitioner who trains MMA once a week has one class. |
+| P11 | AI suggestions are individually approved and scoped. | In F09, accepting the plan alone cannot save Sunday as a permanent rest day. |
+| P12 | An athlete can correct past sessions, their profile and plans directly. | F10 changes actual totals while preserving the original prescription. AI cannot make this correction. |
+| P13 | Weight history is independent of plans and optional. | Correcting an older measurement updates the trend and leaves the latest reading unchanged. |
+| P14 | One month of inactivity triggers a profile review invitation. | F11 preserves the profile, history and existing plan. |
+| P15 | A change to one week's class selection remains local to that week. | F08 leaves other clubs, future choices and logged work untouched. |
 
 ## Proposed safeguards to verify during design
 

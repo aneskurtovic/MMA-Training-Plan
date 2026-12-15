@@ -4,7 +4,7 @@
 
 ## What the first end-to-end experience must prove
 
-An athlete answers a short questionnaire in SYLAR, reviews and copies a self-contained prompt into Google AI Studio or ChatGPT, answers detailed questions there, then pastes the resulting JSON into SYLAR. After review, the athlete sees the next workout, can follow it and log actual training on their phone. An existing club class stays on the calendar exactly once. Independent scheduling remains available.
+An athlete signs in with Google, saves a reusable profile, answers a short questionnaire in SYLAR, reviews and copies a self-contained prompt into Google AI Studio or ChatGPT, answers detailed questions there, then pastes the resulting JSON into SYLAR. After review, the athlete sees the next workout, can follow it and log actual training on their phone. An existing club class stays on the calendar exactly once. Manual planning and tracking use the same profile. A separate interactive demo is public.
 
 **Cost and integration boundary** — Zero SYLAR inference spend. No model SDKs, provider keys, MCP, generated magic links, automatic chatbot submission or dependency on external tool access. Use the existing accounts and planner infrastructure. Deliver an installable PWA with ordinary browser access. Limit launch scope to individual athletes. Cross-user sharing is backlog.
 
@@ -18,7 +18,7 @@ An athlete answers a short questionnaire in SYLAR, reviews and copies a self-con
 | [Domain model](DOMAIN-MODEL.md) | Lifetimes, relationships, counting and transition examples |
 | [UX specification](UX-SPECIFICATION.md) | Proposed mobile screens, questionnaire, empty states and recovery |
 | [AI integration](AI-INTEGRATION.md) | Prompt specimen, athlete interview, privacy and correction loop |
-| [AI exchange schema](AI-EXCHANGE-SCHEMA.md) | Proposed v2 contract and two example responses |
+| [AI exchange schema](AI-EXCHANGE-SCHEMA.md) | Proposed v2 contract, sample responses and profile suggestions |
 | [Architecture](ARCHITECTURE.md) | Existing files, migration risks, offline data ownership and sync |
 | [Test scenarios](TEST-SCENARIOS.md) | Acceptance cases and verification layers |
 
@@ -27,27 +27,26 @@ An athlete answers a short questionnaire in SYLAR, reviews and copies a self-con
 | Milestone | Deliverable and exit condition | Tests |
 | --- | --- | --- |
 | 0 · Protect existing data | Run the existing checks and build on Node 24. Add a test harness and synthetic v1 fixtures. Reproduce period-only scope, linked-log changes and overlap failures before changing semantics. | T06, T07, T15 |
-| 1 · Establish the model | Version planner state and backup migration. Update both client and server validation, ownership and sync projections. Distinguish active plans, independent commitments, occurrences and actual logs. | T01, T07, T12, T14, T15 |
-| 2 · Prove one complete plan | Start with a two-week example and the existing planner calendar. Build questionnaire, prompt preview, copy, resume, paste, validation, correction, review and one-time approval. Use recorded replies first. Make one guided session usable on Today before adding broader variants. | T02–T06, T08, T09 |
-| 3 · Make weekly training usable | Complete Today, manual scheduling, quick logging, optional work, recurring exceptions, class references, rest days and weekly review. Retain both supported languages. | T01, T03, T11, T12 |
+| 1 · Establish the model | Version planner state and backup migration. Update both client and server validation, ownership and sync projections. Distinguish active plans, independent commitments, occurrences and actual logs. Add required profiles, Google access, isolated demo and weight history. | T01, T07, T12, T14, T15, T18, T19, T22 |
+| 2 · Prove one complete plan | Start with a two-week example and the existing planner calendar. Build questionnaire, prompt preview, copy, resume, paste, validation, correction, review and one-time approval. Use recorded replies first. Make one guided session usable on Today before adding broader variants. Include per-item approval of AI suggestions and a profile review after one inactive month. | T02–T06, T08, T09, T21, T23 |
+| 3 · Make weekly training usable | Complete Today, manual scheduling, quick logging, optional work, recurring exceptions, class references, rest days and weekly review. Retain both supported languages. Cover multiple clubs, weekly class choices, midweek changes and athlete corrections. | T01, T03, T11, T12, T20, T22 |
 | 4 · Add adaptation and camp | Implement scoped session replacements, flexible weekly planning, phases, event countdown and a reviewed replacement transition. Preserve history and independent commitments. | T07–T10, T16, T17 |
-| 5 · Verify the mobile release | Finish installation and offline recovery, test account switching and old cached clients, run all scenarios and manually check both target chat products. Document browser limits and deployment prerequisites. | T01–T17 |
+| 5 · Verify the mobile release | Finish installation and offline recovery, test account switching and old cached clients, run all scenarios and manually check both target chat products. Document browser limits and deployment prerequisites. | T01–T23 |
 
 Plan for offline state and migration from milestone 1. Treat a passing build as one check alongside behavioral tests. Existing commands are `npm run check` and `npm run build`. The baseline has no dedicated test script. Keep deployment, production credentials and any public site change separate from this handoff.
 
 ## Open product decisions
 
-The four answers about AI transfer, magic links, PWA and cost settle those subjects. The earlier onboarding choices remain open. The following defaults support implementation planning and can be changed.
+Batches 01 and 02 establish product identity and onboarding. See [product decisions](PRODUCT.md). The next discussion covers the plan lifecycle. These remaining defaults are proposals.
 
 | Topic | Proposed default | Resolve before |
 | --- | --- | --- |
-| Onboarding depth | Skippable, roughly 1–2 minutes. Sports, experience, goal, places, availability and recurring classes. Defer detailed questions to the chat. | Questionnaire UI |
-| Physical data and lifestyle | Omit measurements and sensitive data from required fields. Defer ongoing weight tracking. | Collecting additional personal information |
-| Information learned in chat | Let the athlete confirm class times during review. Keep profile edits manual first. | Saving new commitments or permanent profile changes |
-| Variable routines | Fixed bookings plus unscheduled targets for unknown weeks. Availability and class options alone create no sessions. | Scheduling irregular weeks |
+| Minimum profile | Require current activity or starting status and a self-assessment. Suggest local time zone and units. Allow optional detail later. | Questionnaire UI |
+| Return trigger | Count one calendar month since intentional use. Confirm end-of-month handling and reminders after deferral. | Return flow |
+| Weekly disruptions | Keep cancelled classes distinct from voluntary skips. Allow choosing a replacement without generating a whole new plan. | Calendar and progress calculations |
 | Plan lifecycle | Start with immediate replacement. Agree on future camps, interruptions and treatment of remaining sessions before automating them. | Automatic transitions |
 | Guided detail and progress | Ordered checklists, quick class logging and weekly planned versus actual time. Optional work adds time without raising the target. | Finalizing session and progress screens |
-| Account and offline behavior | Preserve guest access and account isolation. Define trusted-device recovery and whether account activation requires an online check. | Shipping offline account access |
+| Account and offline behavior | Keep the legacy guest planner separate from the public demo. Define trusted-device recovery and whether account activation requires an online check. | Shipping offline account access |
 | Exchange limits | Test long camp output, unresolved class aliases and correction loops before freezing the v2 contract. | Publishing the format |
 
 ## Handoff instruction

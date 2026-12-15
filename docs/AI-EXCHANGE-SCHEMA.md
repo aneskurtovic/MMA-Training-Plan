@@ -50,8 +50,8 @@ For this fixture the saved request allows April 5–18, 2027 inclusive in Europe
 ```
 
 - Require title, goal, inclusive bounds, commitment references, workouts and schedule. Allow optional phases and an optional event date within the plan. Use explicit local dates so a partial first week is unambiguous. If present, phases are ordered, named, in range and non-overlapping.
-- A commitment reference points to an existing series or occurrence. Reuse actual dates with their exceptions. For unknown class times, supply pending aliases in the prompt. The proposed optional `plan.classSuggestions` array lets the AI return a time learned during the interview. An example entry is `{"alias":"class-tue","weekday":"tuesday","time":"19:00","minutes":75}`. Each entry must match exactly one pending alias in `commitments`. The athlete confirms the time, location and whether it continues beyond the plan. If the suggestion is missing, resolve the alias manually before approval. Check the expanded schedule again. Never guess a continuing recurrence.
-- Each workout key is unique inside the draft. Resolve every schedule entry to one workout and one permitted place. Expand each listed date once. Use the planner's supported activity categories. Instructions are ordered plain text and can describe sets, rounds, rest or timed work. Coach-led sessions can use quick logging.
+- A commitment reference points to an existing series or occurrence. Reuse actual dates with their exceptions. For unknown class times, supply pending aliases in the prompt. The proposed optional `plan.classSuggestions` array lets the AI return a time learned during the interview. An example entry is `{"alias":"class-tue","weekday":"tuesday","time":"19:00","minutes":75}`. Each entry must match exactly one pending alias in `commitments`. The athlete confirms the time and whether it continues beyond the plan. Location is optional. For a one-off selection use a specific local date instead of a weekday. If the suggestion is missing, resolve the alias manually before approval. Check the expanded schedule again. Never guess a continuing recurrence.
+- Each workout key is unique inside the draft. Resolve every schedule entry to one workout and one permitted place when specified. Allow a null place when no location is needed. Expand each listed date once. Use the planner's supported activity categories. Instructions are ordered plain text and can describe sets, rounds, rest or timed work. Coach-led sessions can use quick logging.
 - A plan can consist entirely of confirmed commitments. Reject a plan with no scheduled activity. A summary or a phase name alone cannot be followed in Today.
 
 ## Example B · Revise one session
@@ -80,7 +80,25 @@ Request R8 permits replacing Friday's session only and provides the alias `fri`.
 }
 ```
 
-Require a nonempty changes list with unique permitted targets. Preserve the original schedule, session identity, plan membership and optional status. Begin with explicit replacements. Broader additions, removals, profile edits and persistent recurrence edits need their own approved semantics. Exclude them from this initial wire format.
+Require a nonempty changes list with unique permitted targets. Preserve the original schedule, session identity, plan membership and optional status. Begin with explicit replacements. A replacement cannot change the athlete profile or a recurring series. Keep additions, removals and recurring changes outside the replacement operation.
+
+## Optional suggestions alongside the plan
+
+Support selective profile enrichment from the first release. The proposed envelope accepts an optional top-level `suggestions` array alongside either draft kind when the request permits it. This example illustrates the field within a response.
+
+```json
+{
+  "suggestions": [
+    {"scope":"profile","field":"equipment.add","value":"Adjustable dumbbells"},
+    {"scope":"profile","field":"preferredRestDay","value":"sunday"},
+    {"scope":"temporary","field":"travel","value":"Home workouts only","start":"2027-04-12","end":"2027-04-16"}
+  ]
+}
+```
+
+- Use an explicit allowlist of field names and value types. The suggested first fields above are an example. Never interpret arbitrary paths or allow the assistant to write identities, permissions, logs, weight measurements or approval flags.
+- Use the plan goal for plan-specific priorities and class suggestions for pending bookings. Require inclusive bounds for temporary constraints. If scope is unclear, ask the athlete before persisting anything.
+- Review every proposal individually. Selecting the plan alone never selects profile edits. Recalculate feasibility when a detail is rejected or corrected. Compare against current values at save time. A separate profile-only save must refresh the plan preview. Repeated approval cannot duplicate equipment or classes.
 
 ## Validation order
 

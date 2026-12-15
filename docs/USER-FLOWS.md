@@ -2,11 +2,15 @@
 
 Working examples for [product discovery](PRODUCT.md). The interaction details below are proposals for discussion. See [invariants](INVARIANTS.md) for checks that span multiple flows.
 
+## F00 · Try SYLAR or start personal training
+
+A visitor opens the interactive demo and tries logging a sample class. Leaving the demo never carries sample records into a personal account. For personal use, the athlete signs in with Google. A new athlete chooses AI planning, manual creation or tracking. Each route saves the athlete profile. An existing athlete resumes their own data. Cancelling sign-in returns to the public entry screen.
+
 ## F01 · From a rough schedule to the first training day
 
 An athlete trains MMA twice a week and wants to train on four days in total. They also have access to a gym and can train at home.
 
-1. **Start.** The athlete chooses the recommended option to plan with their AI. They can also create a plan manually or open Today and log a session.
+1. **Start.** After F00, the athlete chooses the recommended option to plan with their AI. They can also create a plan manually or open Today and log a session.
 2. **Describe the normal week.** The athlete chooses MMA and strength, records their experience and training locations, and selects two regular club classes. They leave the exact times open. The calendar still has no new bookings.
 3. **Set a goal.** The athlete chooses consistency over six weeks, four training days per week including classes. SYLAR distinguishes days from sessions. A morning workout and evening class can share a day.
 4. **Review and copy.** SYLAR shows the exact prompt with the selected profile details, existing commitments, missing answers and expected output. The athlete copies it into Google AI Studio, ChatGPT or their preferred text assistant.
@@ -17,7 +21,7 @@ An athlete trains MMA twice a week and wants to train on four days in total. The
 9. **Train.** The athlete follows a gym workout or quickly logs a coach-led class. Either contributes once to the weekly review.
 10. **Finish.** After six weeks the plan ends. Ongoing classes remain on the calendar. The athlete can review progress, start another plan or continue training independently.
 
-### Alternate paths to settle in batch 02
+### Schedule and return cases
 
 | Situation | Proposed outcome |
 | --- | --- |
@@ -30,7 +34,7 @@ An athlete trains MMA twice a week and wants to train on four days in total. The
 
 ## F02 · Start without a plan
 
-A gym-only athlete skips AI setup, records a completed workout and schedules another for Friday. Later they choose a strength plan. SYLAR offers the saved location and planned Friday session as context. They do not have to enter either again. The completed workout remains in history.
+A gym-only athlete saves a basic profile and skips AI setup, records a completed workout and schedules another for Friday. Later they choose a strength plan. SYLAR offers the saved location and planned Friday session as context. They do not have to enter either again. The completed workout remains in history.
 
 ## F03 · Replace an active plan with a camp
 
@@ -53,3 +57,24 @@ After an online visit, the athlete launches the installed app at the gym. Today 
 ## F07 · Review the week
 
 On Sunday, show planned work, completed sessions, skips, extra sessions and actual time. A shortened workout is visible as completed with its actual duration. Rest days are neutral. Open any session to compare what was prescribed and what happened. Offer to build a new brief using a selected summary. Never send it automatically.
+
+## F08 · A club changes its timetable midweek
+
+An athlete has a fixed Monday class at one club and chooses two MMA classes from five at another. They pick Tuesday and Thursday this week. Only the three selected classes appear as commitments. The club cancels Thursday after Tuesday has been logged.
+
+1. The athlete marks Thursday as cancelled by the club. Keep the reason separate from a voluntary skip.
+2. Show possible replacements, including Friday. A Friday overlap with a gym session must be visible before the athlete chooses. No automatic reshuffling.
+3. The athlete can move the gym session, choose a different class or leave the gap. Recheck collisions and update this week only.
+4. Keep Tuesday's log, the other club and next week's choices intact. Proposed reporting keeps the cancelled occurrence for context without double-counting its replacement.
+
+## F09 · Approve only part of what the AI learned
+
+The assistant learns about new home dumbbells, a preferred Sunday rest day and a one-week trip. The athlete approves the equipment, declines the permanent rest preference and confirms the trip's actual dates. Show the effect of these decisions on the proposed workouts. If the plan requires rejected equipment, resolve affected sessions before activation. On the next request the approved equipment is available, the rejected preference is absent and expired travel is excluded.
+
+## F10 · Correct a past session or weight entry
+
+An athlete changes yesterday's actual workout duration and corrects an older measurement. Recalculate weekly totals and the weight trend. The planned duration, current plan dates and most recent measurement remain intact. These are direct athlete actions. A later AI draft cannot overwrite them.
+
+## F11 · Return after a month
+
+At the first visit after a month of inactivity, the athlete sees a summary and confirms or updates it. They can also go straight to logging. A changed profile informs future prompts. Replacing or revising an existing plan remains a separate decision.

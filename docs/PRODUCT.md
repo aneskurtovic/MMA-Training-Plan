@@ -19,6 +19,23 @@ This is the working specification for the next version. [PLAN.MD](../PLAN.MD) de
 | Planning guidance | Give the AI guidelines and athlete preferences up front. Surface unresolved concerns on review. Separate flexible preferences from rules that protect the athlete's data. |
 | Ownership | Work within one athlete's account. Cross-user collaboration is outside the initial scope. |
 
+## Batch 02 · Athlete profile and onboarding
+
+| Decision | Meaning for the first release |
+| --- | --- |
+| Account | Google sign-in for personal use. Offer a public interactive demo with sample data. |
+| Saved profile | Every personal route uses one editable athlete profile, including manual planning and tracking only. Offer **Plan with your AI**, **Build manually** and **Just track** after sign-in. |
+| Questionnaire | Aim for 1–2 minutes with optional detail. Gather a broad picture in SYLAR. Let the external AI explore scheduling and constraints conversationally. |
+| Background | Let athletes describe their level, select multiple activities and a primary focus, and give experience per activity. Separate past experience from active club or independent training. |
+| Goals | Rank multiple priorities and allow a free-text ambition. |
+| Regular training | Support fixed commitments and multiple memberships. Account for clubs where athletes choose from the timetable each week and classes can change midweek. |
+| Equipment and lifestyle | Use equipment presets with optional item selection and free text. Locations are secondary. Combine a few structured lifestyle questions with a guided free-text answer. |
+| Measurements | Optional personal measurements. Weight tracking has its own logging and trend experience, independent of a fight camp. |
+| Control | The AI can suggest profile updates alongside a plan. Review each lasting change separately. Athletes can edit their profile, plans and past training at any time. |
+| Returning athlete | After one month of inactivity, offer to confirm or update the saved profile. |
+
+The [onboarding design](UX-SPECIFICATION.md) proposes a minimum set of required answers. Saving a profile is required. Detailed personal information, an AI conversation and an active plan remain optional.
+
 ## Starting points for a plan
 
 Use these as examples during onboarding and in the AI brief. Allow the athlete to describe a different goal.
@@ -50,4 +67,4 @@ Make SYLAR an installable progressive web app (PWA). Keep normal browser access.
 
 ## Discovery sequence
 
-Product identity and the AI transfer method are settled. Questionnaire depth, lifecycle edge cases and other design choices remain open. The [implementation handoff](IMPLEMENTATION-PLAN.md) records proposed defaults, outstanding questions, milestones and acceptance scenarios. A proposal in these documents is not evidence that the feature exists.
+Product identity, onboarding direction and AI transfer are settled. Batch 03 covers the plan lifecycle. The [implementation handoff](IMPLEMENTATION-PLAN.md) records proposed defaults, outstanding questions, milestones and acceptance scenarios. A proposal in these documents is not evidence that the feature exists.

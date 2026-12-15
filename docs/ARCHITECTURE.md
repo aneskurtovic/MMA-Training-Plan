@@ -13,11 +13,19 @@ The development baseline is commit `d1941a2` on `dev/sylar-accounts`. Confirm th
 | [Account service worker](../src/service-worker.js), [guest worker](../sw.js) and [asset staging](../scripts/stage-assets.js) | Different entry points and path scopes. Confirm which experiences receive each asset. Never edit generated build output as source. |
 | [Deployment guide](../deploy/README.md) | Existing Node, Compose, Caddy and Woodpecker direction for Hetzner. Verify hostname, Google OAuth, database and pipeline in a deployment session. The public GitHub Pages site is a separate guest app. |
 
+## Account boundary for the new app
+
+Google sign-in gates personal use. Create or recover one profile idempotently for the authenticated account on every entry path. Do not create a second profile when onboarding is interrupted, a new device signs in or the athlete switches from tracking to planning. Retain the legacy guest planner separately and offer explicit migration of genuine training data. An empty required profile alone must not make an otherwise empty account ineligible for migration.
+
+Use an isolated sample store for the public interactive demo. Never load cached personal records into the demo, sync sample changes or offer to migrate sample records into an account. Cancelled or unavailable sign-in leaves personal data closed.
+
+Extend backup, restore and sync validation to include ranked goals, activity history, memberships, weight entries and approved preferences. Keep temporary constraints time-bounded. Do not use a sync timestamp for the one-month inactivity check. Reconcile the last intentional visit across devices.
+
 ## Proposed data path
 
 Questionnaire answers and selected calendar data feed a deterministic prompt builder. The browser copies plain text. The athlete conducts the external conversation. A bounded parser and shared validator turn pasted text into a proposed calendar difference. Review never mutates the live planner. Commit the approved transition and receipt together with a revision check. Keep account data behind authenticated endpoints. The request reference must never function as a credential.
 
-Preserve offline session logging. For account-wide plan activation, prefer a current online revision check and a server-validated transition. If offline, hold a proposal for later confirmation. Resolve any device-only logs before replacing a plan. Keep existing guest writes local. Decide how to enforce transition rules on every write path, including the existing full-document PUT. Browser preview checks alone cannot guarantee server invariants.
+Preserve offline session logging. For account-wide plan activation, prefer a current online revision check and a server-validated transition. If offline, hold a proposal for later confirmation. Resolve any device-only logs before replacing a plan. Keep legacy guest writes local. Decide how to enforce transition rules on every write path, including the existing full-document PUT. Browser preview checks alone cannot guarantee server invariants.
 
 ## Migration risks before adding fields
 

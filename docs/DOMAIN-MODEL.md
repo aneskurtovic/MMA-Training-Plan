@@ -4,7 +4,10 @@ The central distinction is between **what usually happens**, **what the athlete 
 
 | Concept | Lifetime and responsibility |
 | --- | --- |
-| Athlete profile | Reusable answers about sports, experience, usual availability, preferences and locations. Editable across plans. |
+| Athlete profile | One per personal account. Saved even when the athlete has no plan. Owns self-assessment, ranked priorities, free-text ambition, usual availability and preferences. |
+| Activity background | Discipline, experience, current or past participation, and whether current training is club-based, independent or both. A primary focus does not imply additional memberships. |
+| Membership and class option | One athlete can use multiple clubs. A club can offer more classes than an athlete selects. Only confirmed choices and fixed commitments enter the calendar. |
+| Weight entry | A dated measurement and unit independent of plan or camp. Keep comparable values for trends and preserve the original input. A target is separate from recorded measurements. |
 | Objective | A priority and desired outcome for this planning request. Can differ from a long-term aspiration. |
 | Training environment | A reusable location alias, available equipment and optional access restrictions. A home workout can be feasible when a gym visit is impossible. |
 | Availability | Windows when training is possible. Does not reserve time or count toward attendance. |
@@ -18,6 +21,18 @@ The central distinction is between **what usually happens**, **what the athlete 
 | Log | Actual duration, effort, notes and optional link to a session. Independent of later plan changes. An extra session can have a log alone. |
 | Planning request | Saved scope, allowed aliases and baseline for checking a reply. Separate from a live plan. |
 | Draft | Proposed plan or changes awaiting validation and approval. Never contributes to weekly counts. |
+
+## Scope of athlete edits
+
+| What the athlete says | Where it belongs |
+| --- | --- |
+| “I have dumbbells at home.” | Equipment on the saved profile, once approved. |
+| “Strength is the priority for this camp.” | Current plan objective. Preserve the athlete's long-term priorities. |
+| “My club moved this Thursday to Friday.” | One occurrence or dated class choice, with overlap checks. |
+| “The club has permanently moved Thursday practice.” | Future recurrence from an explicit effective date. Show affected bookings first. |
+| “I actually trained 45 minutes yesterday.” | Athlete correction to the selected log. Refresh totals and preserve the original prescription. |
+
+The athlete can edit each category at any time. AI drafts never edit past training. When duration or scope is unclear, leave the suggestion pending for clarification. Save no permanent default merely because it applied this week.
 
 ## Proposed lifecycle
 

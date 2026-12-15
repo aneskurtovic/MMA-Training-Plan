@@ -27,6 +27,12 @@ Use Monday April 12 through Sunday April 18, 2027 in Europe/Sarajevo. The athlet
 | T15 | Restore a v1 backup, add new data, sync, export and restore again. Try an older client write. | No lost profile, occurrences, blocks, original plans, logs or exceptions. An incompatible writer cannot erase newer fields. |
 | T16 | Try a longer camp with repeated workouts, partial weeks and an event date. Change one date only. | All weeks expand correctly. Phase boundaries and event stay visible. One exception does not rewrite the workout elsewhere. |
 | T17 | Set a soft preference below the proposed weekly load, then attempt a change outside the request. | Explain the preference and offer review. An out-of-scope edit stays blocked. S08. |
+| T18 | Try the public demo, cancel Google sign-in, then sign in and choose tracking. Switch to planning and reopen on another device. | No sample data or private data crosses the boundary. Exactly one saved profile across paths. P09. |
+| T19 | Record recreational MMA, former BJJ, strength training at home and ranked goals. | Experience and priority order survive sync. Only confirmed sessions count. No implied BJJ membership. P10. |
+| T20 | Pick two of five club classes alongside a fixed second membership. Replace a cancelled class midweek. | Detect overlap before confirming. Count the replacement once. Preserve other weeks, clubs and logged classes. P15. |
+| T21 | Paste F09 suggestions, decline a preference, approve equipment and set travel dates. Retry approval. | Only approved changes persist once. Temporary data expires and a rejected dependency requires review. P11. |
+| T22 | Edit an earlier workout, backdate a weigh-in and change display units without an active plan. | Weekly totals and trend recalculate. Preserve the original plan and latest reading. Weight remains excluded from prompts by default. P12, P13. |
+| T23 | Simulate background sync during an inactive month. Test a visit just before and at the threshold, plus a review deferral. | Offer review at the threshold. Keep existing training accessible and prevent repeated prompts on every screen. P14. |
 
 ## Verification layers
 
