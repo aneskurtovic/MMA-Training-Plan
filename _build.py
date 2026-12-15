@@ -1,4 +1,4 @@
-"""Build script: reads content JSON files and generates index.html with embedded content."""
+"""Build script: reads content JSON files and generates camp.html with embedded content."""
 import json, os
 
 DIR = os.path.dirname(os.path.abspath(__file__))
@@ -44,9 +44,9 @@ html = html.replace("__CONTENT_BOS_PLACEHOLDER__", bos_json)
 html = html.replace("__MARKED_JS_PLACEHOLDER__", marked_js)
 html = html.replace("__FONTS_CSS_PLACEHOLDER__", fonts_tag)
 
-out = os.path.join(DIR, "index.html")
+out = os.path.join(DIR, "camp.html")
 with open(out, "w", encoding="utf-8") as f:
     f.write(html)
 
 size = os.path.getsize(out)
-print(f"Built index.html: {size:,} bytes ({size/1024:.0f} KB)")
+print(f"Built camp.html: {size:,} bytes ({size/1024:.0f} KB)")

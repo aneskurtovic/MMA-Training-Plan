@@ -26,10 +26,17 @@ jobs:
       - name: Setup Pages
         uses: actions/configure-pages@v5
 
+      - name: Assemble site
+        run: |
+          mkdir -p _site/bos
+          cp index.html camp.html sw.js PLAN-EXCHANGE.md overview.md MMA_Training_Tracker.xlsx _site/
+          cp bos/overview.md _site/bos/
+          cp -R planner fonts _site/
+
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: .
+          path: _site
 
       - name: Deploy to GitHub Pages
         id: deployment
