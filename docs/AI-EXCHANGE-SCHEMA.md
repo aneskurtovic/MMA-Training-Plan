@@ -1,0 +1,93 @@
+# Proposed AI draft contract v2
+
+**Design candidate for the implementation session.** The existing [v1 file exchange](../PLAN-EXCHANGE.md) expects a full snapshot and treats omission as removal. Keep that path distinct. A pasted v2 reply is a proposal. It cannot replace an account backup. The examples below are documentation fixtures, pending the executable schema and tests.
+
+## Common envelope
+
+| Field | Meaning |
+| --- | --- |
+| `format`, `version` | Exact values `sylar-plan-draft` and integer `2`. Reject unknown versions clearly. |
+| `request` | Opaque reference copied verbatim from the prompt. Resolve against the current athlete's saved request. It grants no access. |
+| `kind` | Either `create` or `revise`. Must match the request. Camp creation uses the create flow with an event date. |
+
+SYLAR owns the athlete, scope, current revision, permitted changes, local time zone and mapping of short aliases to real records. The AI cannot assign database IDs, change ownership, record completed work or mark its own reply approved.
+
+## Example A · Create a two-week plan
+
+For this fixture the saved request allows April 5–18, 2027 inclusive in Europe/Sarajevo. The athlete already attends Tuesday and Thursday classes. Only Monday gym sessions are new. A longer plan uses the same structure.
+
+```json
+{
+  "format": "sylar-plan-draft",
+  "version": 2,
+  "request": "R7",
+  "kind": "create",
+  "plan": {
+    "title": "Build consistency",
+    "goal": "Keep two classes and one gym session each week",
+    "start": "2027-04-05",
+    "end": "2027-04-18",
+    "phases": [{"name": "Set a rhythm", "start": "2027-04-05", "end": "2027-04-18"}],
+    "commitments": ["class-tue", "class-thu"],
+    "workouts": [
+      {
+        "key": "gym-a",
+        "title": "Strength",
+        "activity": "strength",
+        "minutes": 30,
+        "blocks": [
+          {"title": "Warm up", "instructions": "5 minutes of easy movement"},
+          {"title": "Goblet squat", "instructions": "3 sets of 8, rest 90 seconds"},
+          {"title": "Dumbbell row", "instructions": "3 sets of 8 each side, rest 90 seconds"}
+        ]
+      }
+    ],
+    "schedule": [
+      {"workout": "gym-a", "dates": ["2027-04-05", "2027-04-12"], "time": "08:00", "place": "gym", "optional": false}
+    ]
+  }
+}
+```
+
+- Require title, goal, inclusive bounds, commitment references, workouts and schedule. Allow optional phases and an optional event date within the plan. Use explicit local dates so a partial first week is unambiguous. If present, phases are ordered, named, in range and non-overlapping.
+- A commitment reference points to an existing series or occurrence. Reuse actual dates with their exceptions. For unknown class times, supply pending aliases in the prompt. The proposed optional `plan.classSuggestions` array lets the AI return a time learned during the interview. An example entry is `{"alias":"class-tue","weekday":"tuesday","time":"19:00","minutes":75}`. Each entry must match exactly one pending alias in `commitments`. The athlete confirms the time, location and whether it continues beyond the plan. If the suggestion is missing, resolve the alias manually before approval. Check the expanded schedule again. Never guess a continuing recurrence.
+- Each workout key is unique inside the draft. Resolve every schedule entry to one workout and one permitted place. Expand each listed date once. Use the planner's supported activity categories. Instructions are ordered plain text and can describe sets, rounds, rest or timed work. Coach-led sessions can use quick logging.
+- A plan can consist entirely of confirmed commitments. Reject a plan with no scheduled activity. A summary or a phase name alone cannot be followed in Today.
+
+## Example B · Revise one session
+
+Request R8 permits replacing Friday's session only and provides the alias `fri`. An omitted session always stays unchanged.
+
+```json
+{
+  "format": "sylar-plan-draft",
+  "version": 2,
+  "request": "R8",
+  "kind": "revise",
+  "changes": [
+    {
+      "op": "replace",
+      "target": "fri",
+      "date": "2027-04-16",
+      "time": "17:30",
+      "place": "home",
+      "title": "Home mobility",
+      "activity": "recovery",
+      "minutes": 20,
+      "blocks": [{"title": "Mobility", "instructions": "Two easy 10-minute blocks"}]
+    }
+  ]
+}
+```
+
+Require a nonempty changes list with unique permitted targets. Preserve the original schedule, session identity, plan membership and optional status. Begin with explicit replacements. Broader additions, removals, profile edits and persistent recurrence edits need their own approved semantics. Exclude them from this initial wire format.
+
+## Validation order
+
+1. Bound input size before parsing. Accept one JSON object, optionally inside a single fenced JSON block. Reject partial objects, surrounding prose, duplicate keys, unsupported fields and ambiguous types. Render strings as text.
+2. Validate the envelope and kind-specific fields, real dates, local 24-hour times, integer minutes, nonblank labels and bounded collections. Set numerical limits together with long-plan fixtures before freezing the schema. Limit expanded occurrences too.
+3. Resolve aliases in the correct account and request. Enforce range and scope. Expand the proposed schedule and compare intervals against each other and the entire current calendar, including independent sessions, exceptions and linked logs. Use half-open intervals so adjacent sessions can meet at a boundary.
+4. Block protected edits, unresolved references, duplicates and scheduling collisions. Warn on softer preferences such as exceeding the weekly target. Summarize total days, sessions, phases, changed commitments and all warnings.
+5. Compare current state again on approval. A material difference requires a new preview. Apply the complete accepted change once, preserving original values and logs. Rejecting a draft leaves all training records unchanged.
+
+For long plans, test repeat references first. If a chatbot still truncates results, design a staged multi-part review before supporting it. Never activate an incomplete plan silently.

@@ -1,0 +1,36 @@
+# Acceptance scenarios for the next implementation
+
+These are test specifications. The feature has not been implemented or tested in this planning session. Use synthetic athlete data. See [flows](USER-FLOWS.md), [invariants](INVARIANTS.md) and [JSON examples](AI-EXCHANGE-SCHEMA.md).
+
+## Reference week
+
+Use Monday April 12 through Sunday April 18, 2027 in Europe/Sarajevo. The athlete wants four days including two classes. Monday and Saturday gym workouts take 45 minutes each. Tuesday and Thursday classes run 19:00–20:15. Friday is an optional home session, Sunday is rest. Expected required load is four days, four sessions and 240 minutes. When Monday takes 32 minutes and the other three required sessions are completed as planned, expect 227 minutes actual before any extras.
+
+## Test matrix
+
+| ID | Exercise | Expected result |
+| --- | --- | --- |
+| T01 | Start as a gym-only athlete, skip the AI flow, log an extra workout, then create a manual plan. | No combat sport, event or AI step is required. The original log stays visible. P01. |
+| T02 | Answer “two classes” without exact times. Preview and copy the prompt. | The brief asks follow-up questions. No classes are invented. No hidden personal details, secrets, callbacks or provider calls. P06–P08, S01, S07. |
+| T03 | Complete F01 through a plain text assistant. Close and reopen SYLAR between copying and pasting. | Resume the request. Show four training days, two independent classes, zero duplicates and no bookings before approval. S02, S12. |
+| T04 | Deny clipboard permissions. Use manual selection and paste a single fenced JSON object. | Same validation and review as plain JSON. No clipboard read on page load. |
+| T05 | Try truncated text, an unknown version, duplicate keys, a backup, a wrong request, invalid dates, excessive expansion and script-like notes. | Reject unusable input without partial writes. Show safe correction details. Render any accepted notes as inert text. S09. |
+| T06 | Propose a gym workout Thursday 18:45–19:30, then try one ending exactly at 19:00. | Detect the first collision even if the class is outside the plan. Allow adjacent time intervals. |
+| T07 | Log Monday after copying a prompt. Paste a revision moving it. Omit Saturday. | Block the logged edit. Preserve Monday's original and actual values. Saturday remains intact. S05, S10. |
+| T08 | Change Friday only, then repeat approval and reload. | One replacement and one approval receipt. All other sessions and recurring commitments survive. S06. |
+| T09 | Change the schedule from another device during review. Simulate a failed save and retry. | No blind overwrite or half-active plan. Show a fresh comparison before confirming changed effects. S04, S06. |
+| T10 | Reject an immediate camp replacement, then accept a valid one. | First action leaves the plan intact. Second archives the prior plan and activates exactly one camp. Preserve classes and logs. P02–P04. |
+| T11 | Complete the reference week, then log the optional Friday session for 20 minutes. | Actual time rises from 227 to 247 minutes. Required completion remains four of four. Sunday is neutral. |
+| T12 | Move a single class in a series, skip another, cross a daylight-saving change and finish the plan. | Exceptions survive, future classes keep their local hour and no new duplicates appear. P03, S03, S13. |
+| T13 | Install after loading online. Relaunch offline, log a shortened workout, close, reopen and reconnect. | For a verified local profile the log survives and syncs once. Otherwise offer explicit recovery. Never silently write to guest. S11. |
+| T14 | Switch from account A with pending changes to B. Attempt to open A's draft, including via cached screens. | B sees none of A's private content. Pending writes stay with A. P05. |
+| T15 | Restore a v1 backup, add new data, sync, export and restore again. Try an older client write. | No lost profile, occurrences, blocks, original plans, logs or exceptions. An incompatible writer cannot erase newer fields. |
+| T16 | Try a longer camp with repeated workouts, partial weeks and an event date. Change one date only. | All weeks expand correctly. Phase boundaries and event stay visible. One exception does not rewrite the workout elsewhere. |
+| T17 | Set a soft preference below the proposed weekly load, then attempt a change outside the request. | Explain the preference and offer review. An out-of-scope edit stays blocked. S08. |
+
+## Verification layers
+
+- Automate domain, migration, prompt, parsing, recurrence, interval and counting cases with fixed dates. Test valid create and revise examples independently. Add malformed and adversarial input fixtures.
+- Exercise API authorization, stale revision handling, idempotent retries, concurrent writes and storage round trips against isolated test data.
+- Exercise phone and desktop widths, keyboard navigation, English and Bosnian, interrupted app switching, installable and regular browser paths. Verify offline behavior on a real mobile device when available.
+- Use recorded synthetic chat transcripts for repeatable tests. Before release, separately try the same prompt manually in Google AI Studio and ChatGPT with synthetic information. Record follow-up quality, complete output, corrections and successful import. Provider responses can vary. Never require live model calls in CI.

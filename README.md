@@ -1,5 +1,7 @@
 # Sylar MMA
 
+**Planning the next version of SYLAR?** Start with the [implementation handoff](docs/IMPLEMENTATION-PLAN.md). The description below covers the existing planner.
+
 Sylar MMA is a mobile-first web app for individual MMA athletes who plan and log training year-round. Schedule club classes, gym sessions, home workouts, and recovery in one calendar. Organize weeks into periods and add a competition date when you have one.
 
 - Schedule several sessions on the same day, repeat weekly classes, and move or skip a single occurrence.

@@ -1,0 +1,34 @@
+# SYLAR invariants
+
+These are requirements for the proposed product. They do not describe the test coverage of the current build. Flow references point to [user flows](USER-FLOWS.md).
+
+## Derived from batch 01
+
+| ID | Rule | Acceptance example |
+| --- | --- | --- |
+| P01 | An athlete can schedule and log training with no active plan and no external AI. | F02 completes with no plan, no fight date and no combat discipline selected. |
+| P02 | An athlete has at most one active primary plan. | F03 creates a camp draft while the existing plan remains active. Accepting the replacement leaves only the camp active. |
+| P03 | A plan ending or being replaced preserves independent commitments. | After F01 ends, Tuesday's ongoing class still appears in week seven. |
+| P04 | A draft has no authority to change the live schedule. | Dismissing the camp preview in F03 leaves all bookings and the active plan untouched. |
+| P05 | Each athlete owns their profile, schedule and history. | A second account cannot review or activate another athlete's draft. |
+| P06 | The primary planning exchange works with plain text alone. | An athlete can complete F01 with an assistant that cannot fetch links, attach files or submit HTTP requests. |
+| P07 | SYLAR makes no paid or free model calls in the initial release. | Generating a prompt, checking JSON and reviewing a draft require no model credentials or provider requests. |
+| P08 | The prompt instructs the AI to interview before generating the final plan. | Even with a filled profile, the prompt asks the assistant to verify assumptions and resolve priorities with the athlete. SYLAR cannot enforce the external conversation. |
+
+## Proposed safeguards to verify during design
+
+| ID | Rule | Acceptance example |
+| --- | --- | --- |
+| S01 | Unknown schedule details remain unknown. | Reporting two classes per week creates zero dated bookings until the athlete confirms times. |
+| S02 | A recurring occurrence can contribute to a plan exactly once. | A plan references an existing Tuesday class. Today shows one class and logging it counts once. |
+| S03 | The time horizon of a change is explicit. | One Friday off leaves future Fridays untouched. A six-week preference does not silently become a permanent rule. |
+| S04 | Approval covers only the changes the athlete reviewed. | A new booking on another device triggers revalidation before applying a draft. A changed result requires another review. |
+| S05 | Plan changes preserve logged training and its original planned details. | A draft that omits yesterday's logged workout cannot erase or move it. |
+| S06 | Applying a draft is atomic and safe to retry. | A failed replacement leaves the old plan active. Repeating a successful acceptance creates no duplicate classes. |
+| S07 | Saving profile data and sharing it externally are separate actions. | A private note excluded in the preview is absent from the AI brief. |
+| S08 | Advisory preferences and data integrity have distinct outcomes. | The athlete can acknowledge a workload warning. A conflicting write to a protected log cannot be approved as a preference override. |
+| S09 | Invalid or incomplete pasted text cannot partially apply. | F04 leaves plans, logs, recurring classes and profile unchanged. |
+| S10 | A revision changes only explicitly identified targets within the request. | F05 omits Saturday. Saturday is untouched. |
+| S11 | SYLAR keeps device saves and confirmed account sync distinguishable. | F06 shows a pending log until the server acknowledges the write. Switching accounts cannot transfer it. |
+| S12 | Availability never implies a booking. | Seven available mornings and a four-day target produce no automatic seven-day commitment. |
+| S13 | Each plan occurrence has one date, local time and time zone after scheduling. | A weekly 19:00 class stays at 19:00 local time across a clock change. Ambiguous times require resolution. |

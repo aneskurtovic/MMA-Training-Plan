@@ -1,0 +1,55 @@
+# SYLAR user flows
+
+Working examples for [product discovery](PRODUCT.md). The interaction details below are proposals for discussion. See [invariants](INVARIANTS.md) for checks that span multiple flows.
+
+## F01 · From a rough schedule to the first training day
+
+An athlete trains MMA twice a week and wants to train on four days in total. They also have access to a gym and can train at home.
+
+1. **Start.** The athlete chooses the recommended option to plan with their AI. They can also create a plan manually or open Today and log a session.
+2. **Describe the normal week.** The athlete chooses MMA and strength, records their experience and training locations, and selects two regular club classes. They leave the exact times open. The calendar still has no new bookings.
+3. **Set a goal.** The athlete chooses consistency over six weeks, four training days per week including classes. SYLAR distinguishes days from sessions. A morning workout and evening class can share a day.
+4. **Review and copy.** SYLAR shows the exact prompt with the selected profile details, existing commitments, missing answers and expected output. The athlete copies it into Google AI Studio, ChatGPT or their preferred text assistant.
+5. **Fill the gaps.** The AI asks which classes they actually attend, when they start and how long they last. The athlete answers Tuesday and Thursday, 19:00 to 20:15 local time. The AI asks whether this pattern continues after the plan.
+6. **Bring the draft back.** The AI asks about equipment, realistic workout length and other constraints, then summarizes two classes and two gym workouts on Monday and Saturday. After the athlete agrees, the AI returns JSON. The athlete opens **Paste AI response** in SYLAR and pastes it. SYLAR checks the draft against the current calendar.
+7. **Review.** SYLAR shows four training days, including two club nights. It previews the first week, recurring commitments that continue after week six and any profile changes separately. The athlete can correct a class time and recheck the schedule before acceptance.
+8. **Accept.** Save only approved changes. Reuse any matching existing class. Display each session once in the calendar. The athlete sees the next session on Today.
+9. **Train.** The athlete follows a gym workout or quickly logs a coach-led class. Either contributes once to the weekly review.
+10. **Finish.** After six weeks the plan ends. Ongoing classes remain on the calendar. The athlete can review progress, start another plan or continue training independently.
+
+### Alternate paths to settle in batch 02
+
+| Situation | Proposed outcome |
+| --- | --- |
+| Classes already exist | Confirm that the schedule is current. Ask only about missing details. |
+| The club offers five classes but the athlete attends two | Treat available classes as options. Schedule the two selected by the athlete. |
+| Shifts change weekly | Keep the weekly target and ask for the next known week. Leave later times open until confirmed. |
+| Thursday changes for this week only | Edit that occurrence. Keep the usual Thursday time for later weeks. |
+| Athlete declines to save a recurring class | Offer to use it for this plan only. Recalculate the preview if it is removed entirely. |
+| Athlete returns to SYLAR the next day | Resume the saved request, check for calendar changes and review the pasted response. A copied prompt has no timer. |
+
+## F02 · Start without a plan
+
+A gym-only athlete skips AI setup, records a completed workout and schedules another for Friday. Later they choose a strength plan. SYLAR offers the saved location and planned Friday session as context. They do not have to enter either again. The completed workout remains in history.
+
+## F03 · Replace an active plan with a camp
+
+The athlete receives a fight date during week three of an existing plan. They start a camp draft, choose which history to share and review the proposed transition. Inspect any future sessions that would be replaced. Rejecting the draft leaves the original plan intact. Accepting an immediate switch archives the original plan and activates the camp together. The athlete keeps their logs and independent commitments.
+
+Batch 03 will settle future start dates, the gap before camp and what happens to pending sessions from the previous plan.
+
+## F04 · Fix a response without starting over
+
+The athlete pastes an answer that ends halfway through week four. SYLAR preserves the text for editing and explains that the response is incomplete. Nothing is scheduled. **Copy correction request** gives the athlete a short message to paste into the same conversation. They paste the complete corrected result back and see the review. Repeating acceptance after a slow response shows the existing result.
+
+## F05 · Change Friday only
+
+The gym closes on Friday. The athlete selects Friday's workout, sets a 20-minute home window and copies an adjustment prompt. The proposed replacement uses available equipment. Show old and new instructions side by side. A proposed change to a logged Monday workout or a fixed club night blocks that draft. When only Friday changes, approval keeps its original plan for weekly comparison. Omitting Saturday has no effect on Saturday.
+
+## F06 · Train without a signal
+
+After an online visit, the athlete launches the installed app at the gym. Today shows a morning workout and an evening class. They follow the morning checklist, record 32 of 45 planned minutes and leave the class untouched. The local log survives closing the app. When the same account reconnects, sync it once. If the account cannot be identified, offer recovery instead of silently saving to a different profile.
+
+## F07 · Review the week
+
+On Sunday, show planned work, completed sessions, skips, extra sessions and actual time. A shortened workout is visible as completed with its actual duration. Rest days are neutral. Open any session to compare what was prescribed and what happened. Offer to build a new brief using a selected summary. Never send it automatically.

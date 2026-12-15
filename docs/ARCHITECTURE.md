@@ -1,0 +1,35 @@
+# Architecture and migration notes
+
+## Starting point
+
+The development baseline is commit `d1941a2` on `dev/sylar-accounts`. Confirm the actual checkout before implementation. The repository contains a working guest planner and a server-backed app shell. Production configuration is separate.
+
+| Existing area | Reuse and changes to investigate |
+| --- | --- |
+| [SvelteKit page](../src/routes/+page.svelte) and [planner UI](../planner/app.js) | The TypeScript shell mounts the JavaScript planner. Introduce new screens incrementally with one owner for each route and one shared planner state. |
+| [Planner model](../planner/model.js) | Reuse IndexedDB, date helpers, backup, revision checks and original session data. Extend the domain with profiles, active plan selection, phases, commitment references and workout blocks. |
+| [Account sync](../planner/account-sync.js) and [planner route](../src/routes/api/planner/+server.ts) | Preserve account isolation, revision checks, retry IDs and conflict recovery. Verify both client and server projections retain new fields. |
+| [Database schema](../src/lib/server/schema.ts) | Better Auth with Google and Drizzle on PostgreSQL. Start by assessing a versioned extension to the existing per-user planner document. No separate AI service is needed. |
+| [Account service worker](../src/service-worker.js), [guest worker](../sw.js) and [asset staging](../scripts/stage-assets.js) | Different entry points and path scopes. Confirm which experiences receive each asset. Never edit generated build output as source. |
+| [Deployment guide](../deploy/README.md) | Existing Node, Compose, Caddy and Woodpecker direction for Hetzner. Verify hostname, Google OAuth, database and pipeline in a deployment session. The public GitHub Pages site is a separate guest app. |
+
+## Proposed data path
+
+Questionnaire answers and selected calendar data feed a deterministic prompt builder. The browser copies plain text. The athlete conducts the external conversation. A bounded parser and shared validator turn pasted text into a proposed calendar difference. Review never mutates the live planner. Commit the approved transition and receipt together with a revision check. Keep account data behind authenticated endpoints. The request reference must never function as a credential.
+
+Preserve offline session logging. For account-wide plan activation, prefer a current online revision check and a server-validated transition. If offline, hold a proposal for later confirmation. Resolve any device-only logs before replacing a plan. Keep existing guest writes local. Decide how to enforce transition rules on every write path, including the existing full-document PUT. Browser preview checks alone cannot guarantee server invariants.
+
+## Migration risks before adding fields
+
+1. The existing state projection in `backupData` and the API's field whitelist can drop unrecognized fields. Version storage explicitly, migrate old input, preserve backups, and prevent older writers from silently discarding newer data. Keep draft, planner-state and backup format versions independent.
+2. Current periods can overlap. Preserve legacy periods and history. If more than one qualifies, ask which is active. Avoid guessing or deleting records.
+3. Current weekly repeats have an end date and materialize up to 364 days from the start. Ongoing commitments need a bounded expansion strategy, stable occurrence keys and preserved move/skip exceptions.
+4. Current v1 export filters by period and its revision logic compares individual rows. It can miss independent bookings and linked logs. Check the whole relevant date range, including cross-midnight overlaps. New approval checks must protect legacy import paths too.
+5. Current planned exercises are catalog IDs and notes. Preserve structured instructions when copying, syncing, logging, backing up and restoring. Keep the original [camp reference](../camp.html) available while introducing the new camp experience.
+6. Do not infer that the existing guest planner, production Google sign-in or a live deployment has been upgraded from the presence of these docs.
+
+## PWA and privacy
+
+Provide a web app manifest, appropriate icons, theme, display mode and scope for the deployed path. Cache the versioned public shell and static exercise assets. Exclude auth, API responses, private prompts and backups from service-worker caches. Keep local planner records scoped to the correct account. The current shell uses tab session storage as an offline hint. Explicitly test a cold standalone launch after the tab is gone, an expired login and a shared device. Define trusted-device behavior before exposing personal data offline. A failed account check must not silently misroute writes into the guest store.
+
+Notify the athlete of pending changes before an update or sign-out. Verify recovery after storage errors, interrupted sync and stale assets. Do not promise offline access before a successful initial load or after the browser removes local data. External AI availability depends on the athlete's chosen provider.
