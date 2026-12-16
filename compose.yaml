@@ -24,6 +24,7 @@ services:
     build: .
     environment:
       ORIGIN: ${ORIGIN:?required}
+      SYLAR_RELEASE: ${SYLAR_RELEASE:?required}
       DATABASE_URL: ${DATABASE_URL:?required}
       BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:?required}
       GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}

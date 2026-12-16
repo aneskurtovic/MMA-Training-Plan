@@ -1,0 +1,10 @@
+[Unit]
+Description=Deploy the CI-checked Sylar release
+After=network-online.target docker.service
+Wants=network-online.target
+Requires=docker.service
+
+[Service]
+Type=oneshot
+ExecStart=/opt/sylar-mma/host-deploy.sh
+TimeoutStartSec=30min

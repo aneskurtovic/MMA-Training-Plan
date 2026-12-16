@@ -1,3 +1,3 @@
-sylar.example.com {
+sylar.aneskurtovic.com {
 	reverse_proxy sylar-mma-app:3000
 }

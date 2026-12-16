@@ -1,0 +1,9 @@
+[Unit]
+Description=Check for a CI-approved Sylar release
+
+[Timer]
+OnBootSec=3min
+OnUnitInactiveSec=3min
+
+[Install]
+WantedBy=timers.target

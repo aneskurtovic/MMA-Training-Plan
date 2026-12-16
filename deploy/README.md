@@ -4,18 +4,25 @@ The application runs as a Node.js container behind the platform Caddy proxy. Its
 
 ## Google OAuth
 
-1. Choose the production hostname and create its DNS record for Hetzner.
-2. In Google Cloud Console, select or create the project and configure **Google Auth Platform → Branding** and **Audience**. For an External app in Testing, add the Google accounts that should be allowed to sign in.
-3. Under **Clients**, create an OAuth client of type **Web application**. Add the exact authorized redirect URI `https://<production-host>/api/auth/callback/google`. For local testing, also add `http://localhost:5173/api/auth/callback/google`.
-4. Put the OAuth client ID and secret in `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` in the host environment file. Set `ORIGIN` to the production scheme and hostname, with no trailing slash. Google sign-in appears when both credentials and the account backend are configured.
+1. In the `aneskurtovic.com` DNS zone, create a DNS-only `A` record named `sylar` with value `46.224.18.207`.
+2. In **Google Auth Platform → Branding**, use `Sylar MMA` and an email you monitor for support and developer contact. If prompted for an authorized domain, enter `aneskurtovic.com`. Choose **External** in **Audience** for personal Google accounts. While preparing the app, add your account under **Test users** if that option is shown. Sylar uses the basic `openid`, `email` and `profile` scopes.
+3. Under **Clients**, create a **Web application** client. Leave **Authorized JavaScript origins** blank and add `https://sylar.aneskurtovic.com/api/auth/callback/google` under **Authorized redirect URIs**. Use a separate OAuth client for `http://localhost:5173/api/auth/callback/google` if you also test locally.
+4. Set `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` in `/opt/sylar-mma/.env` on Hetzner. The production `ORIGIN` is `https://sylar.aneskurtovic.com`. Recreate the app container to load the new credentials:
+
+   ```bash
+   cd /opt/sylar-mma
+   release=$(basename "$(readlink -f current)")
+   SYLAR_RELEASE="$release" docker compose --env-file .env -f current/compose.yaml \
+     up -d --no-deps --force-recreate --wait app
+   ```
 
 ## First deployment
 
-1. Check the live Caddy container and confirm the external `edge` network exists. Create `/opt/sylar-mma/releases` and grant the application’s deploy account access to this app’s directory and deployment commands.
+1. Check the live Caddy container and confirm the external `edge` network exists. Create root-owned `/opt/sylar-mma/releases` and initialize `/opt/sylar-mma/source` as a Git repository with `https://github.com/aneskurtovic/MMA-Training-Plan.git` as `origin`. Install `deploy/host-deploy.sh` as `/opt/sylar-mma/host-deploy.sh` with mode `0700`.
 2. Copy the values in [.env.example](../.env.example) into `/opt/sylar-mma/.env` and restrict it to the operator and deploy process. Use distinct randomly generated database passwords and generate the auth secret with `openssl rand -hex 32`. The application role password must match the password portion of `DATABASE_URL`. The example expects a URL-safe password.
-3. Enable the application repository in Woodpecker. Configure push-scoped `deploy_host`, `deploy_user`, `deploy_ssh_key`, and `deploy_known_hosts` repository secrets. Obtain the host key through the existing trusted server connection. The deploy account needs Docker Compose access on the server.
-4. Trigger the `main` push pipeline. Woodpecker checks the build, copies the commit to `/opt/sylar-mma/releases/<SHA>`, and runs the release script. The script prepares the app database role, applies migrations, starts the app, and promotes the `current` symlink after the health check passes.
-5. Copy [the Caddy example](sylar-mma.caddy.example) into the live Caddy site's directory with the actual hostname. Validate the combined config and reload the active Caddy instance. Confirm `/api/health` returns `{"status":"ok"}` over HTTPS. Register the HTTPS endpoint in Uptime Kuma and label the app containers using the platform’s Alloy onboarding procedure.
+3. Enable the repository in Woodpecker. Push an approved revision to `production/sylar` and confirm Woodpecker reports the push result to GitHub. The development branch runs checks on push. GitHub Pages continues to publish from `main`.
+4. Install `deploy/sylar-deploy.service` and `deploy/sylar-deploy.timer` under `/etc/systemd/system/`, run `systemctl daemon-reload`, then `systemctl enable --now sylar-deploy.timer` and `systemctl start sylar-deploy.service`. Hetzner checks the current production branch tip for a successful Woodpecker push status and extracts the approved revision into `/opt/sylar-mma/releases/<SHA>`. The release script prepares the database role, runs migrations, starts the app, and promotes `current` after the health check passes. Check `journalctl -u sylar-deploy.service` for the result. For an operator-approved deployment after a separately verified build, run `/opt/sylar-mma/host-deploy.sh <full-production-SHA>`.
+5. Install [the Caddy site](sylar-mma.caddy.example) in the live Caddy site's directory. Validate and reload Caddy. Confirm `https://sylar.aneskurtovic.com/api/health` reports `status: ok` and the deployed revision. Register that endpoint in Uptime Kuma and use the platform’s Alloy onboarding procedure for logs.
 6. Sign in with a test account, save a session, and verify a second browser can load it. For a user migrating from GitHub Pages, export a backup there and restore it into their signed-in planner on the new domain.
 
 The database volume is shared across release directories. A failed application health check restarts the previous app image when one exists. Migrations are applied before the application switches, so future schema changes must allow the previous app to run during rollback. Back up the `sylar` database using the platform’s tenant backup process.
