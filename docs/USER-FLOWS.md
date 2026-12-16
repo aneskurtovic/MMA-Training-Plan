@@ -58,6 +58,8 @@ After an online visit, the athlete launches the installed app at the gym. Today 
 
 On Sunday, show planned work, completed sessions, skips, extra sessions and actual time. A shortened workout displays the athlete’s chosen outcome and recorded duration. Credit planned rest separately from training sessions. Empty days are neutral. Open any session to compare what was prescribed and what happened. Offer to build a new brief using a selected summary. Never send it automatically.
 
+For example, the athlete completes a 45-minute gym workout and a club class on Tuesday. They tap Done for the class without entering time. On Thursday they report 30 minutes of a planned run and select Partial. Week shows three sessions, two done and one partial, with 75 minutes recorded across two sessions. Entering 60 minutes for the class later updates the total to 135 minutes across all three. Attendance and consistency stay the same.
+
 ## F08 · A club changes its timetable midweek
 
 An athlete has a fixed Monday class at one club and chooses two MMA classes from five at another. They pick Tuesday and Thursday this week. Only the three selected classes appear as commitments. The club cancels Thursday after Tuesday has been logged.

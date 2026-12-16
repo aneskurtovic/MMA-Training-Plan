@@ -82,6 +82,9 @@ Use Monday April 12 through Sunday April 18, 2027 in Europe/Sarajevo. The athlet
 | T70 | Rename, duplicate, edit and delete a copy, then sign in again. | The original draft, personal workout and active program remain independent. P55. |
 | T71 | Complete planning and review without file controls or the advanced data view. Trigger a sync conflict. | No export or print UI. Offer in-app recovery without discarding pending changes. P56. |
 | T72 | Apply the weekly additions to an empty week. Repeat approval, then try an out-of-range date and unknown class alias. | Two distinct bookings after retry. Invalid proposals remain blocked without partial writes. P52, P53. |
+| T73 | Follow F07 with two sessions on Tuesday and one partial on Thursday. Fill in the missing class duration later. | Three sessions throughout. Recorded time changes from 75 minutes across two sessions to 135 across three. Consistency stays unchanged. P57. |
+| T74 | Without a plan or scheduled work, quick-log two sessions with no duration or effort. | Show two sessions. No invented minutes, load or consistency percentage. No extra form required. P57. |
+| T75 | Archive a plan, edit its reusable workout and correct the date of a logged session across a week boundary. | Both weeks refresh. Count the activity once on its corrected day. Preserve the original prescription, recorded sets, units and link to the planned session. P57. |
 
 ## Verification layers
 

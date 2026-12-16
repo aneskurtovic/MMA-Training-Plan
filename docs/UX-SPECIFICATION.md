@@ -48,7 +48,7 @@ After one month, show a short summary of current sports, priorities and commitme
 | Guided session | Check off ordered instructions with sets, rounds, timings or notes | Resume directly after interruption or quick-log a shortened workout. Checking every block is optional. |
 | Quick log | Mark done or choose a different outcome | Adjust actual duration. Effort, notes, club details and set data are optional. |
 | My workouts | Start or schedule a saved workout | Save explicitly from a plan, duplicate, edit or reuse. |
-| Progress | Compare the week with the plan | Open individual sessions, browse history or choose a summary for a new prompt. |
+| Progress in Week | Review actual training and planned outcomes | Open individual sessions, browse history or choose a summary for a new prompt. |
 | Weight | Record a measurement | Review trends, change units or correct an entry. |
 | Profile | Edit saved answers, places and regular schedule | Time zone, language, installation guidance, account sync status and recovery of pending changes. |
 
@@ -120,7 +120,9 @@ Use the same session screen for classes and workouts. Let the content determine 
 
 **Finishing.** One short sheet shows status, editable actual minutes, optional effort and notes. Only show exercise and set comparisons when useful. Keep **Save workout** immediately accessible. On the session card, **Done** bypasses the sheet. Show a brief “Workout saved” message with **Undo** and **Edit details**. Keep editing available after the message disappears.
 
-**Progress.** Show training load and how many sessions contributed. The athlete does not need to see calculations during a workout or answer follow-up questions to unlock the next session.
+**Progress in Week.** Use a compact summary above the existing days. For example, “3 sessions · 75 min recorded across 2 of 3 sessions”. If work was scheduled, add a line such as “2 done · 1 partial · 1 pending”. Show skips and misses separately when present. Use the existing consistency rule for closed weeks with eligible work. Leave out percentages when there is nothing to score.
+
+Tap a day to review or correct the underlying sessions. Keep training load with coverage and the activity breakdown in the weekly details. Reuse the summary for a finished plan. No separate analytics screen or extra finish questions are required.
 
 ## Planning with AI
 

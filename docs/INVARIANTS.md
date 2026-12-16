@@ -62,6 +62,7 @@ These are requirements for the proposed product. They do not describe the test c
 | P54 | Editing a draft never implicitly edits live sessions. | Excluding one Tuesday affects only that proposed occurrence. Approval applies the validated selection. |
 | P55 | Multiple drafts are independent and persist until deleted. | F39 preserves the original, saved workout and active schedule when deleting the copy. |
 | P56 | The MVP planning experience works entirely through in-app controls and the external text exchange. | No download, upload, print feature or raw-data editing is needed. |
+| P57 | Progress can be reconstructed from the athlete’s schedule and actual logs. Optional fields remain optional. | A class marked done counts once with unknown minutes. Adding its duration later changes time coverage without changing attendance. |
 
 ## Proposed safeguards to verify during design
 

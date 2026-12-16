@@ -123,6 +123,14 @@ See [AI planning](AI-INTEGRATION.md) for the workflow and [exchange design](AI-E
 | Interface | Lead with plain-language actions and corrections. Keep the original technical payload behind an advanced view. |
 | In-app scope | No user-facing plan downloads, account backup downloads, print view, PDF, Excel or Markdown exports in the MVP. Copying AI instructions and pasting replies remain part of the approved workflow. |
 
+## Batch 09 · Progress essentials
+
+**Decision.** Keep the training history needed for later analysis from the first session. Keep launch reporting small and use the information athletes already provide. One tap still finishes a session.
+
+**Proposed minimum.** Answer two questions in Week. How much did I train? How much of my plan did I follow? Show actual sessions and recorded minutes, then planned outcomes where applicable. Open a session for details or corrections. Reuse the same summary at plan end. Keep previous exercise results in workouts and weight history in Weight.
+
+Save detailed charts, period comparisons, records, streaks, awards and automated coaching insights for later. No additional questionnaire or usage tracking is needed for progress.
+
 ## Decisions across batches 01–07
 
 | Situation | Athlete experience |
@@ -172,4 +180,4 @@ Make SYLAR an installable progressive web app (PWA). Keep normal browser access.
 
 ## Discovery sequence
 
-Batches 01–08 cover training, external AI planning and draft review. Batch 09 covers progress and statistics. The [implementation handoff](IMPLEMENTATION-PLAN.md) records proposed defaults, outstanding questions, milestones and acceptance scenarios. A proposal in these documents is not evidence that the feature exists.
+Batches 01–09 cover training, external AI planning, draft review and progress essentials. Batch 10 focuses on fight camp. The [implementation handoff](IMPLEMENTATION-PLAN.md) records proposed defaults, outstanding questions, milestones and acceptance scenarios. A proposal in these documents is not evidence that the feature exists.

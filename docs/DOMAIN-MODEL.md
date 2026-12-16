@@ -63,6 +63,19 @@ All levels may coexist in one workout. Show only relevant details. Keep timing, 
 
 No elapsed-time counter means no duration inferred from opening, closing or locking the phone. A planned 90 minutes is a suggestion. If the athlete skips duration, report the completion with actual minutes unknown. A session left open overnight remains reachable on its original day. Unfinished work is never silently converted into a completed log.
 
+## History behind the weekly summary
+
+Keep enough detail to rebuild summaries after a correction, plan revision or archive. Use the same records for Week, past sessions and the plan report. A saved weekly total alone loses the context needed to answer what changed.
+
+| Preserve when available | Why it matters |
+| --- | --- |
+| Original and revised session instructions, plan version, phase, priority, weekly slot, scheduling precision and local dates | Compare the work expected at the time with the work performed. A template edit must leave old prescriptions readable. |
+| Actual training date, activity and category, chosen outcome, linked occurrence and replacement credit | Count each distinct training log once on its actual day. Calculate consistency against the linked obligation. |
+| Reported minutes, effort, exercise identity, sets, results, units, substitutions and notes | Reuse previous results and calculate totals only from recorded values. Keep missing values distinct from zero. |
+| Optional feedback and dated weight readings with units | Preserve history across plans. Keep existing sharing choices when preparing AI context. |
+
+Count completed, partial and stopped-early training in activity totals. Exclude skips, misses, rest and unfinished checklists. For minutes, count how many of those training sessions have a reported duration. If none do, omit the total or show “Time not recorded”. Corrections replace the contribution of the earlier entry, including when the corrected date moves it to another week.
+
 ## Training load in Progress
 
 Use the session rating of perceived exertion (RPE) method. Multiply actual training minutes by the athlete's reported session effort on the existing 1–10 scale. For example, 60 minutes at 7 gives 420 arbitrary units. Only count actual training with both values, including partial work with reported minutes. Do not substitute a planned duration, target intensity, elapsed app time or a default effort. Missing load is unknown, never zero.
