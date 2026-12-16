@@ -26,9 +26,9 @@ export const activationCopy = {
     stale: 'Your account changed. Refresh the review and check the updated schedule before approving.',
     invalid: 'The current account could not approve this reply. Refresh the review.',
     noBookings: 'No sessions scheduled this week.',
-    count: (days: number, sessions: number) => days + ' training days · ' + sessions + ' sessions',
+    count: (days: number, sessions: number) =>
+      days + (days === 1 ? ' training day · ' : ' training days · ') + sessions + (sessions === 1 ? ' session' : ' sessions'),
     plan: 'Approved plans',
-    empty: 'No requests yet.',
     class: 'Existing class',
     existing: 'Already scheduled',
     proposed: 'Proposed workout',
@@ -80,9 +80,10 @@ export const activationCopy = {
     stale: 'Podaci na računu su se promijenili. Osvježi pregled i provjeri raspored prije odobravanja.',
     invalid: 'Ovaj odgovor se nije mogao odobriti. Osvježi pregled.',
     noBookings: 'Ove sedmice nema zakazanih treninga.',
-    count: (days: number, sessions: number) => days + ' dana treninga · ' + sessions + ' termina',
+    count: (days: number, sessions: number) =>
+      days + (days === 1 ? ' dan treninga · ' : ' dana treninga · ') + sessions
+      + (sessions % 10 === 1 && sessions % 100 !== 11 ? ' termin' : ' termina'),
     plan: 'Odobreni planovi',
-    empty: 'Još nema zahtjeva.',
     class: 'Zakazani trening u klubu',
     existing: 'Već zakazano',
     proposed: 'Predloženi trening',

@@ -232,11 +232,11 @@
                 {#each bookings as item (item.source + ':' + item.id)}
                   {@const position = item.planned.placement}
                   {@const place = snapshot?.locations.find(row => row.id === item.planned.locationId)?.name}
+                  {@const time = position.kind === 'exact' ? position.time : t.anyTime}
+                  {@const duration = item.planned.duration === null ? '' : item.planned.duration + ' ' + t.minutes}
                   <li>
                     <strong>{item.planned.title}</strong>
-                    <p>{displayDate(position.date, lang)} · {position.kind === 'exact' ? position.time : t.anyTime}
-                      {item.planned.duration === null ? '' : ' · ' + item.planned.duration + ' ' + t.minutes}
-                      {place ? ' · ' + place : ''}</p>
+                    <p>{[displayDate(position.date, lang), time, duration, place].filter(Boolean).join(' · ')}</p>
                     <p>{t[item.source]}{item.priority ? ' · ' + t[item.priority] : ''}</p>
                     {#if item.source === 'proposed' && (item.planned.notes || item.planned.steps?.length)}
                       <details>
