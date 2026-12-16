@@ -205,7 +205,7 @@
 .studio-content h1, .studio-feature h1 { font-family: var(--studio-display); }
 .studio-feature { display: grid; justify-items: start; align-content: start; gap: .85rem; }
 .studio-feature .studio-primary { margin-top: .3rem; }
-.studio-profile { justify-items: stretch; max-width: 38rem; }
+.studio-profile { justify-items: stretch; max-width: 38rem; margin-top: 1rem; }
 .studio-card {
   display: grid;
   justify-items: start;

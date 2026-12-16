@@ -11,6 +11,7 @@ const routes: Record<string, Feature> = {
 
 export function featureFor(hash: string): Feature {
   const route = hash.slice(1);
+  if (route.startsWith('today:')) return 'today';
   return Object.hasOwn(routes, route) ? routes[route] : 'today';
 }
 
@@ -37,10 +38,7 @@ export const copy = {
     navigation: 'Main navigation',
     skip: 'Skip to content',
     today: 'Today', week: 'Week', plan: 'Plan', ai: 'AI', weight: 'Weight', profile: 'Profile',
-    openWeek: 'Open training calendar',
-    todayDescription: 'Open your calendar to see scheduled sessions or log training.',
     aiDescription: 'AI planning is not available yet.',
-    weightDescription: 'Weight tracking is not available yet.',
     plannerTools: 'Planner tools',
     campReference: 'Camp reference',
     account: 'Account',
@@ -70,10 +68,7 @@ export const copy = {
     navigation: 'Glavna navigacija',
     skip: 'Preskoči na sadržaj',
     today: 'Danas', week: 'Sedmica', plan: 'Plan', ai: 'AI', weight: 'Težina', profile: 'Profil',
-    openWeek: 'Otvori kalendar treninga',
-    todayDescription: 'Otvori kalendar za pregled zakazanih treninga ili unos zapisa.',
     aiDescription: 'Planiranje uz AI još nije dostupno.',
-    weightDescription: 'Praćenje težine još nije dostupno.',
     plannerTools: 'Alati planera',
     campReference: 'Vodič za pripreme',
     account: 'Račun',

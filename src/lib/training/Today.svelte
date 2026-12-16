@@ -3,7 +3,7 @@
   import type { Locale } from '../shell';
   import { copy } from './copy';
   import {
-    compareBookings, displayDate, localDate, makeLog, occurrenceFromHash, occurrenceHash, workoutSteps,
+    compareBookings, displayDate, localDate, localTime, makeLog, occurrenceFromHash, occurrenceHash, workoutSteps,
     type Category, type Log, type Marks, type Occurrence, type Planner, type Prescription, type Snapshot,
   } from './planner';
 
@@ -204,7 +204,7 @@
         if (outcome(existing) === 'completed') return false;
         throw new Error('changed');
       }
-      next.logs.push(makeLog(id, itemId, item.planned));
+      next.logs.push({ ...makeLog(model, id, itemId, item.planned), completionMethod: 'quick' });
       return true;
     });
     if (written) {
@@ -214,11 +214,11 @@
   }
 
   async function undo(log: Log) {
-    if (!log.sessionId || log.outcome !== 'completed') return;
+    if (!log.sessionId || log.completionMethod !== 'quick') return;
     const removed = await mutate(next => {
       const current = next.logs.find(row => row.sessionId === log.sessionId);
       if (!current) return false;
-      if (current.id !== log.id || current.outcome !== 'completed'
+      if (current.id !== log.id || current.completionMethod !== 'quick'
         || current.duration !== log.duration || current.effort !== log.effort || current.notes !== log.notes
         || current.date !== log.date || current.title !== log.title || current.timezone !== log.timezone
         || current.locationId !== log.locationId || current.periodId !== log.periodId
@@ -243,9 +243,10 @@
     const values = new FormData(event.currentTarget as HTMLFormElement);
     const title = String(values.get('title') ?? '').trim();
     const category = String(values.get('category')) as Category;
-    const scheduleDate = mode === 'now' ? localDate(timezone) : String(values.get('date'));
-    const currentDate = localDate(timezone);
-    const time = String(values.get('time') ?? '');
+    const now = new Date();
+    const currentDate = localDate(timezone, now);
+    const scheduleDate = mode === 'now' ? currentDate : String(values.get('date'));
+    const time = mode === 'now' ? localTime(timezone, now) : String(values.get('time') ?? '');
     const duration = optionalNumber(values.get('duration'));
     const effort = optionalNumber(values.get('effort'));
     const notes = String(values.get('notes') ?? '');
@@ -269,7 +270,7 @@
     const written = await mutate(next => {
       if (choice === 'past') {
         if (next.logs.some(log => log.id === id)) return false;
-        next.logs.push({ ...makeLog(id, null, planned), duration, effort, notes });
+        next.logs.push({ ...makeLog(model, id, null, planned), duration, effort, notes });
       } else {
         if (readOccurrences(next).some(item => item.id === id)) return false;
         next.occurrences.push({ id, original: planned, planned, status: 'planned', planId: null, commitmentId: null });
@@ -436,7 +437,7 @@
             <div class="training-actions">
               <strong class="training-completed">{t.outcome[outcome(selectedLog)]}</strong>
               <button type="button" onclick={() => openLog(selectedLog!)} disabled={busy}>{t.details}</button>
-              {#if selectedLog.outcome === 'completed'}
+              {#if selectedLog.completionMethod === 'quick'}
                 <button type="button" onclick={() => undo(selectedLog!)} disabled={busy}>{t.undo}</button>
               {/if}
             </div>
@@ -548,7 +549,7 @@
                     </div>
                     <div class="training-actions">
                       <button type="button" aria-label={t.details + ' · ' + log.title} onclick={() => openLog(log)} disabled={busy}>{t.details}</button>
-                      {#if log.sessionId && log.outcome === 'completed'}
+                      {#if log.completionMethod === 'quick'}
                         <button type="button" aria-label={t.undo + ' · ' + log.title} onclick={() => undo(log)} disabled={busy}>{t.undo}</button>
                       {/if}
                     </div>

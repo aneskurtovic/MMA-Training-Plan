@@ -33,10 +33,14 @@
   const messages = $derived(profileCopy[lang]);
   const paths = ['ai', 'manual', 'tracking'] as const;
   let writes: Promise<unknown> = Promise.resolve();
+  let recordedOpen = false;
 
   $effect(() => { onReady?.(complete); });
   $effect(() => {
-    if (visitReady && complete && profile?.timezone) untrack(recordVisit);
+    if (!recordedOpen && visitReady && complete && profile) {
+      recordedOpen = true;
+      untrack(recordVisit);
+    }
   });
 
   function applySnapshot(state: ProfileSnapshot) {
@@ -53,15 +57,13 @@
   }
 
   onMount(() => {
-    const localChange = () => { void refresh(); };
-    const cloudChange = () => { void refresh().then(recordVisit); };
-    window.addEventListener('sylar:local-change', localChange);
-    window.addEventListener('sylar:cloud-change', cloudChange);
+    window.addEventListener('sylar:local-change', refresh);
+    window.addEventListener('sylar:cloud-change', refresh);
     document.addEventListener('visibilitychange', recordVisit);
     void refresh();
     return () => {
-      window.removeEventListener('sylar:local-change', localChange);
-      window.removeEventListener('sylar:cloud-change', cloudChange);
+      window.removeEventListener('sylar:local-change', refresh);
+      window.removeEventListener('sylar:cloud-change', refresh);
       document.removeEventListener('visibilitychange', recordVisit);
     };
   });

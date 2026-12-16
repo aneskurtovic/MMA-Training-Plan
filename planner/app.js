@@ -3,7 +3,7 @@ import {translate} from './strings.js';
 import {
   activities, equipment, exerciseById, timezone, uid, today, shift, monday, inRange,
   load, commit, schedule, exportPlan, inspectRevision, applyRevision, validateBackup, restorePlannerBackup,
-  samePlan, isDate, backupData,
+  samePlan, isDate, backupData, legacyActivity,
 } from './model.js';
 
 const page = document.querySelector('#page');
@@ -144,16 +144,26 @@ function weekButtons() {
   </div>`;
 }
 
-function eventButton(item, id, statusKey, dateText, log = false) {
-  return `<button type="button" class="event" data-action="${log ? 'open-log' : 'open-session'}" data-id="${esc(id)}" data-activity="${esc(item.activity)}">
-    <span class="event-date">${esc(dateText)}</span>
+function calendarSessions() {
+  const toCalendar = item => ({...item, date: item.placement.date, time: item.placement.time ?? '',
+    activity: legacyActivity(item.category)});
+  return [...state.sessions, ...(state.occurrences ?? []).map(item => ({...item, native: true,
+    original: toCalendar(item.original), planned: toCalendar(item.planned)}))];
+}
+
+const todaySessionUrl = id => '#today:' + esc(id);
+
+function eventButton(item, id, statusKey, dateText, log = false, native = false) {
+  const content = `<span class="event-date">${esc(dateText)}</span>
     <span class="event-title">${esc(item.title)}<span class="event-meta">${t(item.activity)} · ${esc(locationName(item.locationId))} · ${item.duration === null ? t('timeNotRecorded') : minutes(item.duration)}</span></span>
-    <span class="chip ${statusKey}">${t(statusKey)}</span>
-  </button>`;
+    <span class="chip ${statusKey}">${t(statusKey)}</span>`;
+  return native
+    ? `<a class="button event" href="${todaySessionUrl(id)}" data-activity="${esc(item.activity)}">${content}</a>`
+    : `<button type="button" class="event" data-action="${log ? 'open-log' : 'open-session'}" data-id="${esc(id)}" data-activity="${esc(item.activity)}">${content}</button>`;
 }
 
 function renderCalendar() {
-  const planned = state.sessions.filter(item => item.status !== 'removed' && inWeek(item.planned.date));
+  const planned = calendarSessions().filter(item => item.status !== 'removed' && inWeek(item.planned.date));
   const logs = state.logs.filter(item => inWeek(item.date));
   const completed = logs.filter(trained);
   const floating = logs.filter(item => !item.sessionId || !planned.some(session =>
@@ -161,12 +171,12 @@ function renderCalendar() {
   const days = Array.from({length: 7}, (_, index) => {
     const date = shift(week, index);
     const events = planned.filter(item => item.planned.date === date)
-      .sort((a, b) => a.planned.time.localeCompare(b.planned.time));
+      .sort((a, b) => (a.planned.time || '24:00').localeCompare(b.planned.time || '24:00'));
     const extras = floating.filter(item => item.date === date);
     return `<div class="day${date === today() ? ' today' : ''}">
       <div class="day-label"><strong>${formatDate(date, {day: 'numeric'})}</strong><span>${formatDate(date, {weekday: 'long'})}</span></div>
       <div class="day-events">
-        ${events.map(item => eventButton(item.planned, item.id, sessionStatus(item), item.planned.time)).join('')}
+        ${events.map(item => eventButton(item.planned, item.id, sessionStatus(item), item.planned.time || t('anyTime'), false, item.native)).join('')}
         ${extras.map(item => eventButton(item, item.id, item.outcome ?? (item.sessionId ? 'completed' : 'unplanned'), trained(item) ? '✓' : '–', true)).join('')}
         <div class="empty-day"><span>${events.length || extras.length ? '' : t('noSessions')}</span>
           ${button('addSession', 'add-session', {date, variant: 'add-day', text: '+', icon: true})}</div>
@@ -194,8 +204,9 @@ function stat(label, value) {
 
 function renderReview() {
   const logged = state.logs.filter(log => inWeek(log.date));
-  const planned = state.sessions.filter(session => inWeek(session.original.date));
-  const relevant = state.sessions.filter(session => inWeek(session.original.date) || inWeek(session.planned.date)
+  const sessions = calendarSessions();
+  const planned = sessions.filter(session => inWeek(session.original.date));
+  const relevant = sessions.filter(session => inWeek(session.original.date) || inWeek(session.planned.date)
     || logged.some(log => log.sessionId === session.id));
   const extra = logged.filter(log => !log.sessionId);
   const totals = activities.map(activity => {
@@ -224,7 +235,8 @@ function renderReview() {
           <dl class="details-list"><dt>${t('original')}</dt><dd>${esc(planLine(item.original))}</dd>
           <dt>${t('current')}</dt><dd>${esc(planLine(item.planned))}</dd>
           ${log ? `<dt>${t('actual')}</dt><dd>${esc(logLine(log))}</dd>` : ''}</dl>
-          <div class="actions">${button('view', 'open-session', {id: item.id})}</div></article>`;
+          <div class="actions">${item.native ? `<a class="button" href="${todaySessionUrl(item.id)}">${t('view')}</a>`
+            : button('view', 'open-session', {id: item.id})}</div></article>`;
       }).join('')}
       ${extra.map(log => `<article class="panel card"><h3>${esc(log.title)}</h3>
         <div><span class="chip unplanned">${t('unplanned')}</span></div>
@@ -478,7 +490,8 @@ function openLogForm(log, session) {
 }
 
 function planLine(plan) {
-  return [formatDate(plan.date), plan.time, minutes(plan.duration), t(plan.activity), locationName(plan.locationId)].join(' · ');
+  return [formatDate(plan.date), plan.time || t('anyTime'), plan.duration === null ? t('timeNotRecorded') : minutes(plan.duration),
+    t(plan.activity), locationName(plan.locationId)].join(' · ');
 }
 
 function logLine(log) {
@@ -831,11 +844,15 @@ addEventListener('hashchange', () => {
   if (!serverMode || (route() && route() !== renderedView)) render();
   else renderChrome();
 });
-addEventListener('sylar:cloud-change', async () => {
+async function refreshPlanner() {
   if (dialog.open) return;
-  state = await load();
+  const latest = await load();
+  if (state && latest.revision <= state.revision) return;
+  state = latest;
   render();
-});
+}
+addEventListener('sylar:cloud-change', refreshPlanner);
+if (serverMode) addEventListener('sylar:local-change', refreshPlanner);
 dialog.addEventListener('close', async () => {
   if (!state) return;
   const latest = await load();

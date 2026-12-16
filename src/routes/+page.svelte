@@ -2,6 +2,8 @@
   import {onMount, tick} from 'svelte';
   import {createAuthClient} from 'better-auth/svelte';
   import {copy, destinations, featureFor, icons, type Feature, type Locale} from '../lib/shell';
+  import ProfileFeature from '../lib/profile/ProfileFeature.svelte';
+  import Today from '../lib/training/Today.svelte';
   import '../lib/shell.css';
   import strengthArt from '../../docs/strength.webp';
 
@@ -14,6 +16,8 @@
   let hash = $state('');
   let accountState = $state<'loading' | 'ready' | 'failed'>('loading');
   let plannerState = $state<'loading' | 'ready' | 'failed'>('loading');
+  let plannerCanWrite = $state(false);
+  let profileReady = $state(false);
   let syncState = $state<SyncStatus>('loading');
   let remoteRevision = $state<number | null>(null);
   let canCopy = $state(false);
@@ -22,7 +26,7 @@
   let authInterrupted = $state(false);
   let active = false;
   let sync: Sync | undefined;
-  let model: typeof import('../../planner/model.js') | undefined;
+  let model = $state.raw<typeof import('../../planner/model.js')>();
   const auth = createAuthClient();
   const sessionKey = 'sylar-tab-account';
   const messages = $derived(copy[locale]);
@@ -74,19 +78,25 @@
       if (!active) return;
       model = planner;
       planner.useAccountStorage(account.id);
-      sync = accountSync(account.id, (status: SyncStatus, remote: {revision: number} | null, guest: boolean) => {
+      const accountConnection: Sync = accountSync(account.id, (status: SyncStatus, remote: {revision: number} | null, guest: boolean) => {
         syncState = status;
         remoteRevision = remote?.revision ?? null;
         canCopy = Boolean(guest);
+        if (status === 'synced') plannerCanWrite = true;
         if (status === 'signed-out') {
           recordUser(null);
           window.location.reload();
         }
       });
+      sync = accountConnection;
+      // Hydrate a fresh browser before any onboarding or visit write can claim revision zero.
+      await accountConnection.sync();
+      if (!active || syncState === 'signed-out') return;
+      const local = await planner.load();
+      plannerCanWrite ||= local.revision > 0 || !navigator.onLine;
       await import(/* @vite-ignore */ appUrl);
       if (!active) return;
       plannerState = 'ready';
-      void sync?.sync();
     } catch {
       sync?.stop();
       if (active) plannerState = 'failed';
@@ -208,6 +218,10 @@
     event.preventDefault();
     document.getElementById('app-content')?.focus();
   }
+
+  function navigate(route: Feature) {
+    window.location.hash = route;
+  }
 </script>
 
 <svelte:head>
@@ -311,6 +325,9 @@
         <div class="studio-status" role="status">
           <span class="studio-sync-marker" class:synced={syncState === 'synced'} aria-hidden="true"></span>
           <span>{failure ? messages.error : messages[syncState]}</span>
+          {#if syncState === 'retry' && plannerState === 'ready'}
+            <button type="button" disabled={busy} onclick={() => action(() => sync!.sync())}>{messages.tryAgain}</button>
+          {/if}
           {#if syncState === 'conflict' && remoteRevision !== null}
             <button type="button" disabled={busy} onclick={downloadBackup}>{messages.keepBackup}</button>
             <button type="button" disabled={busy} onclick={() => window.confirm(messages.confirmCloud) && action(() => sync!.useAccountCopy(remoteRevision!))}>{messages.accountCopy}</button>
@@ -319,26 +336,24 @@
       {/if}
 
       <main class="studio-content" id="app-content" tabindex="-1">
-        {#if feature === 'today'}
-          <section class="studio-feature" data-sylar-feature="today">
-            <h1>{messages.today}</h1>
-            <p>{messages.todayDescription}</p>
-            <a href="#week" class="studio-primary">{messages.openWeek}</a>
-          </section>
-        {:else if feature === 'ai'}
-          <section class="studio-feature" data-sylar-feature="ai">
-            <h1>{messages.ai}</h1>
-            <p>{messages.aiDescription}</p>
-          </section>
-        {:else if feature === 'weight'}
-          <section class="studio-feature" data-sylar-feature="weight">
-            <h1>{messages.weight}</h1>
-            <p>{messages.weightDescription}</p>
-          </section>
+        {#if model && plannerState === 'ready'}
+          <div data-sylar-feature={profileVisible || feature === 'weight' ? feature : undefined}>
+            <ProfileFeature {model} lang={locale}
+              feature={profileVisible ? 'profile' : feature === 'weight' ? 'weight' : undefined}
+              visitReady={plannerCanWrite} onReady={(ready) => { profileReady = ready; }} onNavigate={navigate} />
+          </div>
+          {#if profileReady}
+            <section data-sylar-feature="today" hidden={feature !== 'today'}><Today {model} lang={locale} /></section>
+          {/if}
+          {#if profileReady && feature === 'ai'}
+            <section class="studio-feature" data-sylar-feature="ai">
+              <h1>{messages.ai}</h1>
+              <p>{messages.aiDescription}</p>
+            </section>
+          {/if}
         {/if}
 
-        <section class="studio-feature studio-profile" data-sylar-feature="profile" hidden={!profileVisible}>
-          <h1>{messages.profile}</h1>
+        <section class="studio-feature studio-profile" hidden={!profileVisible}>
           <div class="studio-card">
             <h2>{messages.account}</h2>
             <p>{user.name}</p>
@@ -359,7 +374,8 @@
         </section>
 
         <!-- The legacy renderer owns these contents. Keep the element mounted when a shell feature opens. -->
-        <div id="page" data-sylar-feature={legacyVisible ? feature : undefined} hidden={!legacyVisible || plannerState !== 'ready'}></div>
+        <div id="page" data-sylar-feature={legacyVisible ? feature : undefined}
+          hidden={!legacyVisible || !profileReady || plannerState !== 'ready'}></div>
       </main>
     </div>
     <dialog id="dialog" aria-labelledby="dialog-title"></dialog>

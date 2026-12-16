@@ -290,9 +290,38 @@ export function validatePlannerData(state) {
 
 export const outcomes = ['completed', 'partial', 'stopped-early', 'skipped', 'missed'];
 export const categories = ['combat-sports', 'strength', 'conditioning', 'endurance', 'mobility', 'recovery', 'sport-recreation', 'other'];
+const legacyActivities = {
+  'combat-sports': 'club', strength: 'strength', conditioning: 'conditioning', endurance: 'conditioning',
+  mobility: 'recovery', recovery: 'recovery', 'sport-recreation': 'other', other: 'other',
+};
+export const legacyActivity = category => Object.hasOwn(legacyActivities, category) ? legacyActivities[category] : 'other';
 const exactTime = value => typeof value === 'string' && /^(?:[01]\d|2[0-3]):[0-5]\d$/.test(value);
 const dateRange = item => isDate(item.start) && isDate(item.end) && item.start <= item.end;
 const containsId = (items, id) => id === null || items.has(id);
+
+const questionnaireText = new Set([
+  'pastActivities', 'primaryActivity', 'activityContext', 'priorities', 'goal', 'weeklyWindows',
+  'restPreferences', 'clubSchedule', 'equipment', 'lifestyle', 'sex', 'limitations', 'competition', 'stance',
+]);
+const questionnaireNumber = {age: 130, daysPerWeek: 7, sessionMinutes: 1440};
+const questionnaireMeasurement = {height: ['cm', 'in'], targetWeight: ['kg', 'lb']};
+
+function validQuestionnaire(value) {
+  return object(value) && Object.entries(value).every(([key, answer]) => {
+    if (questionnaireText.has(key)) return isString(answer, 1000);
+    if (Object.hasOwn(questionnaireNumber, key)) return integer(answer, 1, questionnaireNumber[key]);
+    if (Object.hasOwn(questionnaireMeasurement, key)) {
+      return object(answer) && Number.isFinite(answer.value) && answer.value > 0
+        && questionnaireMeasurement[key].includes(answer.unit);
+    }
+    return false;
+  });
+}
+
+function validVisit(visit) {
+  return object(visit) && isDate(visit.lastDate)
+    && (visit.invitationDate === null || (isDate(visit.invitationDate) && visit.invitationDate <= visit.lastDate));
+}
 
 function validProfile(profile) {
   return profile === null || (object(profile)
@@ -300,6 +329,9 @@ function validProfile(profile) {
     && (profile.currentTraining === null || list(profile.currentTraining, label => named(label, 120), 100))
     && (profile.experience === null || named(profile.experience, 120))
     && zone(profile.timezone) && ['metric', 'imperial'].includes(profile.units)
+    && (profile.trainingStatus === undefined || ['active', 'getting-started', 'returning'].includes(profile.trainingStatus))
+    && (profile.questionnaire === undefined || validQuestionnaire(profile.questionnaire))
+    && (profile.visit === undefined || validVisit(profile.visit))
     && records(profile.memberships, item => named(item.name, 120))
     && records(profile.weights, item => isDate(item.date) && Number.isFinite(item.value) && item.value > 0
       && ['kg', 'lb'].includes(item.unit)));
@@ -309,6 +341,8 @@ function validPrescription(item) {
   return object(item) && named(item.title, 120) && named(item.activity, 120) && categories.includes(item.category)
     && zone(item.timezone) && isString(item.notes, 4000)
     && (item.duration === null || integer(item.duration, 1, 1440))
+    && (item.steps === undefined || (list(item.steps, step => object(step) && isId(step.id) && named(step.title, 120), 100)
+      && unique(item.steps.map(step => step.id))))
     && object(item.placement) && isDate(item.placement.date)
     && (item.placement.kind === 'day' || (item.placement.kind === 'exact' && exactTime(item.placement.time)));
 }
@@ -344,6 +378,8 @@ function validLog(log, account) {
   const quick = account && outcomes.includes(log.outcome);
   return named(log.title, 120) && isDate(log.date) && zone(log.timezone) && activities.includes(log.activity)
     && (log.outcome === undefined || quick) && (log.category === undefined || (account && categories.includes(log.category)))
+    && (log.completionMethod === undefined || (account && log.completionMethod === 'quick'
+      && log.outcome === 'completed' && isId(log.sessionId)))
     && (integer(log.duration, 1, 1440) || (quick && log.duration === null))
     && (integer(log.effort, 1, 10) || (quick && log.effort === null)) && isString(log.notes, 4000)
     && maybeId(log.locationId) && maybeId(log.periodId) && list(log.exercises, id => exerciseById.has(id), 100);

@@ -8,6 +8,7 @@ const messages = {
   data: ['Plan exchange & backup', 'Razmjena plana i sigurnosne kopije'],
   reference: ['Camp reference', 'Priručnik za kamp'],
   today: ['Today', 'Danas'],
+  anyTime: ['Any time', 'Bilo kada'],
   prev: ['Previous week', 'Prethodna sedmica'],
   next: ['Next week', 'Sljedeća sedmica'],
   addSession: ['Add session', 'Dodaj trening'],

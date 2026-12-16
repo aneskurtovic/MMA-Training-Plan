@@ -1,6 +1,6 @@
 # SYLAR · Start here for the implementation session
 
-**Current handoff.** Phase 1 integrated the account planner storage and Studio shell on `dev/sylar-accounts`. Phase 2 starts from the [coordinator board and implementation briefs](SESSION-PLAN.md#phase-2-implementation-briefs). Its first outcome is a saved athlete profile and a completed workout that survives reload. The [planner storage handoff](PLANNER-STORAGE.md) defines the shared browser and API contracts.
+**Current handoff.** Phase 2 integrates account onboarding, a reusable athlete profile, and workout logging on `dev/sylar-accounts`. Athletes can finish a workout, reload, and undo the completion with its checklist intact. The [coordinator board](SESSION-PLAN.md#coordinator-board) records the verification and the Phase 3 starting point. The [planner storage handoff](PLANNER-STORAGE.md) defines the profile, commitment and workout records that Phase 3 can reuse.
 
 The original [first-release plan](../PLAN.MD) and [file exchange v1](../PLAN-EXCHANGE.md) describe legacy behavior.
 

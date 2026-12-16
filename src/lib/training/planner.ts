@@ -49,6 +49,7 @@ export type Log = {
   periodId: string | null;
   exercises: string[];
   outcome?: Outcome;
+  completionMethod?: 'quick';
 };
 
 export type Snapshot = {
@@ -71,6 +72,12 @@ export function localDate(timezone: string, now = new Date()) {
   }).formatToParts(now);
   const values = Object.fromEntries(parts.map(part => [part.type, part.value]));
   return [values.year, values.month, values.day].join('-');
+}
+
+export function localTime(timezone: string, now: Date) {
+  return new Intl.DateTimeFormat('en-GB', {
+    timeZone: timezone, hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
+  }).format(now);
 }
 
 export function displayDate(date: string, lang: Locale, options: Intl.DateTimeFormatOptions = {}) {
@@ -97,22 +104,10 @@ export function workoutSteps(model: Planner, item: Occurrence, lang: Locale): St
   });
 }
 
-function legacyActivity(category: Category): Activity {
-  switch (category) {
-    case 'combat-sports': return 'club';
-    case 'strength': return 'strength';
-    case 'conditioning':
-    case 'endurance': return 'conditioning';
-    case 'mobility':
-    case 'recovery': return 'recovery';
-    default: return 'other';
-  }
-}
-
-export function makeLog(id: string, sessionId: string | null, plan: Prescription): Log {
+export function makeLog(model: Planner, id: string, sessionId: string | null, plan: Prescription): Log {
   return {
     id, sessionId, title: plan.title, date: plan.placement.date, timezone: plan.timezone,
-    activity: plan.category ? legacyActivity(plan.category) : plan.activity as Activity,
+    activity: (plan.category ? model.legacyActivity(plan.category) : plan.activity) as Activity,
     ...(plan.category ? { category: plan.category } : {}),
     duration: null, effort: null, notes: '', outcome: 'completed',
     locationId: plan.locationId ?? null, periodId: plan.periodId ?? null, exercises: [...(plan.exercises ?? [])],
