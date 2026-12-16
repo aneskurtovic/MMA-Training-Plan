@@ -29,6 +29,8 @@ This illustrates the interview and style. At runtime the prompt must include the
 >
 > Ask whether I want exact times, personal time windows, day-only sessions or a weekly target I can fulfil whenever I choose. Those can be mixed. If I leave times open, keep them open. A class on my club timetable is an option until selected. Include existing attendance in my weekly target. For example, if I want three MMA classes and have one fixed class, only two remain to choose. Do not create three extra bookings.
 >
+> Keep coach-led sessions simple. For independent workouts, use clear exercise names and supply sets, reps, load, rest or time where relevant. Ask me about movements I do not recognize before we finalize the plan. Use a supplied exercise reference only if it matches. An unfamiliar catalog name can be entered as a custom exercise. Use short notes for extra detail. Do not generate an alternate short workout for every session. A home option is useful only when requested.
+>
 > Wait for me to agree on the approach. Only then return one complete JSON object in the supplied format, without commentary. Use the provided references exactly and keep keys stable across languages. Repeat workouts by reference where possible. Never submit data to a website.
 
 For a single-session change, narrow the interview to the reason for the change, available time, equipment and any constraints that affect that session. Avoid copying a full training history.
@@ -39,7 +41,7 @@ Present a separate list of optional profile, commitment and temporary suggestion
 
 ## Review and continuation
 
-For a new block, SYLAR computes a concise summary from the selected periods. Include objectives, completion counts, planned versus actual time, distinct training days, average recorded effort, common missed slots, available exercise results and selected check-ins. Use recorded effort only where supplied. Show sample size and dates. A missing log is not evidence of zero effort. Use a cancellation reason only if supplied. Never require one.
+For a new block, SYLAR computes a concise summary from the selected periods. Include objectives, completion counts, planned versus actual time, distinct training days, average recorded effort, common missed slots, available exercise results and selected check-ins. Use only measured set results for exercise history. Distinguish explicit skips from unreported sets. Never infer that a completed session achieved its prescribed weights or reps. Use recorded effort only where supplied. Show sample size and dates. A missing log is not evidence of zero effort. Use a cancellation reason only if supplied. Never require one.
 
 For an interrupted plan, show what was actually completed and the remaining goal. Ask the assistant to confirm what has changed since the break. For a weekly revision, restrict changes to the allowed future targets. A revised goal or new camp requiring a wider schedule change goes through a complete replacement preview.
 

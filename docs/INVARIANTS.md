@@ -34,6 +34,13 @@ These are requirements for the proposed product. They do not describe the test c
 | P26 | Skip and replace require no cancellation workflow. | F08 preserves the original session and credits the actual activity once. |
 | P27 | Planned rest, active recovery, empty days, unavailability and breaks are distinct. | Following a rest day is recognized without inflating workouts or time. |
 | P28 | The weekly planning nudge is opt-in and only applies to an unscheduled week ahead. | Scheduling ahead suppresses the corresponding reminder. |
+| P29 | Simple, guided and structured sessions all support quick completion. | F22 records a class without opening an exercise or supplying optional details. |
+| P30 | A named custom exercise is valid even without a catalog match. | An unknown reference with a valid name survives import and backup. |
+| P31 | Completion never fabricates measured performance. | F23 records four set marks and exactly two measured results. |
+| P32 | Substitution is optional and preserves the original prescription. | F24 assigns measured results to the selected replacement only. |
+| P33 | The athlete chooses the outcome independently of check marks. | F25 records 40 of 60 minutes and preserves the selected outcome. |
+| P34 | Personal templates require explicit saving. | F26 imports twelve workouts but creates no personal templates until requested. |
+| P35 | Exercise history belongs to the athlete and specific exercise. | A correction changes the next history display without changing the target, another exercise or another athlete's data. |
 
 ## Proposed safeguards to verify during design
 

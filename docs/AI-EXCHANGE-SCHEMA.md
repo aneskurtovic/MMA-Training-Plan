@@ -50,12 +50,18 @@ For this fixture the saved request allows April 5–18, 2027 inclusive in Europe
       {
         "key": "gym-a",
         "title": "Strength",
-        "activity": "strength",
+        "category": "strength",
+        "activity": "Gym",
         "minutes": 30,
         "blocks": [
           {"title": "Warm up", "instructions": "5 minutes of easy movement"},
-          {"title": "Goblet squat", "instructions": "3 sets of 8, rest 90 seconds"},
-          {"title": "Dumbbell row", "instructions": "3 sets of 8 each side, rest 90 seconds"}
+          {
+            "title": "Main lifts",
+            "exercises": [
+              {"name":"Goblet squat","catalogId":"goblet-squat","sets":3,"reps":8,"restSeconds":90},
+              {"name":"Supported one-arm row","sets":3,"reps":{"min":8,"max":10},"restSeconds":90,"notes":"Each side"}
+            ]
+          }
         ]
       }
     ],
@@ -71,8 +77,16 @@ For this fixture the saved request allows April 5–18, 2027 inclusive in Europe
 - Proposed weekly boundaries are Monday–Sunday clipped to the plan dates. Weekly entries have a focus and priorities. Ensure coverage with no gaps or overlaps. Compute totals from expanded bookings, including confirmed commitments once. Ask for correction if output stops early. Do not require an activity every day.
 - Optional dated variations append a plain-text instruction to exactly one workout occurrence. If the reference is missing or ambiguous, request a distinct workout key. Use a separate workout for materially different sessions. Repeated occurrences cannot depend on live AI calculations or executable formulas.
 - A commitment reference points to an existing series or occurrence. Reuse actual dates with their exceptions. For unconfirmed bookings, supply pending aliases in the prompt. The proposed optional `plan.classSuggestions` array lets the AI return a time learned during the interview. An example entry is `{"alias":"class-tue","weekday":"tuesday","time":"19:00","minutes":75}`. Each entry must match exactly one pending alias in `commitments`. The athlete confirms the selection and whether it continues beyond the plan. Time is optional. Location is optional. For a one-off selection use a specific local date instead of a weekday. If the suggestion is missing, resolve the alias manually before approval. Check the expanded schedule again. Never guess a continuing recurrence.
-- Each workout key is unique inside the draft. Resolve every schedule entry to one workout and one permitted place when specified. Allow a null place when no location is needed. Expand each listed date once. Use the planner's supported activity categories. Instructions are ordered plain text and can describe sets, rounds, rest or timed work. Coach-led sessions can use quick logging.
+- Each workout key is unique inside the draft. Resolve every schedule entry to one workout and one permitted place when specified. Allow a null place when no location is needed. Expand each listed date once. Use the proposed categories below. Coach-led sessions can use quick logging.
 - A program may consist entirely of weekly targets. An individually empty week can be intentional rest. A summary without any workouts, commitments, weekly targets or planned rest needs clarification.
+
+## Session content for both draft kinds
+
+- The proposed v2 `category` values are `combat`, `strength`, `conditioning`, `endurance`, `mobility`, `recovery`, `sport` and `other`. The athlete can freely name the `activity` within a category and the session `title`. Persist club membership separately. Keep the legacy v1 parser distinct.
+- A simple session can omit `blocks`. A guided session can contain ordered blocks with a title and instructions. A structured block may also have an ordered list of exercises. No special circuit or superset syntax is needed for launch.
+- An exercise needs a nonblank `name`. An optional `catalogId` can refer to the provided catalog. If it is absent or unknown, keep the named exercise as custom. Do not require an image, link or description. For an ambiguous match, retain the supplied name and let the athlete resolve it later.
+- Optional targets include positive integer `sets`, `reps` as a positive integer or an inclusive minimum and maximum, `load` such as `{"value":80,"unit":"kg"}`, nonnegative `restSeconds`, positive `durationSeconds` or `distanceMeters`, and plain-text `notes`. Preserve units. Use notes for extra cues or alternatives and omit irrelevant fields. Never coerce missing data to zero.
+- These fields prescribe work. Reject attempts to set actual results, prior performance, completion states or personal library ownership in an AI response. The internal workout key is for reuse inside this plan. Only the athlete can save a copy to My workouts.
 
 ## Flexible scheduling in create and revise drafts
 
@@ -91,7 +105,7 @@ For a single replacement use `date` in place of the create row's `dates` array w
 {
   "commitments": ["fixed-mon"],
   "weeklyTargets": [
-    {"weekStart":"2027-04-12","activity":"club","discipline":"MMA","count":3,"included":["fixed-mon"],"options":["wed-mma","fri-mma","sat-mma"]}
+    {"weekStart":"2027-04-12","category":"combat","activity":"MMA","count":3,"included":["fixed-mon"],"options":["wed-mma","fri-mma","sat-mma"]}
   ],
   "schedule": [
     {"workout":"gym-a","dates":["2027-04-13"],"window":{"start":"07:00","end":"10:00"},"optional":false},
@@ -121,7 +135,8 @@ Request R8 permits replacing Friday's session only and provides the alias `fri`.
       "time": "17:30",
       "place": "home",
       "title": "Home mobility",
-      "activity": "recovery",
+      "category": "mobility",
+      "activity": "Home mobility",
       "minutes": 20,
       "blocks": [{"title": "Mobility", "instructions": "Two easy 10-minute blocks"}]
     }

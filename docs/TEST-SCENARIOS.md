@@ -48,6 +48,14 @@ Use Monday April 12 through Sunday April 18, 2027 in Europe/Sarajevo. The athlet
 | T36 | Show all five day states and train on an unavailable day. | States stay distinct. An override is offered. Rest adds no workout minutes. P24, P27. |
 | T37 | Test an empty, partly planned, fully planned and intentional rest week with reminders on and off. Plan after a reminder is queued. | Only an eligible unscheduled week receives a planning nudge. Suppress stale and duplicate alerts. Denied permission blocks nothing. P25, P28. |
 | T38 | Try Start now, Schedule later and Log past training with recent or saved workouts. | Each action opens the appropriate path. Only an actual log increases training time. P22, P23. |
+| T39 | Quick-complete a class without effort, a guided checklist without step marks and a structured workout without set values. | Each creates one log. No guessed measurements. F22, P29, P31. |
+| T40 | Import a known catalog ID, a name-only exercise and a valid name with an unknown ID. Sync, reopen and restore. | All three remain usable. Missing illustrations do not block import. Reject a blank exercise name with a useful field error. P30. |
+| T41 | Mark two sets done without numbers, then enter 80 kg × 6 and 75 kg × 5. Correct the last entry. | Four done, two measured. Next session shows corrected values for this athlete and movement only. F23, P31, P35. |
+| T42 | Substitute a custom movement for one occurrence. On a separate occasion mark the item done without recording a swap. | Measured results follow the recorded movement. No assumed load for the second occurrence. Original template remains intact. P32. |
+| T43 | Finish 40 of 60 minutes with four exercises done and two skipped. Try completed, partial and stopped early in separate runs. | Keep the chosen status and the same underlying facts. No automatic rewrite, forced alternative or rescheduling. P33. |
+| T44 | Import a plan, save one workout explicitly, duplicate and edit its copy, then schedule it. | Personal library contains only the two saved versions. Plan and prior logs remain unchanged. F26, P34. |
+| T45 | Add optional class focus and rounds after quick completion. Use a custom title for another activity in the same category. | Details update the same log. Group counts by standard category while retaining both custom labels. P29. |
+| T46 | Submit an AI draft containing invented actual results or a flag to save templates. | Reject unauthorized result fields. No performance or template records are written. P31, P34. |
 
 ## Verification layers
 

@@ -19,9 +19,33 @@ The central distinction is between **what usually happens**, **what the athlete 
 | Workout | Reusable ordered instructions for a session. Preserve enough detail for the athlete to follow it at the gym. |
 | Weekly target | A quantity and qualifying activity or workout for a particular week. It can be met by existing commitments, newly placed sessions or matching logs. |
 | Session | One training intention with original and current details. Can belong to a plan or stand alone. Placement can be as broad as a week. |
-| Log | Actual duration, effort, notes and optional link to a session. Independent of later plan changes. An extra session can have a log alone. |
+| Log | Athlete-selected outcome, recorded actuals, optional detail and an optional link to a session. Independent of later plan changes. An extra session can have a log alone. |
+| Exercise | A named movement with either a catalog match or a personal identity. A name alone is enough to include a movement in a workout. |
+| Prescription | Ordered instructions and targets for this occurrence. A planned set can specify repetitions, load and rest without implying they happened. |
+| Exercise result | An optional completion mark, replacement or set details attached to a session log. Never an additional session. |
+| Saved workout | A personal, reusable copy made by explicit action. Separate from the plan's internal workout definitions. |
 | Planning request | Saved scope, allowed aliases and baseline for checking a reply. Separate from a live plan. |
 | Draft | Proposed plan or changes awaiting validation and approval. Never contributes to weekly counts. |
+
+## Session structure
+
+Use standard categories for reporting. The initial list is combat sports, strength, conditioning, endurance, mobility, recovery, sport and recreation, and other. Keep the activity label and session title editable. For example, “Combat sports” groups the activity “MMA” and the session “Wednesday evening class”. Club attendance describes the setting. A strength session can also be club-led.
+
+| Detail provided | What the athlete sees |
+| --- | --- |
+| Title and duration | A simple session with a quick log action. |
+| Ordered steps | A guided checklist, such as warm-up, run and cooldown. |
+| Steps with exercises | Prescribed sets, reps or a range, weight, rest and exercise history where available. |
+
+All levels may coexist in one workout. Show only relevant details. Keep timing, distance, effort targets, equipment, coaching cues and alternatives optional. Tempo, percent of maximum and repetitions in reserve can be expressed as notes initially. Written instructions can describe a circuit or superset without a dedicated execution engine.
+
+### Recording rules
+
+1. Preserve the agreed workout. Track the athlete's outcome independently of the number of boxes checked. **Skipped session** means the athlete did not train. **Stopped early** means some training happened.
+2. Distinguish done, explicitly skipped and unrecorded items. Quick completion leaves unreported sets unknown. A check mark by itself supplies no actual load, rep count or effort.
+3. If an athlete records a substitute, keep the intended movement visible and attribute set results to the performed movement. Proposed default is to change this occurrence only. Without a recorded swap, retain the completion mark and avoid inventing performance details.
+4. Show previous recorded performance for that athlete and exercise, including date, actual reps, load and units when present. A more recent check mark can indicate attendance without obscuring the last measured result. Recalculate history after corrections.
+5. A session with four recorded exercises and two skips can still be marked completed. Report the selected outcome and recorded detail side by side. The effect of partial and stopped sessions on adherence remains a progress decision.
 
 ## When a session happens
 
@@ -90,4 +114,4 @@ A plan running through May 31 can be followed by a plan starting June 1. Startin
 
 ## Counting example
 
-Tuesday contains a 45-minute gym workout and a 75-minute class. The athlete logs 32 minutes at the gym and attends the full class. Show **one training day, two completed sessions, 120 minutes planned and 107 minutes actual**. Referencing the class from a camp does not create a third session. An optional extra walk can increase actual time without increasing the required target. Keep original and revised expectations available so a late edit cannot rewrite the week's history.
+Tuesday contains a 45-minute gym workout and a 75-minute class. The athlete logs 32 minutes at the gym and attends the full class. If the athlete marks both completed, show **one training day, two completed sessions, 120 minutes planned and 107 minutes actual**. Referencing the class from a camp does not create a third session. An optional extra walk can increase actual time without increasing the required target. Keep original and revised expectations available so a late edit cannot rewrite the week's history.

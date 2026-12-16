@@ -66,6 +66,22 @@ The [lifecycle](DOMAIN-MODEL.md) distinguishes agreed behavior from provisional 
 | Reminders | Offer configurable opt-in reminders. Only suggest planning next week when it is unscheduled. Planning is available at any time, as far ahead as needed. Never require weekly confirmation. |
 | External calendars | No calendar integration, export, subscription or sync in the initial release. |
 
+## Batch 05 · Sessions, workouts and exercises
+
+**The athlete decides how much to record.** A single session model supports a coach-led class with a name and duration, a guided sequence of steps or a structured gym workout. All three can be completed quickly.
+
+| Decision | Launch behavior |
+| --- | --- |
+| Classification | Standard reporting categories with custom activities and session names. |
+| Gym tracking | Sets, reps, weights, rest timers and previous performance. Keep advanced details out of the default view. |
+| Exercise names | Reuse a catalog exercise when available. Accept named custom exercises from the athlete or their AI without requiring a catalog match, image or video. |
+| Logging | Mark the whole session, individual exercises or individual sets. Recording actual numbers is optional. |
+| Substitutions | The athlete can record a replacement or simply mark the intended work done. No required explanation or app edit. |
+| Time pressure | Keep the agreed workout visible. Let the athlete mark what they did and what they skipped. No automatic shortening or requirement to request a new plan. |
+| Club training | Quick completion first. Offer optional discipline, training focus, sparring participation, rounds and duration, intensity, perceived effort, notes and skills to revisit. |
+| Outcome | The athlete chooses completed, partially completed or stopped early. Show planned and actual values separately wherever known. |
+| My workouts | Save a workout explicitly to a personal library. Let athletes start, schedule, duplicate, edit or reuse saved copies. Original plan workouts stay accessible. |
+
 ## Starting points for a plan
 
 Use these as examples during onboarding and in the AI brief. Allow the athlete to describe a different goal.
@@ -92,9 +108,11 @@ Make SYLAR an installable progressive web app (PWA). Keep normal browser access.
 
 ## Future backlog
 
+- Consider optional home versions, specialized circuit and interval controls, advanced gym analytics and richer illustrations after validating the basic experience. Existing illustrations can remain available. Do not require alternate versions, automatic substitutions, videos or a complete exercise encyclopedia for launch.
+
 - Share a reusable plan with another athlete and import a copy into their own schedule. Keep the original owner's identity, logs, notes and private location details out of the copy. This is separate from importing your own AI draft.
 - Reconsider a temporary read-only context link, downloadable AI files or a mobile share target only if transfer friction warrants them. The original 15-minute magic link and direct chatbot submission proposal is superseded. Neither is a launch dependency.
 
 ## Discovery sequence
 
-Batches 01–04 cover product identity, onboarding, training plans and scheduling. Batch 05 covers workout structure. The [implementation handoff](IMPLEMENTATION-PLAN.md) records proposed defaults, outstanding questions, milestones and acceptance scenarios. A proposal in these documents is not evidence that the feature exists.
+Batches 01–05 cover product identity, onboarding, training plans, scheduling and workouts. Batch 06 covers the live training experience. The [implementation handoff](IMPLEMENTATION-PLAN.md) records proposed defaults, outstanding questions, milestones and acceptance scenarios. A proposal in these documents is not evidence that the feature exists.

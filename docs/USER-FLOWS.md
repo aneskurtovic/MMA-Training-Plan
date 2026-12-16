@@ -56,7 +56,7 @@ After an online visit, the athlete launches the installed app at the gym. Today 
 
 ## F07 · Review the week
 
-On Sunday, show planned work, completed sessions, skips, extra sessions and actual time. A shortened workout is visible as completed with its actual duration. Credit planned rest separately from training sessions. Empty days are neutral. Open any session to compare what was prescribed and what happened. Offer to build a new brief using a selected summary. Never send it automatically.
+On Sunday, show planned work, completed sessions, skips, extra sessions and actual time. A shortened workout displays the athlete’s chosen outcome and recorded duration. Credit planned rest separately from training sessions. Empty days are neutral. Open any session to compare what was prescribed and what happened. Offer to build a new brief using a selected summary. Never send it automatically.
 
 ## F08 · A club changes its timetable midweek
 
@@ -118,3 +118,23 @@ The athlete moves Thursday gym from 08:00–08:45 to 19:00–19:45. Class begins
 ## F21 · Return to an unscheduled week
 
 The athlete opted into planning reminders. If the coming week is unscheduled, offer a shortcut to that week. Dismissal changes nothing. If the athlete already planned ahead, suppress the nudge. The athlete can schedule further ahead, log now or ignore planning entirely.
+
+## F22 · Log a coach-led class
+
+After evening MMA the athlete opens the class and marks it done. They can confirm the duration, then leave or add optional details such as grappling focus, three rounds, perceived effort and a note for next time. The class counts once with or without detail. No exercise list is required.
+
+## F23 · Mix quick and detailed gym tracking
+
+The athlete sees a bench press target of four sets of six and their latest recorded results. They check off two sets without numbers, record six reps at 80 kg on set three and five at 75 kg on set four. They mark the next exercise done in one tap. The next visit shows two measured sets and the other two as done without measurements.
+
+## F24 · Substitute an exercise
+
+The bench is occupied. The athlete uses another movement and can simply mark the planned item done. If they choose **Change exercise**, they select an existing movement or type a custom name. Only the recorded replacement receives any new measured results. The original workout remains available next time.
+
+## F25 · Finish when time runs out
+
+After 40 of 60 planned minutes the athlete has finished four of six exercises. They mark two skipped and choose **Partially completed**. The report shows 40 actual minutes, four done, two skipped and their chosen outcome. The athlete could also choose **Completed** if they met their goal. SYLAR leaves the remaining program intact. No regeneration, automatic shortening or make-up workout.
+
+## F26 · Save a favorite
+
+An imported plan contains twelve workouts. **My workouts** is still empty. The athlete saves one, duplicates it, edits the copy for home and schedules it for Friday. The original plan, its past workouts and the other saved version retain their instructions. Only Friday's actual training contributes to the new log.

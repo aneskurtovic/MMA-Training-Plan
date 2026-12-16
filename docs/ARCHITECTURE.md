@@ -57,3 +57,12 @@ Migrate existing timed bookings as exact. Represent window, day and week placeme
 Evaluate the same scheduling warnings for manual changes, AI previews and bulk actions. Never use placeholder midnight values to infer conflicts. Preserve the athlete's override for the specific reviewed change. Recheck the comparison if another device changes those records. Separate replay detection from an intentional second similar booking.
 
 Offer in-app prompts without requiring notification permission. For background delivery evaluate supported PWA push, explicit permission and account-scoped subscriptions. Recheck reminder eligibility before sending, deduplicate by athlete, reminder type and relevant period, and stop delivery after opt-out. A service worker alone cannot guarantee a wake-up at a specific time. No calendar OAuth scopes are needed.
+
+## Workout data and compatibility
+
+The current [model validators](../planner/model.js) accept only catalog exercise IDs, five activity values and a mandatory effort score on logs. The v2 workout design needs a deliberate migration. Update client validation, backup handling, server validation, projections and comparison logic together.
+
+- Preserve v1 category values and exercise IDs when reading legacy data. Carry forward clear category matches. A legacy club label alone does not prove a discipline. Preserve the label and offer explicit categorization where ambiguous.
+- Resolve valid catalog references against the [existing library](../planner/catalog.js). Keep custom exercises under the athlete's account with the exact display name. Use stable identities for history across language changes. Do not join two similar movements by loose text matching or expose a personal entry globally.
+- Keep original prescriptions separate from exercise completion, actual set measures and optional club metadata. Allow an omitted effort score in the new model. Missing measurements stay unknown. Preserve recorded units, date and the exercise actually selected across sync, restore and corrections.
+- Basic history reads from actual results. It should work offline for previously loaded data. Retrying a log update cannot double-count a set or a session. Updating a saved template does not rewrite previous prescriptions.

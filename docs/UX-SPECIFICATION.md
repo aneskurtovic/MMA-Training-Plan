@@ -46,7 +46,8 @@ After one month, show a short summary of current sports, priorities and commitme
 | AI planning | Review and copy the prompt | Resume a pending request, paste the response or return to the app later. Keep text fields usable without clipboard permissions. |
 | Draft review | Accept after inspecting the full date range | Edit, reject or copy a correction request. Show additions, replacements, future cancellations, repeated commitments and conflicts. Offer overrides for scheduling warnings. Explain any invalid draft fields separately. |
 | Guided session | Check off ordered instructions with sets, rounds, timings or notes | Resume after interruption, open existing timers or quick-log a shortened workout. Checking every block is optional. |
-| Quick log | Confirm actual duration and effort | Notes, unplanned session or edit previous log. No requirement to enter individual sets for a coach-led class. |
+| Quick log | Mark done or choose a different outcome | Adjust actual duration. Effort, notes, club details and set data are optional. |
+| My workouts | Start or schedule a saved workout | Save explicitly from a plan, duplicate, edit or reuse. |
 | Progress | Compare the week with the plan | Open individual sessions, browse history or choose a summary for a new prompt. |
 | Weight | Record a measurement | Review trends, change units or correct an entry. |
 | Profile | Edit saved answers, places and regular schedule | Time zone, language, installation guidance, account sync status, backup and restore. |
@@ -88,3 +89,15 @@ After one month, show a short summary of current sports, priorities and commitme
 Offer separate opt-ins for a morning briefing, upcoming sessions, unresolved logs, planning the coming week, weekly review, phase transitions, plan ending and weight logging. Let the athlete choose timing or turn each off. No exact-time alert for a flexible session unless the athlete chooses a reminder time.
 
 For weekly planning, suggest at most one reminder when the next week is unscheduled. Proposed interpretation is no dated sessions, confirmed classes or intentional rest or break plan. A flexible-only week may receive a nudge. A partly scheduled week receives none. Suppress stale reminders if the athlete has since planned the week. Dismissing a reminder, denying permission or leaving every day flexible never blocks use.
+
+## Workout detail at launch
+
+Use the same session screen for classes and workouts. Let the content determine which controls appear.
+
+- **Coach-led class.** Show title, duration and quick completion. Place optional discipline, focus, rounds, intensity and notes behind **Add details**.
+- **Guided activity.** Show ordered steps with done and skip actions. A single written step is sufficient for an unfamiliar activity.
+- **Gym workout.** Lead with the movement and target, for example “Bench press · 4 × 6 · 80 kg”. Keep previous performance accessible beside it. Expand for individual set marks, actual weight and reps, rest timer and optional instructions. Make a simple completion mark as easy as detailed logging.
+- **Change exercise.** Allow selection or free entry. Never force a substitution dialog when the athlete just wants to mark the item done. Keep catalog material secondary.
+- **Finish.** Let the athlete select completed, partially completed or stopped early. Present only known comparisons. Four checked sets with two recorded loads must not display four measured loads. Unchecked items can remain unrecorded. Keep the original target available.
+
+The live layout, timer behavior, recovery after interruption and finish interaction are Batch 06 decisions.
