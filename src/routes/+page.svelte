@@ -4,6 +4,8 @@
   import {copy, destinations, featureFor, icons, type Feature, type Locale} from '../lib/shell';
   import ProfileFeature from '../lib/profile/ProfileFeature.svelte';
   import Today from '../lib/training/Today.svelte';
+  import Week from '../lib/calendar/Week.svelte';
+  import WeeklyReview from '../lib/review/WeeklyReview.svelte';
   import AiPlanning from '../lib/ai/AiPlanning.svelte';
   import ApprovedPlans from '../lib/ai/ApprovedPlans.svelte';
   import '../lib/shell.css';
@@ -33,7 +35,7 @@
   const sessionKey = 'sylar-tab-account';
   const messages = $derived(copy[locale]);
   const feature = $derived(featureFor(hash));
-  const legacyVisible = $derived(feature === 'week' || feature === 'plan' || hash === '#locations' || hash === '#data');
+  const legacyVisible = $derived(feature === 'plan' || hash === '#locations' || hash === '#data');
   const profileVisible = $derived(feature === 'profile' && !legacyVisible);
 
   function storedUser(): User | null {
@@ -345,7 +347,17 @@
               visitReady={plannerCanWrite} onReady={(ready) => { profileReady = ready; }} onNavigate={navigate} />
           </div>
           {#if profileReady}
-            <section data-sylar-feature="today" hidden={feature !== 'today'}><Today {model} lang={locale} /></section>
+            <section data-sylar-feature="today" hidden={feature !== 'today'}>
+              {#if feature === 'today' && !hash.startsWith('#today:')}<WeeklyReview {model} lang={locale} />{/if}
+              <Today {model} lang={locale} />
+            </section>
+            <section data-sylar-feature="week" hidden={feature !== 'week'}>
+              <Week {model} lang={locale}>
+                {#snippet review(weekStart)}
+                  {#key weekStart}{#if model}<WeeklyReview {model} lang={locale} {weekStart} />{/if}{/key}
+                {/snippet}
+              </Week>
+            </section>
           {/if}
           {#if profileReady && feature === 'ai' && sync}
             <section data-sylar-feature="ai"><AiPlanning {model} lang={locale} connection={sync} /></section>

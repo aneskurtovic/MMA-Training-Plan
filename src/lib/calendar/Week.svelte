@@ -55,6 +55,8 @@
     ? (model.readOccurrences(snapshot, bounds) as Occurrence[]).filter(item => item.status !== 'removed'
       && model.inRange(item.planned.placement.date, bounds.start, bounds.end)).sort(compareBookings)
     : []);
+  const displayedBookingIds = $derived(new Set(entries.map(item => item.id)));
+  const detachedLogs = $derived(snapshot?.logs.filter(log => !log.sessionId || !displayedBookingIds.has(log.sessionId)) ?? []);
   const logged = $derived(new Map(snapshot?.logs.filter(log => log.sessionId).map(log => [log.sessionId!, log])));
   const flexible = $derived(entries.filter(item => item.planned.placement.kind === 'week' && !logged.has(item.id)));
   const rest = $derived(new Map(snapshot?.restDays.map(day => [day.id, day.notes])));
@@ -572,12 +574,23 @@
       {#each days as date (date)}
         {@const plans = entries.filter(item => item.planned.placement.kind === 'week'
           ? logged.get(item.id)?.date === date : item.planned.placement.date === date)}
+        {@const extras = detachedLogs.filter(log => log.date === date)}
         <section class:week-today={date === today} class="week-day" aria-current={date === today ? 'date' : undefined}>
           <header><h2>{displayDate(date, lang, { month: undefined })}</h2></header>
           {#if plans.length}
             <ul>{#each plans as item (item.id)}{@render booking(item)}{/each}</ul>
-          {:else if !rest.has(date)}
+          {:else if !rest.has(date) && !extras.length}
             <p class="week-empty">{t.empty}</p>
+          {/if}
+          {#if extras.length}
+            <ul>
+              {#each extras as log (log.id)}
+                <li class="week-booking">
+                  <strong>{log.title}</strong>
+                  <small>{training.outcome[log.outcome ?? 'completed']}{log.duration === null ? '' : ' · ' + log.duration + ' min'}</small>
+                </li>
+              {/each}
+            </ul>
           {/if}
           {#if rest.has(date)}
             <p class="week-rest">{t.rest}{rest.get(date) ? ' · ' + rest.get(date) : ''}</p>
