@@ -159,3 +159,9 @@ Tuesday contains a 45-minute gym workout and a 75-minute class. The athlete logs
 ## Proposal and plan history
 
 Keep the original validated program proposal separate from the athlete's editable draft. On approval, record the accepted version and preserve subsequent meaningful revisions, including their effective dates. A plan edit can change future expectations without rewriting earlier training. Actual logs remain independent and correctable. Preserve the program content needed for comparison without archiving private chats, raw correction messages or declined personal profile suggestions. Draft edits need no separate historical version for every keystroke.
+
+## Draft ownership and selection
+
+Each draft has an athlete owner, independent identity, name, review state, original structured proposal and working copy. Multiple drafts may cover the same dates. Renaming never changes the title of an active plan. Duplicating creates a fresh working copy without a prior approval receipt. Deleting a draft leaves workouts explicitly saved to the personal library, approved versions and historical logs intact. Revalidate a saved proposal against current data whenever it is reopened for approval.
+
+An exclusion applies to the selected occurrence. For a repeated workout it leaves the other dates intact. Excluding a proposed replacement preserves the existing booking. Excluding an independent class reference never cancels the class. Check remaining references and recalculate weekly totals, targets and warnings. Retain the original proposal for comparison.

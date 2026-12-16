@@ -1,16 +1,28 @@
 # Proposed AI draft contract v2
 
-**Design candidate for the implementation session.** The existing [v1 file exchange](../PLAN-EXCHANGE.md) expects a full snapshot and treats omission as removal. Keep that path distinct. A pasted v2 reply is a proposal. It cannot replace an account backup. The examples below are documentation fixtures, pending the executable schema and tests.
+**Design candidate for the implementation session.** The existing [v1 file exchange](../PLAN-EXCHANGE.md) expects a full snapshot and treats omission as removal. Treat it as legacy behavior. The new app uses in-app paste and review. A pasted v2 reply is a proposal. It cannot replace an account backup. The examples below are documentation fixtures, pending the executable schema and tests.
 
 ## Common envelope
 
 | Field | Meaning |
 | --- | --- |
 | `format`, `version` | Exact values `sylar-plan-draft` and integer `2`. Reject unknown versions clearly. |
-| `request` | Opaque reference copied verbatim from the prompt. Resolve against the current athlete's saved request. It grants no access. |
-| `kind` | Either `create` or `revise`. Must match the request. Camp creation uses the create flow with an event date. |
+| `request` | Copy the reference from the prompt when present. Required for revisions. A standalone create may omit it. It grants no access. |
+| `kind` | Either `create` or `revise`. Must match any supplied request. Camp creation uses the create flow with an event date. |
 
 SYLAR owns the athlete, scope, current revision, permitted changes, local time zone and mapping of short aliases to real records. The AI cannot assign database IDs, change ownership, record completed work or mark its own reply approved.
+
+## Routing a pasted response
+
+| Input | Handling |
+| --- | --- |
+| Known request and compatible kind | Resolve the saved scope, aliases and baseline in the current account. |
+| No request and `kind: create` | Allocate a fresh import identity under the signed-in athlete. Create a new draft only. |
+| No request and `kind: revise` | Report a blocking error. Start a revision from the intended session or plan. |
+| Unknown, mismatched or foreign request | Report a blocking error. Never silently reinterpret it as a standalone import. |
+| Backup, legacy snapshot or unsupported version | Explain the incompatible format and offer conversion instructions where applicable. |
+
+For a standalone fixture, omit the `request` member of Example A. Resolve workout keys within the submitted program. Treat other aliases as proposed labels until the athlete maps them to their own records or edits them out. Never use imported identifiers to look up arbitrary records. Show an unresolved required reference as an error. Named custom exercises are still valid. Standalone input cannot bind to an existing plan for edits. The athlete can later choose to activate the new plan using the regular handover preview.
 
 ## Example A · Create a two-week plan
 
@@ -90,7 +102,7 @@ For this fixture the saved request allows April 5–18, 2027 inclusive in Europe
 
 ## Priority
 
-Use `priority` with exactly one of `essential`, `recommended` or `optional` on every proposed schedule row and weekly target. A single-session replacement inherits the existing priority unless the request explicitly permits changing it. For recurring commitment references reuse the athlete's chosen priority. If missing, offer a visible choice before acceptance. Do not add a second target for the same occurrence. Keep the three-level field through export, review, backup and sync. The earlier draft's boolean optional flag cannot express all three values.
+Use `priority` with exactly one of `essential`, `recommended` or `optional` on every proposed schedule row and weekly target. A single-session replacement inherits the existing priority unless the request explicitly permits changing it. For recurring commitment references reuse the athlete's chosen priority. If missing, offer a visible choice before acceptance. Do not add a second target for the same occurrence. Keep the three-level field through import, review, storage and sync. The earlier draft's boolean optional flag cannot express all three values.
 
 ## Flexible scheduling in create and revise drafts
 
@@ -150,6 +162,25 @@ Request R8 permits replacing Friday's session only and provides the alias `fri`.
 
 Require a nonempty changes list with unique permitted targets. Preserve the original schedule, session identity, plan membership and priority. Begin with explicit replacements. A replacement cannot change the athlete profile or a recurring series. Keep additions, removals and recurring changes outside the replacement operation.
 
+## Proposed weekly operations
+
+Within a request for a specific week, extend the existing `changes` array with explicit additions. The example assumes that the request permits both listed actions for April 12–18 and exposes the alias `wed-mma`.
+
+```json
+{
+  "format": "sylar-plan-draft",
+  "version": 2,
+  "request": "R9",
+  "kind": "revise",
+  "changes": [
+    {"op":"add","key":"walk-1","date":"2027-04-13","title":"Easy walk","category":"recovery","activity":"Walking","minutes":25,"priority":"optional"},
+    {"op":"selectClass","option":"wed-mma","date":"2027-04-14","priority":"essential"}
+  ]
+}
+```
+
+An addition uses a unique draft-local key and the same placement rules as a session. A class selection resolves one offered occurrence by alias and date. Reuse an existing confirmed booking where applicable. Neither operation can change a series, remove sessions, record attendance or act outside the selected week. An empty week supports additions without requiring a pre-existing session. Excluding a proposed change removes only that operation from the working copy.
+
 ## Structural proposal versus single-session edit
 
 For a broad change, the proposed v2 design reuses a complete program payload with an existing-plan reference in the saved request. The assistant describes the new goal, dates, phases and future work. The request records the original plan, version and authorized future boundary. The athlete chooses the effect in SYLAR after seeing the comparison.
@@ -181,14 +212,18 @@ Support selective profile enrichment from the first release. The proposed envelo
 1. Bound input size before parsing. Accept one JSON object, optionally inside a single fenced JSON block. Reject partial objects, surrounding prose, duplicate keys, unsupported fields and ambiguous types. Render strings as text.
 2. Validate the envelope and kind-specific fields, real dates, local 24-hour times when present, integer minutes, nonblank labels and bounded collections. Set numerical limits together with long-plan fixtures before freezing the schema. Limit expanded occurrences too.
 3. Resolve aliases in the correct account and request. Enforce range and scope. Expand the proposed schedule and compare known intervals against each other and the entire current calendar, including independent sessions, exceptions and linked logs. Use half-open intervals so adjacent sessions can meet at a boundary.
-4. Reject protected edits, invalid references and repeated identifiers. For distinct sessions that look duplicated, overlap, or conflict with preferences, show a warning with old and proposed values, the reason and an explicit override. Show unknown times as flexible. The AI cannot grant its own override. Summarize dated days, flexible work, sessions, phases and changed commitments.
+4. Reject protected edits, invalid references and repeated identifiers. For distinct sessions that look duplicated, overlap, or conflict with preferences, show a warning with old and proposed values and the reason. Ordinary approval is sufficient to proceed. Show unknown times as flexible. The AI cannot grant its own override. Summarize dated days, flexible work, sessions, phases and changed commitments.
 5. Compare current state again on approval. A material difference requires a new preview. Apply the complete accepted change once, preserving original values and logs. Rejecting a draft leaves all training records unchanged.
+
+## Review findings
+
+Use one list of findings. Only errors block application. Missing required fields, broken references, incomplete multipart replies and attempts outside the authorized scope are errors. Warnings and informational changes are equally nonblocking. Visually emphasize warnings and show ordinary differences neutrally. Never require a separate warning acknowledgment. Revalidate the entire working copy after edits, session exclusions and independent profile decisions. Never accept an incomplete upload under the guise of excluding a week.
 
 ## Numbered fallback for large replies
 
-Support one compact reply by default. A large program can instead arrive as independently valid numbered JSON objects belonging to a single draft. The exact field names and limits below are design candidates for Batch 08.
+Support one compact reply by default. A large program can instead arrive as independently valid numbered JSON objects belonging to a single draft. Field names and size limits remain technical implementation details.
 
-- Each part repeats the format, version, request reference, draft kind, group reference, part number and total. Use one group per generation attempt. No account or auth credentials belong in the reply.
+- Each part repeats the format, version, draft kind, group reference, part number and total. Use the same request reference throughout when supplied. For standalone creation keep it absent throughout and stage under one local import identity. Use one group per generation attempt. No account or auth credentials belong in the reply.
 - Divide content at logical boundaries such as the plan overview, workouts and weekly schedule. Keep each entry intact. Avoid splitting raw JSON text mid-object. Include plan metadata once. Combine ordered collections by part number and reject conflicting definitions.
 - Check the envelope and size of each part before staging. Reject mismatched scope, group, version or total. Re-pasting an identical part is harmless. If the same number contains different content, show the difference and require a replacement decision. Revalidate previously reviewed data.
 - Show received and missing parts. Allow out-of-order paste, resume and explicit discard. Do not apply suggestions, create sessions or activate any fraction of the draft.
@@ -198,4 +233,4 @@ Support one compact reply by default. A large program can instead arrive as inde
 
 Trimming whitespace or unwrapping a single Markdown code fence is safe. Never guess missing sessions, dates, weights, units or IDs. Link errors to the affected part and field where possible. Offer a correction request or manual fix. Preserve the valid original proposal before athlete edits and validate the edited copy again.
 
-The sample replacement operation is only one revision case. Week planning needs explicit operations for new sessions and class selection, including an empty week. A structural proposal may change duration, goals or phases when the athlete requested broader planning. SYLAR asks how to apply it. Omission remains a no-op for existing records.
+The sample replacement operation is only one revision case. Week planning can use the proposed explicit additions and class selections above. A structural proposal may change duration, goals or phases when the athlete requested broader planning. SYLAR asks how to apply it. Omission remains a no-op for existing records.

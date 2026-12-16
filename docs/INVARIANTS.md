@@ -35,7 +35,7 @@ These are requirements for the proposed product. They do not describe the test c
 | P27 | Planned rest, active recovery, empty days, unavailability and breaks are distinct. | Following a rest day is recognized without inflating workouts or time. |
 | P28 | The weekly planning nudge is opt-in and only applies to a completely empty week ahead. | Scheduling ahead suppresses the corresponding reminder. |
 | P29 | Simple, guided and structured sessions all support quick completion. | F22 records a class without opening an exercise or supplying optional details. |
-| P30 | A named custom exercise is valid even without a catalog match. | An unknown reference with a valid name survives import and backup. |
+| P30 | A named custom exercise is valid even without a catalog match. | An unknown reference with a valid name survives import and account sync. |
 | P31 | Completion never fabricates measured performance. | F23 records four set marks and exactly two measured results. |
 | P32 | Substitution is optional and preserves the original prescription. | F24 assigns measured results to the selected replacement only. |
 | P33 | The athlete chooses the outcome independently of check marks. | F25 records 40 of 60 minutes and preserves the selected outcome. |
@@ -52,11 +52,16 @@ These are requirements for the proposed product. They do not describe the test c
 | P44 | Formatting cleanup cannot change training meaning. | A code fence is safe to unwrap. A missing week requires correction. |
 | P45 | Athlete edits are reviewed against current data and preserve the original proposal. | F32 keeps the Friday proposal distinct from the approved Saturday workout and actual results. |
 | P46 | The athlete chooses whether a structural AI proposal revises or replaces the program. | F33 preserves previous logs and the reviewed handover in either branch. |
-| P47 | Essential, recommended and optional priorities survive every transfer. | Import, copy and restore keep all three values distinct. |
+| P47 | Essential, recommended and optional priorities survive every transfer. | Import, copy and sync keep all three values distinct. |
 | P48 | Automatic misses occur at week close and always produce a correctable in-app notice. | F34 has no Wednesday miss for Tuesday. A late log clears the miss and updates the score once. |
 | P49 | A pause suspends affected plan obligations without erasing history or independent bookings. | F14 prevents false misses during the pause and preserves event dates. |
 | P50 | Each scored partial is worth half a completion. | Four completions and one partial among six counted obligations yield 75%. |
 | P51 | The athlete decides whether a substitute fulfils the original obligation. | F35 records one run in either case. Only the chosen credit changes. |
+| P52 | Standalone programs always enter as new drafts. | F37 allows a requestless creation and rejects a requestless revision. |
+| P53 | Only errors block applying an otherwise authorized proposal. | F38 keeps warnings and ordinary changes visible without extra steps after the error is fixed. |
+| P54 | Editing a draft never implicitly edits live sessions. | Excluding one Tuesday affects only that proposed occurrence. Approval applies the validated selection. |
+| P55 | Multiple drafts are independent and persist until deleted. | F39 preserves the original, saved workout and active schedule when deleting the copy. |
+| P56 | The MVP planning experience works entirely through in-app controls and the external text exchange. | No download, upload, print feature or raw-data editing is needed. |
 
 ## Proposed safeguards to verify during design
 
@@ -69,7 +74,7 @@ These are requirements for the proposed product. They do not describe the test c
 | S05 | Plan changes preserve logged training and its original planned details. | A draft that omits yesterday's logged workout cannot erase or move it. |
 | S06 | Applying a draft is atomic and safe to retry. | A failed replacement leaves the old plan active. Repeating a successful acceptance creates no duplicate classes. |
 | S07 | Saving profile data and sharing it externally are separate actions. | A private note excluded in the preview is absent from the AI brief. |
-| S08 | Advisory preferences and data integrity have distinct outcomes. | The athlete can acknowledge a workload warning. A conflicting write to a protected log cannot be approved as a preference override. |
+| S08 | Advisory preferences and data integrity have distinct outcomes. | A workload warning needs no acknowledgment. A conflicting write to a protected log cannot be approved as a preference override. |
 | S09 | Invalid or incomplete pasted text cannot partially apply. | F04 leaves plans, logs, recurring classes and profile unchanged. |
 | S10 | A revision changes only explicitly identified targets within the request. | F05 omits Saturday. Saturday is untouched. |
 | S11 | SYLAR keeps device saves and confirmed account sync distinguishable. | F06 shows a pending log until the server acknowledges the write. Switching accounts cannot transfer it. |

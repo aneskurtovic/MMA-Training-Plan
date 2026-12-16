@@ -111,6 +111,18 @@ The [lifecycle](DOMAIN-MODEL.md) covers plan pauses, weekly close and consistenc
 
 See [AI planning](AI-INTEGRATION.md) for the workflow and [exchange design](AI-EXCHANGE-SCHEMA.md) for proposed field names. For a structural change, the athlete decides at import whether it revises the existing plan or replaces it.
 
+## Batch 08 · Import, review and drafts
+
+| Decision | Launch behavior |
+| --- | --- |
+| Entry points | **AI Planning** is a permanent destination. Plan, session, weekly review and completion screens open the same workflow with the relevant context selected. |
+| Input | Accept replies to a SYLAR prompt and compatible standalone programs pasted as new drafts. Offer **Convert an existing plan** for athletes who already have a program in an external conversation. |
+| Review | Only errors block applying a proposal. Warnings highlight concerns. Informational changes explain differences. Both use the normal approval action without a separate acknowledgment. |
+| Selective approval | Edit the full proposal, exclude individual sessions, approve profile suggestions separately and explicitly save individual workouts. Recalculate after edits. Arbitrary partial imports wait. |
+| Drafts | Keep multiple named drafts until the athlete deletes them. Support rename, duplicate, edit and delete. Each stays separate from active training. |
+| Interface | Lead with plain-language actions and corrections. Keep the original technical payload behind an advanced view. |
+| In-app scope | No user-facing plan downloads, account backup downloads, print view, PDF, Excel or Markdown exports in the MVP. Copying AI instructions and pasting replies remain part of the approved workflow. |
+
 ## Decisions across batches 01–07
 
 | Situation | Athlete experience |
@@ -149,6 +161,8 @@ Make SYLAR an installable progressive web app (PWA). Keep normal browser access.
 
 ## Future backlog
 
+- Revisit side-by-side draft comparisons and importing selected fragments such as one week of a longer plan after testing the basic draft workflow.
+
 - Standalone AI analysis of past performance, single-session debriefs, nutrition planning and importing a club timetable through AI can follow later. Manual timetable entry and selecting classes remain launch features.
 
 - Consider optional home versions, specialized circuit and interval controls, advanced gym analytics and richer illustrations after validating the basic experience. Existing illustrations can remain available. Do not require alternate versions, automatic substitutions, videos or a complete exercise encyclopedia for launch.
@@ -158,4 +172,4 @@ Make SYLAR an installable progressive web app (PWA). Keep normal browser access.
 
 ## Discovery sequence
 
-Batches 01–07 cover the athlete experience and external AI planning. Batch 08 covers the detailed exchange contract. The [implementation handoff](IMPLEMENTATION-PLAN.md) records proposed defaults, outstanding questions, milestones and acceptance scenarios. A proposal in these documents is not evidence that the feature exists.
+Batches 01–08 cover training, external AI planning and draft review. Batch 09 covers progress and statistics. The [implementation handoff](IMPLEMENTATION-PLAN.md) records proposed defaults, outstanding questions, milestones and acceptance scenarios. A proposal in these documents is not evidence that the feature exists.

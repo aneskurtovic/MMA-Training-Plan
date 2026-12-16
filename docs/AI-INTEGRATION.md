@@ -17,6 +17,17 @@ The athlete moves text between SYLAR and their own assistant. Google AI Studio a
 
 These are intents visible to the athlete. The exchange format still needs to define how week planning fills an empty week and how wider revisions can add or remove work. Never turn an omitted session into an implicit deletion.
 
+## Bring an existing plan into SYLAR
+
+Offer two routes alongside the six planning tasks. Both use the same draft review.
+
+1. **Convert an existing plan.** Copy conversion instructions into the external conversation that already contains the program. Supply the versioned format, request reference, allowed aliases and a small example. Keep the program's intent, schedule and prescriptions. Ask only about missing details. Preserve flexible timing. If substantive changes are necessary, discuss them with the athlete first.
+2. **Paste AI response.** A compatible standalone program can arrive without a prior SYLAR request. Create an independent draft. Invite the athlete to map places and commitments to their own saved records. A pasted document cannot identify an account, revise live records or restore a backup.
+
+Suggested conversion instruction:
+
+> Use the training program we already agreed on in this conversation. Convert it to the supplied SYLAR format. Preserve the goals, weeks, exercises and instructions. Ask me about missing requirements rather than guessing. Leave optional times flexible. Explain any changes you need to make and wait for my agreement. Then return only the complete structured response.
+
 ## Prompt library
 
 Assemble the smallest complete prompt for the selected task. Keep reusable sections in version control. Include the platform introduction, authorized scope, selected athlete context, interview instructions, planning standards, relevant sport or camp guidance, scheduling constraints, workout detail, output contract and final checklist. Correction requests reuse only the relevant rules and validation errors. A gym-only athlete should receive no competition or combat-specific instructions.
@@ -90,7 +101,7 @@ Saving a workout ends in SYLAR. A dedicated AI review of that individual session
 | Assistant asks another question | Continue in chat. No import needed yet. |
 | Truncated output | Ask for a compact replacement or switch to numbered parts. Keep the request open and discard no live work. |
 | Invalid field | Explain the path, expected value and action in ordinary language. Allow editing or copying a short correction request. |
-| Draft conflicts with a new class | Show the old and proposed placement and explain the overlap. Let the athlete keep both, edit, cancel or copy a revision request. |
+| Draft conflicts with a new class | Highlight both placements and the overlap. Normal approval keeps the reviewed proposal. Editing or requesting a revision is optional. |
 | Wrong request or account | Do not attach the reply to the current plan. Let the athlete reopen the matching request in its original account. |
 
 Example correction message for the same conversation:

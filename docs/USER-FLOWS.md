@@ -174,3 +174,19 @@ Tuesday's class remains unchecked on Wednesday. After the week ends the athlete 
 ## F35 · Choose what a replacement counts toward
 
 The athlete substitutes a 45-minute run for 90 minutes of MMA. SYLAR asks “Count this run toward Tuesday’s MMA session?” Choosing yes links the run to the original obligation. Choosing no keeps the run as extra work and lets the athlete train later or skip the original. Both choices show one actual run, 45 minutes and no MMA attendance. The athlete can change the choice later.
+
+## F36 · Convert an existing program
+
+The athlete already has an agreed eight-week program in ChatGPT. They open **AI Planning → Convert an existing plan**, copy the instructions into that conversation and paste the result back. SYLAR previews all eight weeks. The athlete maps “Home” to their equipment and corrects one class time before applying. No original conversation or download is needed.
+
+## F37 · Paste a standalone program
+
+A signed-in athlete pastes a compatible new program with no earlier SYLAR request. SYLAR creates a new draft, shows unmapped references and lets the athlete choose local matches. The existing plan stays active. A requestless attempt to revise Friday is rejected with an explanation and a shortcut to start an authorized revision.
+
+## F38 · Apply a selected proposal
+
+A draft has a missing workout, a Friday overlap and a weekly time increase. The missing workout blocks application. After fixing it, the other two messages remain visible and **Apply changes** is available. The athlete excludes one proposed run, declines a profile suggestion and saves one workout. The preview updates before they approve. Only the reviewed changes take effect.
+
+## F39 · Explore alternatives privately
+
+The athlete renames a draft, duplicates it and edits the copy. The original is intact. They explicitly save a workout from the copy, then delete the copy. The saved workout, original draft and live calendar remain. No export or comparison screen is involved.

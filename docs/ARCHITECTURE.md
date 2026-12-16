@@ -79,7 +79,7 @@ The existing [rest timer](../planner/timer.js) can remain as an independent manu
 
 Version reusable prompt sections alongside the draft contract. Record the prompt library version and schema version on the request so corrections use matching instructions. Generate the relevant workflow and language guidance locally. Do not require provider access to assemble, validate or repair a brief. Test representative assembled prompts with synthetic profiles.
 
-Stage numbered parts against the current athlete, request and generation group. Keep staging separate from activated plans. Resuming an import must restore the received-part inventory without exposing another account's data. Validate aggregate limits before expansion. Approval should commit the accepted version, original structured program reference and receipt atomically. Never archive raw chat transcripts. Determine storage bounds and cleanup of abandoned drafts when finalizing the exchange design.
+Stage numbered parts against the current athlete, request or standalone import identity, and generation group. Keep staging separate from activated plans. Resuming an import must restore the received-part inventory without exposing another account's data. Validate aggregate limits before expansion. Approval should commit the accepted version, original structured program reference and receipt atomically. Never archive raw chat transcripts. Distinguish incomplete staging from intentionally saved drafts. Keep named drafts until the athlete deletes them.
 
 ## Weekly processing and plan changes
 
@@ -88,3 +88,9 @@ Stage numbered parts against the current athlete, request and generation group. 
 - An opt-in empty-week reminder is a separate job. Check dated and flexible work, commitments and intentional rest or breaks at delivery time. A timetable of unselected options alone is not a plan.
 - Save priority, pause intervals and the athlete's replacement-credit decision across backup and sync. Derive percentages from current outcomes rather than accumulating rounded percentages. Keep the actual training log separate from the planned obligation it may satisfy.
 - Bind structural approvals to the reviewed plan version, chosen application mode and effective date. A stale preview must be recalculated before applying the transition. Changes to future plans must never erase earlier reports, logs or commitments.
+
+## In-app storage and review
+
+All entry points use the same import, review and approval logic. Resolve ownership through the active account. Keep standalone draft IDs separate from request and live plan IDs. Isolate staged parts and revalidate eligibility on approval. Warnings and informational findings have no blocking flag or required acknowledgment. Invalid structure, missing authority and broken references remain errors.
+
+The new athlete-facing MVP has no download, backup-file, print or export workflow. Preserve the legacy planner and data migration paths. Internal state serialization, recovery testing and operational backups remain infrastructure concerns. Existing conflict UI offers a device backup download. Provide in-app recovery of pending local changes before replacing that path. Never require a file transfer to resolve an account conflict or to finish planning.

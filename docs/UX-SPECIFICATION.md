@@ -50,7 +50,7 @@ After one month, show a short summary of current sports, priorities and commitme
 | My workouts | Start or schedule a saved workout | Save explicitly from a plan, duplicate, edit or reuse. |
 | Progress | Compare the week with the plan | Open individual sessions, browse history or choose a summary for a new prompt. |
 | Weight | Record a measurement | Review trends, change units or correct an entry. |
-| Profile | Edit saved answers, places and regular schedule | Time zone, language, installation guidance, account sync status, backup and restore. |
+| Profile | Edit saved answers, places and regular schedule | Time zone, language, installation guidance, account sync status and recovery of pending changes. |
 
 ## Interaction safeguards
 
@@ -124,8 +124,26 @@ Use the same session screen for classes and workouts. Let the content determine 
 
 ## Planning with AI
 
+Keep **AI Planning** in navigation. Contextual actions such as **Replace with AI**, **Adjust next week** and **Continue this program** open the same feature with a visible scope. Show **Paste AI response**, **Convert an existing plan** and the athlete's drafts alongside the planning tasks.
+
+Default action labels are **Copy instructions for AI**, **Paste AI response**, **Review training plan** and **Apply changes**. Show the original structured response under **Advanced** only. The athlete should be able to fix a plan without knowing JSON syntax.
+
 - **Start.** Choose one of the [six planning tasks](AI-INTEGRATION.md). Show optional dates or duration and one field for additional instructions. Keep language, research and context controls accessible without a configuration wizard.
 - **Copy.** Offer a preview of the personalized prompt with editable sharing choices. Explain that the assistant should discuss strategy first and return JSON after agreement. Keep the paste action accessible when the athlete returns.
-- **Import.** Accept an ordinary JSON response or numbered parts. Show progress such as “3 of 4 parts received · missing part 2”. Keep partial work separate from the active program. For invalid data offer **Copy correction request** and **Edit response**.
+- **Import.** Accept a complete response, standalone program or numbered parts. Show progress such as “3 of 4 parts received · missing part 2”. Keep partial work separate from the active program. For invalid data offer **Copy correction request** and, when the structure permits, **Edit plan**.
 - **Review.** Summarize the objective, dates, phases, weekly workload, distribution by activity, flexible work and existing plan impact. Open any week or workout to edit it. Show changes to commitments, profile suggestions and warnings separately. Recheck changed values before the athlete approves.
 - **History.** Let the athlete distinguish the AI proposal, the version they accepted, later changes and actual results. Avoid saving the surrounding chat.
+
+### One review screen, three presentation levels
+
+| Level | Example | Interaction |
+| --- | --- | --- |
+| Error | “Week 4 is missing. Ask your AI to include it.” | Identify the item, offer a correction action and disable applying until fixed. |
+| Warning | “Friday’s gym session overlaps your class by 15 minutes.” | Use a prominent icon and label. Show old and new values and an edit action. Keep approval enabled. |
+| Information | “Training time changes from 300 to 360 minutes per week.” | Show a neutral comparison. Keep approval enabled. |
+
+A warning does not add a checkbox, confirmation modal or second approval step. When findings coexist, errors alone prevent application. Recheck totals and findings immediately after an edit or exclusion. Excluding a proposed session from this draft leaves existing live records intact.
+
+### Draft list
+
+Show name, date, planning period and review state. Offer **Open**, **Rename**, **Duplicate** and **Delete**. Saving a single workout is an explicit action inside its detail screen and never activates the draft. No file manager, export menu or side-by-side comparison is needed at launch.
