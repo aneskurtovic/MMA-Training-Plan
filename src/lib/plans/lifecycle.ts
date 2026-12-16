@@ -1,6 +1,7 @@
 import { warnings } from '../calendar/schedule';
 import { orderedJSON } from '../../../planner/serialization.js';
 import type { Occurrence, Planner, Snapshot } from '../training/planner';
+import { requiresHandoff, workspaceDraft } from '../ai/workspace-types';
 import { manualProposal, type DateRange, type Disposition, type ManualProposal, type PlanContent, type SavedPlan, type Suspension } from './types';
 
 export type Transition =
@@ -157,7 +158,13 @@ export function previewTransition(model: PlanModel, state: Snapshot, transition:
 
   if (transition.kind === 'publish') {
     const draft = next.drafts.find(row => row.id === transition.draftId);
-    const proposal = draft && manualProposal(draft);
+    const ai = draft && workspaceDraft(draft) ? draft.proposal.approved : undefined;
+    if (ai && next.plans.some(row => row.id === draft?.id)) return {next: state, changes, findings, blocked, target};
+    const program = ai && !requiresHandoff(ai) ? ai.program : undefined;
+    const proposal: ManualProposal | undefined = program
+      ? { ...program, kind: 'manual-plan', weeks: program.weeks ?? [],
+        ...(ai?.scope.intent === 'continue' && ai.scope.planId ? {source: {id: ai.scope.planId, mode: 'continue'}} : {}) }
+      : draft && manualProposal(draft);
     if (!proposal) throw new Error('changed');
     const edit = proposal.source?.mode === 'revise' ? next.plans.find(row => row.id === proposal.source?.id) : undefined;
     if (proposal.source?.mode === 'revise' && (!edit || edit.status === 'archived'
@@ -243,7 +250,7 @@ export function previewTransition(model: PlanModel, state: Snapshot, transition:
     findings = warnFor(model, next, queueRows, outgoingRows.map(row => row.id), target.classOccurrenceIds ?? []);
     if (target.status === 'upcoming') target.queued = { warnings: findings.map(row => row.key),
       replaces: outgoing?.id ?? target.queued?.replaces };
-    next.drafts = next.drafts.filter(row => row.id !== draft!.id);
+    if (!program) next.drafts = next.drafts.filter(row => row.id !== draft!.id);
   } else if (transition.kind === 'pause') {
     if (!plan || plan.status !== 'active' || !model.isDate(transition.start) || transition.start < today
       || transition.start > plan.end || (transition.end !== null && (!model.isDate(transition.end)

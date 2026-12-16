@@ -14,6 +14,7 @@ export function featureFor(hash: string): Feature {
   if (route.startsWith('today:')) return 'today';
   if (route.startsWith('week:')) return 'week';
   if (route.startsWith('plan:')) return 'plan';
+  if (route.startsWith('ai:')) return 'ai';
   return Object.hasOwn(routes, route) ? routes[route] : 'today';
 }
 

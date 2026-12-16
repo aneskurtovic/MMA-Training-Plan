@@ -11,15 +11,15 @@ type Workout = Pick<Prescription, 'title' | 'activity' | 'category' | 'duration'
 const maxInput = 256_000;
 const maxBookings = 100;
 
-class InvalidDraft extends Error {
+export class InvalidDraft extends Error {
   constructor(readonly finding: Finding) { super(finding.code); }
 }
 
-function fail(code: string, path: string, ...values: string[]): never {
+export function fail(code: string, path: string, ...values: string[]): never {
   throw new InvalidDraft({ severity: 'error', code, path, values });
 }
 
-function decode(input: string): unknown {
+export function decode(input: string): unknown {
   if (input.length > maxInput) fail('size', '$');
   const content = input.trim();
   const fence = /^\x60\x60\x60(?:json)?[ \t]*\r?\n([\s\S]*?)\r?\n\x60\x60\x60$/i.exec(content);
@@ -50,7 +50,7 @@ function decode(input: string): unknown {
   return decoded;
 }
 
-function shape(value: unknown, path: string, allowed: readonly string[]): Row {
+export function shape(value: unknown, path: string, allowed: readonly string[]): Row {
   if (value === null || typeof value !== 'object' || Array.isArray(value)) fail('object', path);
   const row = value as Row;
   for (const key of Object.keys(row)) {
@@ -59,33 +59,33 @@ function shape(value: unknown, path: string, allowed: readonly string[]): Row {
   return row;
 }
 
-function text(value: unknown, path: string, max: number, empty = false): string {
+export function text(value: unknown, path: string, max: number, empty = false): string {
   if (typeof value !== 'string' || value.length > max || (!empty && !value.trim())) {
     fail(empty ? 'shortText' : 'text', path, String(max));
   }
   return value.trim();
 }
 
-function list(value: unknown, path: string, max: number, min = 0): unknown[] {
+export function list(value: unknown, path: string, max: number, min = 0): unknown[] {
   if (!Array.isArray(value) || value.length < min || value.length > max) {
     fail('list', path, String(min), String(max));
   }
   return value;
 }
 
-function integer(value: unknown, path: string, min: number, max: number): number {
+export function integer(value: unknown, path: string, min: number, max: number): number {
   if (typeof value !== 'number' || !Number.isInteger(value) || value < min || value > max) {
     fail('integer', path, String(min), String(max));
   }
   return value;
 }
 
-function key(value: unknown, path: string): string {
+export function key(value: unknown, path: string): string {
   if (typeof value !== 'string' || !/^[\da-z][\da-z_-]{0,47}$/i.test(value)) fail('key', path);
   return value;
 }
 
-function date(value: unknown, path: string, range: DateRange): string {
+export function date(value: unknown, path: string, range: DateRange): string {
   if (typeof value !== 'string' || !/^[1-9]\d{3}-\d{2}-\d{2}$/.test(value)) fail('date', path);
   const parsed = new Date(value + 'T00:00:00Z');
   if (!Number.isFinite(parsed.valueOf()) || parsed.toISOString().slice(0, 10) !== value) fail('date', path);
@@ -93,7 +93,7 @@ function date(value: unknown, path: string, range: DateRange): string {
   return value;
 }
 
-function time(value: unknown, path: string): string {
+export function time(value: unknown, path: string): string {
   if (typeof value !== 'string' || !/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(value)) fail('time', path);
   return value;
 }
@@ -203,7 +203,7 @@ function exerciseStep(value: unknown, path: string, id: string, language: PlanRe
   return { id, title, exercise: title, ...(target ? { target } : {}), ...(instructions ? { instructions } : {}) };
 }
 
-function workoutSteps(value: unknown, path: string, language: PlanRequest['language']): Step[] {
+export function workoutSteps(value: unknown, path: string, language: PlanRequest['language']): Step[] {
   if (value === undefined) return [];
   const steps = list(value, path, 40).flatMap((entry, index) => {
     const blockPath = path + '.' + index;
@@ -243,12 +243,12 @@ function readWorkouts(value: unknown, language: PlanRequest['language']) {
   return workouts;
 }
 
-function readSchedule(value: unknown, workouts: Map<string, Workout>, request: PlanRequest, calendar: ReviewCalendar) {
+function readSchedule(value: unknown, workouts: Map<string, Workout>, request: PlanRequest, calendar: ReviewCalendar, flexible: boolean) {
   const bookings = new Map<string, ReviewBooking>();
   const locations = new Set(calendar.locationIds);
-  list(value, 'plan.schedule', 100).forEach((entry, index) => {
+  list(value, 'plan.schedule', flexible ? 300 : 100).forEach((entry, index) => {
     const path = 'plan.schedule.' + index;
-    const row = shape(entry, path, ['workout', 'dates', 'time', 'place', 'priority']);
+    const row = shape(entry, path, ['workout', 'dates', 'time', 'place', 'priority', ...(flexible ? ['window', 'weekStart'] : [])]);
     const workoutKey = key(row.workout, path + '.workout');
     const workout = workouts.get(workoutKey);
     if (!workout) fail('workout', path + '.workout', workoutKey);
@@ -260,17 +260,21 @@ function readSchedule(value: unknown, workouts: Map<string, Workout>, request: P
       if (!place || !locations.has(place.id)) fail('place', path + '.place', alias);
     }
     if (!priorities.includes(row.priority as Priority)) fail('priority', path + '.priority');
-    list(row.dates, path + '.dates', 14, 1).forEach((entry, index) => {
+    const weekly = row.weekStart !== undefined;
+    if (weekly && row.dates !== undefined) fail('placement', path);
+    const dates = weekly ? [row.weekStart] : list(row.dates, path + '.dates', flexible ? 300 : 14, 1);
+    dates.forEach((entry, index) => {
       const day = date(entry, path + '.dates.' + index, request);
       const id = workoutKey + ':' + day;
       if (bookings.has(id)) fail('duplicateWorkout', path + '.dates.' + index, workoutKey, day);
-      if (bookings.size === maxBookings) fail('bookings', 'plan.schedule', String(maxBookings));
+      const limit = flexible ? 600 : maxBookings;
+      if (bookings.size === limit) fail('bookings', 'plan.schedule', String(limit));
       bookings.set(id, {
         id, source: 'proposed', priority: row.priority as Priority,
         ...(place ? { placeAlias: place.alias } : {}),
         planned: {
           ...workout, timezone: request.timezone, notes: '', locationId: place?.id ?? null,
-          placement: startTime ? { kind: 'exact', date: day, time: startTime } : { kind: 'day', date: day },
+          placement: readPlacement(row, day, path, startTime),
         },
       });
     });
@@ -280,7 +284,7 @@ function readSchedule(value: unknown, workouts: Map<string, Workout>, request: P
 
 function applyVariations(value: unknown, bookings: Map<string, ReviewBooking>, range: DateRange) {
   if (value === undefined) return;
-  list(value, 'plan.variations', maxBookings).forEach((entry, index) => {
+  list(value, 'plan.variations', 600).forEach((entry, index) => {
     const path = 'plan.variations.' + index;
     const row = shape(entry, path, ['workout', 'date', 'instruction']);
     const workout = key(row.workout, path + '.workout');
@@ -305,6 +309,46 @@ function readCommitments(value: unknown, request: PlanRequest) {
   return selected;
 }
 
+export function readPlacement(row: Row, day: string, path: string, startTime?: string): Prescription['placement'] {
+  if (row.weekStart !== undefined) {
+    const weekday = new Date(day + 'T00:00:00Z').getUTCDay();
+    if (weekday !== 1 || startTime || row.window !== undefined) fail('placement', path);
+    return {kind: 'week', date: day};
+  }
+  if (row.window !== undefined) {
+    const window = shape(row.window, path + '.window', ['start', 'end']);
+    const start = time(window.start, path + '.window.start');
+    const end = time(window.end, path + '.window.end');
+    if (startTime || start >= end) fail('placement', path);
+    return {kind: 'window', date: day, start, end};
+  }
+  return startTime ? {kind: 'exact', date: day, time: startTime} : {kind: 'day', date: day};
+}
+
+export function readProgram(value: unknown, request: PlanRequest, calendar: ReviewCalendar, flexible = false) {
+  const plan = shape(value, 'plan', [
+    'title', 'goal', 'start', 'end', 'handbook', 'weeks', 'phases', 'commitments', 'workouts', 'schedule',
+    'variations',
+  ]);
+  const {start, end} = request;
+  if (plan.start !== start || plan.end !== end) fail('planRange', 'plan', start, end);
+  const title = text(plan.title, 'plan.title', 120);
+  const goal = text(plan.goal, 'plan.goal', 2000);
+  const handbook = readHandbook(plan.handbook);
+  const weeks = readWeeks(plan.weeks, request);
+  const phases = readPhases(plan.phases, request);
+  const commitments = readCommitments(plan.commitments, request);
+  const workouts = readWorkouts(plan.workouts, request.language);
+  const expanded = readSchedule(plan.schedule, workouts, request, calendar, flexible);
+  applyVariations(plan.variations, expanded, request);
+  const proposed = [...expanded.values()];
+  const existing = calendarBookings(calendar, request);
+  if (!flexible && !proposed.length && !existing.some(booking => booking.source === 'class')) fail('empty', 'plan.schedule');
+
+  const {bookings, findings} = calendarFindings(proposed, existing, commitments, calendar, request);
+  return {proposal: {title, goal, start, end, handbook, weeks, phases, bookings}, findings, commitments};
+}
+
 export function readDraft(input: string, request: PlanRequest, calendar: ReviewCalendar): DraftReview {
   try {
     const value = decode(input);
@@ -314,27 +358,8 @@ export function readDraft(input: string, request: PlanRequest, calendar: ReviewC
     const envelope = shape(value, '$', ['format', 'version', 'request', 'kind', 'plan']);
     if (envelope.request !== request.id) fail('request', 'request');
     if (envelope.kind !== request.kind) fail('kind', 'kind');
-    const plan = shape(envelope.plan, 'plan', [
-      'title', 'goal', 'start', 'end', 'handbook', 'weeks', 'phases', 'commitments', 'workouts', 'schedule',
-      'variations',
-    ]);
-    const {start, end} = request;
-    if (plan.start !== start || plan.end !== end) fail('planRange', 'plan', start, end);
-    const title = text(plan.title, 'plan.title', 120);
-    const goal = text(plan.goal, 'plan.goal', 2000);
-    const handbook = readHandbook(plan.handbook);
-    const weeks = readWeeks(plan.weeks, request);
-    const phases = readPhases(plan.phases, request);
-    const commitments = readCommitments(plan.commitments, request);
-    const workouts = readWorkouts(plan.workouts, request.language);
-    const expanded = readSchedule(plan.schedule, workouts, request, calendar);
-    applyVariations(plan.variations, expanded, request);
-    const proposed = [...expanded.values()];
-    const existing = calendarBookings(calendar, request);
-    if (!proposed.length && !existing.some(booking => booking.source === 'class')) fail('empty', 'plan.schedule');
-
-    const {bookings, findings} = calendarFindings(proposed, existing, commitments, calendar, request);
-    return {proposal: {title, goal, start, end, handbook, weeks, phases, bookings}, findings, document: envelope};
+    const {proposal, findings} = readProgram(envelope.plan, request, calendar);
+    return {proposal, findings, document: envelope};
   } catch (error) {
     if (error instanceof InvalidDraft) return {proposal: null, findings: [error.finding]};
     throw error;

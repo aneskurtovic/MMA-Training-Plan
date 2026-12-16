@@ -1,12 +1,14 @@
-# Proposed AI draft contract v2
+# AI draft contract v2
 
-**Design candidate for the implementation session.** The existing [v1 file exchange](../PLAN-EXCHANGE.md) expects a full snapshot and treats omission as removal. Treat it as legacy behavior. The new app uses in-app paste and review. A pasted v2 reply is a proposal. It cannot replace an account backup. The examples below illustrate the proposed format.
+**Studio copy/paste exchange.** The existing [v1 file exchange](../PLAN-EXCHANGE.md) expects a full snapshot and treats omission as removal. Treat it as legacy behavior. The new app uses in-app paste and review. A pasted v2 reply is a proposal. It cannot replace an account backup. The examples below illustrate the proposed format.
 
 ## Phase 3 exchange
 
 **Create a two-week plan** uses a saved UUID request reference and an inclusive 14-day range in the saved athlete time zone. Start dates default to today. The runtime prompt generates a complete Example A with that request, its actual dates and clipped calendar weeks. Existing classes and places use request-local `class-1` and `place-1` aliases, with real IDs kept in the account. The reader accepts one JSON object or one fenced JSON object, up to 256,000 characters and 100 expanded proposed bookings. It supports exact and day-only placement, the handbook, weekly guidance, phases, blocks, exercise targets and dated variations. Independent classes appear once in the review and retain their original calendar records on approval.
 
-Standalone creation, revisions, camps, class suggestions, weekly targets, windows, suggestions and multipart replies describe later milestones. The Phase 3 reader reports unsupported fields as errors. The athlete can edit the pasted reply and run a fresh review before saving.
+**Draft workspace** extends the same format. The athlete can use the original **Two-week planner** for its original request and approval workflow. The workspace accepts plans of up to 366 days and 600 expanded workouts. **Prepare request** captures a date boundary and, for revisions, the permitted workouts and class choices. Open-duration requests can choose dates within that boundary. Standalone create accepts an omitted request and can map names to saved places and classes. It rejects revision without a saved request or replies referencing an unknown request.
+
+Ordinary new programs can publish through the online planner transition. Camp and adaptation approvals save a reviewed handoff for Session 13. Plans with weekly targets or proposed rest dates also use that handoff. Placement, explicit operations and selected IDs travel with the proposal.
 
 ## Common envelope
 
@@ -245,7 +247,7 @@ Use one list of findings. Only errors block application. Missing required fields
 
 ## Numbered fallback for large replies
 
-Support one compact reply by default. A large program can instead arrive as independently valid numbered JSON objects belonging to a single draft. Field names and size limits remain technical implementation details.
+Support one compact reply by default. A large program can instead arrive as independently valid numbered JSON objects belonging to a single draft. Add `"part":{"group":"draft-a","number":1,"total":3}` at the top level of each object. Use two to 24 parts and up to 240,000 characters across their staged JSON. Each object obeys the 256,000-character paste limit. For edits to remaining training, `{"op":"remove","target":"session-2"}` explicitly withdraws that one scoped session. Omission keeps it scheduled.
 
 - Each part repeats the format, version, draft kind, group reference, part number and total. Use the same request reference throughout when supplied. For standalone creation keep it absent throughout and stage under one local import identity. Use one group per generation attempt. No account or auth credentials belong in the reply.
 - Divide content at logical boundaries such as the plan overview, workouts and weekly schedule. Keep each entry intact. Avoid splitting raw JSON text mid-object. Include plan metadata once. Combine ordered collections by part number and reject conflicting definitions.

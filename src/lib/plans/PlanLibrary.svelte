@@ -1,4 +1,5 @@
 <script lang="ts">
+  import {workspaceCopy} from '../ai/workspace-copy';
   import { onMount, tick } from 'svelte';
   import type { Locale } from '../shell';
   import { formText } from '../calendar/schedule';
@@ -364,6 +365,7 @@
               <button type="button" onclick={() => inspect({ kind: 'end', planId: current!.id, reason: 'completed' })}>{t.finish}</button>
             {/if}
             <button type="button" onclick={() => inspect({ kind: 'end', planId: current!.id, reason: 'stopped' })}>{t.archive}</button>
+            <a href={'#ai:remaining:' + current.id}>{workspaceCopy[lang].remaining}</a>
           {:else if current.status === 'upcoming'}
             {#if current.start <= today && current.end >= today}
               <button type="button" onclick={() => inspect({ kind: 'start', planId: current!.id })}>{t.activateQueued}</button>
@@ -372,6 +374,7 @@
           {:else}
             <button type="button" onclick={() => { copySource = { plan: current!, mode: 'repeat' }; creating = true; }}>{t.repeat}</button>
             <button type="button" onclick={() => { copySource = { plan: current!, mode: 'continue' }; creating = true; }}>{t.continue}</button>
+            <a href={'#ai:continue:' + current.id}>{workspaceCopy[lang].continue}</a>
             <a href="#today">{t.independent}</a>
           {/if}
         </div>
@@ -393,7 +396,7 @@
             <div class="plan-actions">
               <button type="button" onclick={() => inspect({ kind: 'resume', planId: current!.id, suspensionId: hold.id })}>{t.resumeCalendar}</button>
               <button type="button" disabled={hold.start >= today} onclick={() => inspect({ kind: 'resume', planId: current!.id, suspensionId: hold.id, shift: true })}>{t.shift}</button>
-              <a href="#ai">{t.ai}</a>
+              <a href={'#ai:remaining:' + current.id}>{t.ai}</a>
             </div>
           </div>
         {/if}

@@ -4,7 +4,7 @@
 
 The athlete moves text between SYLAR and their own assistant. Google AI Studio and ChatGPT are example destinations. SYLAR prepares the prompt and checks the returned JSON using ordinary application logic. No provider SDK, AI account connection, web browsing, magic link, callback server, file download or model-hosting budget is required. Google sign-in for SYLAR is independent of the athlete's AI choice.
 
-Phase 3 implements one [two-week create request](AI-EXCHANGE-SCHEMA.md#phase-3-exchange). Copy the reviewed prompt from AI, discuss the strategy in an external chat, and paste the full reply into the same saved request. Review saves a valid structured reply as a draft so it can be reopened after a reload. Approval checks the synchronized server revision and revalidates that draft. A changed revision requires another review. Once approved, the first workout opens in Today and the plan guide remains available in Plan.
+The Two-week planner supports a [two-week create request](AI-EXCHANGE-SCHEMA.md#phase-3-exchange). Copy the reviewed prompt from AI, discuss the strategy in an external chat, and paste the full reply into the same saved request. Review saves a valid structured reply as a draft so it can be reopened after a reload. Approval checks the synchronized server revision and revalidates that draft. A changed revision requires another review. Once approved, the first workout opens in Today and the plan guide remains available in Plan.
 
 ## Launch workflows
 
@@ -17,7 +17,7 @@ Phase 3 implements one [two-week create request](AI-EXCHANGE-SCHEMA.md#phase-3-e
 | Continue a previous program | Chosen archived plan and actual outcomes, current profile and availability | Fresh draft with new dates and no copied completion records |
 | Replace one workout | Original session, relevant equipment, available time and nearby commitments | One targeted replacement |
 
-These are intents visible to the athlete. The exchange format still needs to define how week planning fills an empty week and how wider revisions can add or remove work. Never turn an omitted session into an implicit deletion.
+The Draft workspace supports all six intents and conversion. Next-week requests allow explicit additions even when the week is empty. The athlete can include offered club occurrences. A remaining-training request can use explicit changes or submit a structural program in its authorized future range. The approval saves the selected operations and scope for the adaptation review. Omitted existing sessions stay scheduled.
 
 ## Competition context
 

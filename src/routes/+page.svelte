@@ -6,7 +6,7 @@
   import Today from '../lib/training/Today.svelte';
   import Week from '../lib/calendar/Week.svelte';
   import WeeklyReview from '../lib/review/WeeklyReview.svelte';
-  import AiPlanning from '../lib/ai/AiPlanning.svelte';
+  import AiDestination from '../lib/ai/AiDestination.svelte';
   import PlanLibrary from '../lib/plans/PlanLibrary.svelte';
   import {localDate, type Snapshot} from '../lib/training/planner';
   import '../lib/shell.css';
@@ -378,7 +378,7 @@
             </section>
           {/if}
           {#if profileReady && feature === 'ai' && sync}
-            <section data-sylar-feature="ai"><AiPlanning {model} lang={locale} connection={sync} /></section>
+            <section data-sylar-feature="ai"><AiDestination {model} lang={locale} connection={sync} {hash} /></section>
           {/if}
           {#if profileReady && feature === 'plan' && !legacyVisible && sync}
             <section data-sylar-feature="plan"><PlanLibrary {model} lang={locale} connection={sync} {hash} /></section>

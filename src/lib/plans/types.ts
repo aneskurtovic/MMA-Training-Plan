@@ -21,9 +21,9 @@ export type SavedPlan = PlanContent & {
 };
 
 export type DraftWorkout = { id: string; priority: Priority; planned: Prescription };
-export type ManualProposal = PlanContent & {
+export type DraftProgram = PlanContent & { workouts: DraftWorkout[] };
+export type ManualProposal = DraftProgram & {
   kind: 'manual-plan';
-  workouts: DraftWorkout[];
   weeks: Guidance[];
   source?: { id: string; mode: 'revise' | 'repeat' | 'continue' };
   baseline?: string[];
