@@ -19,6 +19,10 @@ Each native prescription carries `title`, `activity` (display label or stable ca
 
 ### Profile inputs for AI planning
 
+Phase 3 requests use `kind: 'create'` with a saved time zone, conversation language, selected context and request-local class and place aliases. Each class alias keeps the known occurrence IDs and a snapshot of their dates and timings. The approved v2 draft is read from a row keyed by the request ID. Its `proposal` contains the selected JSON document. Raw conversation text stays outside account storage.
+
+Approval updates one PostgreSQL revision through `POST /api/planner`. The server reloads the saved request and draft, checks the submitted revision, and runs the same review as the browser. The plan stores its request ID and approval revision for retries, together with the handbook, guidance, phases and IDs of existing classes. New occurrences carry their priority and can have plain-text step instructions. Reused classes keep their independent links. The existing sync process adopts the approval and retains pending browser edits.
+
 - `questionnaire` is optional on all profiles. Optional text keys are `pastActivities`, `primaryActivity`, `activityContext`, `priorities`, `goal`, `weeklyWindows`, `restPreferences`, `clubSchedule`, `equipment`, `lifestyle`, `sex`, `limitations`, `competition` and `stance`. Optional integers are `age`, `daysPerWeek` and `sessionMinutes`. `height` and `targetWeight` store `{value, unit}`, with `cm` or `in` for height and `kg` or `lb` for weight. The Weight screen also supplies dated actual measurements. Let the athlete choose which personal fields to include in an AI request.
 - `visit` has a `lastDate` and `invitationDate` (date or `null`). The date uses the saved profile time zone. A calendar month from the previous visit uses the corresponding day or the last day of a shorter month. An open invitation keeps its date until the athlete confirms, opens the profile to update it, or dismisses it. Clearing the invitation and keeping `lastDate` prevents a follow-up for that absence on synced devices.
 

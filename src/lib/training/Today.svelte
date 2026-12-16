@@ -463,6 +463,7 @@
                       <strong>{step.title}</strong>
                       <span>{stepMark === 'done' ? t.stepDone : stepMark === 'skipped' ? t.skipped : t.stepTodo}</span>
                     </div>
+                    {#if step.instructions}<p class="training-step-instructions">{step.instructions}</p>{/if}
                   {:else}
                     <button type="button" class="training-step-title" aria-expanded={isActive}
                       onclick={() => updateStep(selected!.id, step.id)} disabled={busy}>
@@ -470,6 +471,7 @@
                       <span>{stepMark === 'done' ? t.stepDone : stepMark === 'skipped' ? t.skipped : t.stepTodo}</span>
                     </button>
                     {#if isActive}
+                      {#if step.instructions}<p class="training-step-instructions">{step.instructions}</p>{/if}
                       <div class="training-actions training-step-actions">
                         <button type="button" disabled={busy}
                           onclick={() => updateStep(selected!.id, step.id, stepMark === 'done' ? 'clear' : 'done')}>
@@ -724,6 +726,7 @@
   }
 
   .training-step-active { border-color: var(--accent); }
+  .training-step-instructions { margin: 0; padding: 0 .8rem .65rem; color: var(--muted); white-space: pre-line; }
   .training-step-title {
     display: flex;
     justify-content: space-between;

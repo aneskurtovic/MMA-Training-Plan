@@ -1,6 +1,6 @@
 # SYLAR · Start here for the implementation session
 
-**Current handoff.** Phase 2 integrates account onboarding, a reusable athlete profile, and workout logging on `dev/sylar-accounts`. Athletes can finish a workout, reload, and undo the completion with its checklist intact. The [coordinator board](SESSION-PLAN.md#coordinator-board) records the verification and the Phase 3 starting point. The [planner storage handoff](PLANNER-STORAGE.md) defines the profile, commitment and workout records that Phase 3 can reuse.
+**Current handoff.** Phase 3 delivers the two-week copy/paste AI workflow on `dev/sylar-accounts`. Athletes can use their saved profile and class context, review an AI draft, approve it against the account revision and log a guided workout on Today. The [coordinator board](SESSION-PLAN.md#coordinator-board) records the development verification and the Phase 4 starting point. The [planner storage handoff](PLANNER-STORAGE.md) describes the saved request, draft, plan and occurrence records.
 
 The original [first-release plan](../PLAN.MD) and [file exchange v1](../PLAN-EXCHANGE.md) describe legacy behavior.
 

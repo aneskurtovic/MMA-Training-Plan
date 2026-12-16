@@ -4,6 +4,8 @@
   import {copy, destinations, featureFor, icons, type Feature, type Locale} from '../lib/shell';
   import ProfileFeature from '../lib/profile/ProfileFeature.svelte';
   import Today from '../lib/training/Today.svelte';
+  import AiPlanning from '../lib/ai/AiPlanning.svelte';
+  import ApprovedPlans from '../lib/ai/ApprovedPlans.svelte';
   import '../lib/shell.css';
   import strengthArt from '../../docs/strength.webp';
 
@@ -25,7 +27,7 @@
   let failure = $state(false);
   let authInterrupted = $state(false);
   let active = false;
-  let sync: Sync | undefined;
+  let sync = $state.raw<Sync>();
   let model = $state.raw<typeof import('../../planner/model.js')>();
   const auth = createAuthClient();
   const sessionKey = 'sylar-tab-account';
@@ -345,11 +347,11 @@
           {#if profileReady}
             <section data-sylar-feature="today" hidden={feature !== 'today'}><Today {model} lang={locale} /></section>
           {/if}
-          {#if profileReady && feature === 'ai'}
-            <section class="studio-feature" data-sylar-feature="ai">
-              <h1>{messages.ai}</h1>
-              <p>{messages.aiDescription}</p>
-            </section>
+          {#if profileReady && feature === 'ai' && sync}
+            <section data-sylar-feature="ai"><AiPlanning {model} lang={locale} connection={sync} /></section>
+          {/if}
+          {#if profileReady && hash === '#plan'}
+            <ApprovedPlans {model} lang={locale} />
           {/if}
         {/if}
 

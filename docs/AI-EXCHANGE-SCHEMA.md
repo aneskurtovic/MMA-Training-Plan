@@ -2,6 +2,12 @@
 
 **Design candidate for the implementation session.** The existing [v1 file exchange](../PLAN-EXCHANGE.md) expects a full snapshot and treats omission as removal. Treat it as legacy behavior. The new app uses in-app paste and review. A pasted v2 reply is a proposal. It cannot replace an account backup. The examples below illustrate the proposed format.
 
+## Phase 3 exchange
+
+**Create a two-week plan** uses a saved UUID request reference and an inclusive 14-day range in the saved athlete time zone. Start dates default to today. The runtime prompt generates a complete Example A with that request, its actual dates and clipped calendar weeks. Existing classes and places use request-local `class-1` and `place-1` aliases, with real IDs kept in the account. The reader accepts one JSON object or one fenced JSON object, up to 256,000 characters and 100 expanded proposed bookings. It supports exact and day-only placement, the handbook, weekly guidance, phases, blocks, exercise targets and dated variations. Independent classes appear once in the review and retain their original calendar records on approval.
+
+Standalone creation, revisions, camps, class suggestions, weekly targets, windows, suggestions and multipart replies describe later milestones. The Phase 3 reader reports unsupported fields as errors. The athlete can edit the pasted reply and run a fresh review before saving.
+
 ## Common envelope
 
 | Field | Meaning |

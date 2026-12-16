@@ -62,7 +62,7 @@ export type Finding = {
   path: string;
   values?: string[];
 };
-export type DraftReview = { proposal: Proposal | null; findings: Finding[] };
+export type DraftReview = { proposal: Proposal | null; findings: Finding[]; document?: Record<string, unknown> };
 export type ReviewCalendar = { occurrences: Occurrence[]; logs: Log[]; locationIds: string[] };
 
 export function calendarWeeks(start: string, end: string): DateRange[] {

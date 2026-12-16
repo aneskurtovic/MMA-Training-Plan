@@ -180,6 +180,28 @@ export async function acceptRemote(expectedRevision, serverRevision, state, repl
   });
 }
 
+// The approval response covers exactly one cloud revision. Rebase a local edit made while
+// that request was in flight by adding only the server's plan and new bookings.
+export async function acceptPlanApproval(base, serverRevision, state, planId, accountId) {
+  const data = validatePlannerData(state);
+  const plan = data.plans.find(item => item.id === planId && item.approvedRevision === serverRevision);
+  if (serverRevision !== base + 1 || !plan) return;
+  return writeState(await database(accountId), current => {
+    if (current.sync?.base !== base) return;
+    let next = data;
+    const pending = current.sync.writeId;
+    if (pending) {
+      const archived = new Set(data.plans.filter(item => item.status === 'archived').map(item => item.id));
+      const plans = current.plans.map(item => item.status === 'active' && archived.has(item.id)
+        ? {...item, status: 'archived'} : item);
+      next = validatePlannerData({...current, plans: [...plans, plan],
+        occurrences: [...current.occurrences, ...data.occurrences.filter(item => item.planId === planId)]});
+    }
+    return {...next, revision: current.revision + 1,
+      sync: {base: serverRevision, ...(pending ? {writeId: uid()} : {})}};
+  });
+}
+
 export async function markSynced(base, writeId, serverRevision, accountId) {
   return writeState(await database(accountId), current => {
     if (current.sync?.base !== base) return;
@@ -298,6 +320,24 @@ export const legacyActivity = category => Object.hasOwn(legacyActivities, catego
 const exactTime = value => typeof value === 'string' && /^(?:[01]\d|2[0-3]):[0-5]\d$/.test(value);
 const dateRange = item => isDate(item.start) && isDate(item.end) && item.start <= item.end;
 const containsId = (items, id) => id === null || items.has(id);
+const priority = value => ['essential', 'recommended', 'optional'].includes(value);
+
+function validRequest(item) {
+  if (!dateRange(item)) return false;
+  if (item.kind === undefined) return true;
+  const booking = row => object(row) && isDate(row.date) && inRange(row.date, item.start, item.end)
+    && (row.time === null || exactTime(row.time)) && (row.minutes === null || integer(row.minutes, 1, 1440));
+  return item.kind === 'create' && item.start <= '9999-12-18' && item.end === shift(item.start, 13)
+    && zone(item.timezone) && ['en', 'bs'].includes(item.language)
+    && object(item.context) && Object.keys(item.context).length <= 30
+    && Object.entries(item.context).every(([key, value]) => named(key, 40) && isString(value, 1000))
+    && list(item.classes, row => object(row) && named(row.alias, 48) && list(row.occurrenceIds, isId)
+      && unique(row.occurrenceIds) && list(row.bookings, booking) && row.bookings.length === row.occurrenceIds.length)
+    && unique(item.classes.map(row => row.alias))
+    && list(item.places, row => object(row) && named(row.alias, 48) && isId(row.id)
+      && list(row.equipment, key => equipment.includes(key), equipment.length))
+    && unique(item.places.map(row => row.alias)) && list(item.busy, booking);
+}
 
 const questionnaireText = new Set([
   'pastActivities', 'primaryActivity', 'activityContext', 'priorities', 'goal', 'weeklyWindows',
@@ -341,23 +381,41 @@ function validPrescription(item) {
   return object(item) && named(item.title, 120) && named(item.activity, 120) && categories.includes(item.category)
     && zone(item.timezone) && isString(item.notes, 4000)
     && (item.duration === null || integer(item.duration, 1, 1440))
-    && (item.steps === undefined || (list(item.steps, step => object(step) && isId(step.id) && named(step.title, 120), 100)
+    && (item.locationId === undefined || maybeId(item.locationId))
+    && (item.steps === undefined || (list(item.steps, step => object(step) && isId(step.id) && named(step.title, 120)
+      && (step.instructions === undefined || isString(step.instructions, 1000)), 100)
       && unique(item.steps.map(step => step.id))))
     && object(item.placement) && isDate(item.placement.date)
     && (item.placement.kind === 'day' || (item.placement.kind === 'exact' && exactTime(item.placement.time)));
 }
 
+function validAccountPlan(item) {
+  if (!named(item.title, 120) || !dateRange(item) || !['active', 'upcoming', 'archived'].includes(item.status)) return false;
+  if (item.requestId === undefined) return true;
+  const guide = item.handbook;
+  const inside = row => object(row) && dateRange(row) && row.start >= item.start && row.end <= item.end;
+  return isId(item.requestId) && integer(item.approvedRevision, 1, 2147483647)
+    && list(item.classOccurrenceIds, isId) && unique(item.classOccurrenceIds)
+    && named(item.goal, 2000) && object(guide)
+    && ['description', 'strategy', 'rationale', 'outcome', 'progression'].every(key => named(guide[key], 2000))
+    && ['considerations', 'recovery'].every(key => isString(guide[key], 2000))
+    && list(guide.equipment, name => named(name, 120), 40)
+    && list(item.weeks, row => inside(row) && named(row.focus, 400)
+      && list(row.priorities, name => named(name, 400), 10), 3)
+    && list(item.phases, row => inside(row) && named(row.name, 120), 14);
+}
+
 function validAccountFields(state) {
   if (!validProfile(state.profile)
     || !records(state.commitments, item => named(item.title, 120) && maybeId(item.membershipId))
-    || !records(state.plans, item => named(item.title, 120) && dateRange(item)
-      && ['active', 'upcoming', 'archived'].includes(item.status))
+    || !records(state.plans, validAccountPlan)
     || !records(state.occurrences, item => validPrescription(item.original) && validPrescription(item.planned)
       && maybeId(item.commitmentId) && maybeId(item.planId) && !(item.commitmentId && item.planId)
-      && ['planned', 'skipped', 'removed'].includes(item.status))
+      && ['planned', 'skipped', 'removed'].includes(item.status)
+      && (item.priority === undefined || priority(item.priority)))
     || !records(state.progress, item => maybeId(item.stepId)
       && records(item.steps, step => ['done', 'skipped'].includes(step.status)))
-    || !records(state.requests, dateRange)
+    || !records(state.requests, validRequest)
     || !records(state.drafts, item => named(item.title, 120) && maybeId(item.requestId) && object(item.proposal))) {
     return false;
   }
@@ -366,8 +424,10 @@ function validAccountFields(state) {
   const commitmentIds = new Set(state.commitments.map(item => item.id));
   const planIds = new Set(state.plans.map(item => item.id));
   const requestIds = new Set(state.requests.map(item => item.id));
+  const approvedRequests = state.plans.flatMap(item => item.requestId === undefined ? [] : [item.requestId]);
   const approved = state.plans.filter(item => item.status !== 'archived').sort((a, b) => a.start.localeCompare(b.start));
   return state.plans.filter(item => item.status === 'active').length <= 1
+    && unique(approvedRequests) && approvedRequests.every(id => requestIds.has(id))
     && approved.every((item, index) => index === 0 || approved[index - 1].end < item.start)
     && state.commitments.every(item => containsId(membershipIds, item.membershipId))
     && state.occurrences.every(item => containsId(planIds, item.planId) && containsId(commitmentIds, item.commitmentId))

@@ -2,7 +2,10 @@ import {error, json} from '@sveltejs/kit';
 import {and, eq, sql} from 'drizzle-orm';
 import {getAuth, getDatabase} from '../../../lib/server/runtime';
 import {planner} from '../../../lib/server/schema';
+import * as model from '../../../../planner/model.js';
 import {accountStateVersion, validatePlannerData} from '../../../../planner/model.js';
+import {isPlanRequest, reviewPlan, type PlanningSnapshot, type SavedPlan} from '../../../lib/ai/activation';
+import {localDate} from '../../../lib/training/planner';
 import type {RequestEvent, RequestHandler} from './$types';
 
 async function account(event: RequestEvent) {
@@ -37,6 +40,57 @@ function readableSnapshot(live: Awaited<ReturnType<typeof snapshot>>, request: R
 export const GET: RequestHandler = async event => {
   const {db, userId} = await account(event);
   return json(readableSnapshot(await snapshot(db, userId), event.request));
+};
+
+export const POST: RequestHandler = async event => {
+  if (event.request.headers.get('origin') !== event.url.origin) error(403, 'Origin does not match');
+  const {db, userId} = await account(event);
+  if (!supportsAccountState(event.request)) error(406, 'Planner version unavailable');
+  if (event.request.headers.get('content-type')?.split(';')[0] !== 'application/json') error(415, 'Expected JSON');
+
+  const body = await event.request.json().catch(() => null);
+  if (!Number.isInteger(body?.revision) || body.revision < 1 || body.revision >= 2147483647
+    || typeof body.requestId !== 'string' || !/^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/i.test(body.requestId)) {
+    error(400, 'Invalid approval');
+  }
+
+  function alreadyApproved(live: Awaited<ReturnType<typeof snapshot>>) {
+    const state = live.state as PlanningSnapshot | null;
+    const plan = state?.plans?.find(item => item.requestId === body.requestId);
+    if (!plan) return null;
+    const canAccept = live.revision === body.revision + 1 && plan.approvedRevision === live.revision;
+    return json({planId: plan.id, revision: live.revision, ...(canAccept ? {state: live.state} : {})});
+  }
+
+  const live = await snapshot(db, userId);
+  const replay = alreadyApproved(live);
+  if (replay) return replay;
+  if (live.revision !== body.revision) return json({code: 'stale'}, {status: 409});
+  const current = live.state as (PlanningSnapshot & {version: number}) | null;
+  if (current?.version !== accountStateVersion) error(406, 'Planner version unavailable');
+  const request = current.requests.filter(isPlanRequest).find(row => row.id === body.requestId);
+  const draft = current.drafts.find(row => row.id === body.requestId && row.requestId === body.requestId);
+  if (!request || !draft) error(422, 'No reviewed draft for this request');
+  const {proposal, findings} = reviewPlan(model, current, request, JSON.stringify(draft.proposal));
+  if (!proposal || findings.some(finding => finding.severity === 'error')) error(422, 'Draft requires a new review');
+
+  const {bookings, ...details} = proposal;
+  const revision = live.revision + 1;
+  const id = model.uid();
+  const status = proposal.start <= localDate(request.timezone) ? 'active' : 'upcoming';
+  const plan: SavedPlan = {...details, id, status, requestId: request.id, approvedRevision: revision,
+    classOccurrenceIds: bookings.filter(row => row.source === 'class').map(row => row.id)};
+  const plans = current.plans.map(row => status === 'active' && row.status === 'active' && row.end < plan.start
+    ? {...row, status: 'archived'} : row);
+  const additions = bookings.filter(row => row.source === 'proposed').map(row => ({
+    id: model.uid(), planId: id, commitmentId: null, status: 'planned', priority: row.priority,
+    original: row.planned, planned: row.planned,
+  }));
+  const state = validatePlannerData({...current, plans: [...plans, plan], occurrences: [...current.occurrences, ...additions]});
+  const rows = await db.update(planner).set({state, revision, writeId: model.uid()})
+    .where(and(eq(planner.userId, userId), eq(planner.revision, live.revision))).returning({revision: planner.revision});
+  if (rows.length) return json({planId: id, revision, state});
+  return alreadyApproved(await snapshot(db, userId)) ?? json({code: 'stale'}, {status: 409});
 };
 
 export const PUT: RequestHandler = async event => {

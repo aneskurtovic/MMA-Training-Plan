@@ -5,7 +5,7 @@ export type Category = 'combat-sports' | 'strength' | 'conditioning' | 'enduranc
   | 'mobility' | 'recovery' | 'sport-recreation' | 'other';
 export type Activity = 'club' | 'strength' | 'conditioning' | 'recovery' | 'other';
 export type Outcome = 'completed' | 'partial' | 'stopped-early' | 'skipped' | 'missed';
-export type Step = { id: string; title: string };
+export type Step = { id: string; title: string; instructions?: string };
 export type Marks = { id: string; stepId: string | null; steps: { id: string; status: 'done' | 'skipped' }[] };
 
 type Placement = { kind: 'day'; date: string } | { kind: 'exact'; date: string; time: string };

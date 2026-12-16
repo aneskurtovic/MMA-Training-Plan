@@ -1,4 +1,4 @@
-import {acceptRemote, accountStateVersion, backupData, commit, hasTrainingData, load, loadGuest, markSynced, newState} from './model.js';
+import {acceptPlanApproval, acceptRemote, accountStateVersion, backupData, commit, hasTrainingData, load, loadGuest, markSynced, newState} from './model.js';
 
 export function accountSync(userId, update) {
   let running;
@@ -20,6 +20,7 @@ export function accountSync(userId, update) {
       update('signed-out');
       return null;
     }
+    if (method === 'POST' && response.status === 422) return {conflict: false, data: {code: 'invalid'}};
     if (!response.ok && response.status !== 409) throw new Error('Sync failed');
     return {conflict: response.status === 409, data: await response.json()};
   }
@@ -82,6 +83,28 @@ export function accountSync(userId, update) {
     return running;
   }
 
+  async function approve(requestId, reviewedRevision) {
+    if (!navigator.onLine || stopped) return {code: 'online'};
+    await sync();
+    async function activate() {
+      if (stopped) return {code: 'online'};
+      const current = await load(userId);
+      if (current.revision !== reviewedRevision) return {code: 'stale'};
+      if (current.sync?.writeId || !current.sync?.base) return {code: 'pending'};
+      const base = current.sync.base;
+      const result = await request('POST', {requestId, revision: base});
+      if (!result) return {code: 'online'};
+      if (result.conflict) return {code: 'stale'};
+      if (result.data.code) return result.data;
+      const {planId, revision, state} = result.data;
+      if (state && await acceptPlanApproval(base, revision, state, planId, userId)) changed();
+      return {planId};
+    }
+    const result = navigator.locks ? await navigator.locks.request('sylar-sync:' + userId, activate) : await activate();
+    if (result?.planId || result?.code === 'stale') await sync();
+    return result;
+  }
+
   async function useAccountCopy(serverRevision) {
     if (!conflict || conflict.revision !== serverRevision || !navigator.onLine) return;
     const local = await load(userId);
@@ -111,5 +134,5 @@ export function accountSync(userId, update) {
     await sync();
   }
 
-  return {sync, useAccountCopy, copyGuest, stop() { stopped = true; }};
+  return {sync, approve, useAccountCopy, copyGuest, stop() { stopped = true; }};
 }

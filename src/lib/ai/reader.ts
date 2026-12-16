@@ -328,7 +328,7 @@ export function readDraft(input: string, request: PlanRequest, calendar: ReviewC
     if (!proposed.length && !existing.some(booking => booking.source === 'class')) fail('empty', 'plan.schedule');
 
     const {bookings, findings} = calendarFindings(proposed, existing, commitments, calendar, request);
-    return {proposal: {title, goal, start, end, handbook, weeks, phases, bookings}, findings};
+    return {proposal: {title, goal, start, end, handbook, weeks, phases, bookings}, findings, document: envelope};
   } catch (error) {
     if (error instanceof InvalidDraft) return {proposal: null, findings: [error.finding]};
     throw error;

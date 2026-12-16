@@ -4,6 +4,8 @@
 
 The athlete moves text between SYLAR and their own assistant. Google AI Studio and ChatGPT are example destinations. SYLAR prepares the prompt and checks the returned JSON using ordinary application logic. No provider SDK, AI account connection, web browsing, magic link, callback server, file download or model-hosting budget is required. Google sign-in for SYLAR is independent of the athlete's AI choice.
 
+Phase 3 implements one [two-week create request](AI-EXCHANGE-SCHEMA.md#phase-3-exchange). Copy the reviewed prompt from AI, discuss the strategy in an external chat, and paste the full reply into the same saved request. Review saves a valid structured reply as a draft so it can be reopened after a reload. Approval checks the synchronized server revision and revalidates that draft. A changed revision requires another review. Once approved, the first workout opens in Today and the plan guide remains available in Plan.
+
 ## Launch workflows
 
 | Athlete intent | Prepare automatically | Expected proposal |
