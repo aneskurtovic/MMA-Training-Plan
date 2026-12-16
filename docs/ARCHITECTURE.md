@@ -60,9 +60,17 @@ Offer in-app prompts without requiring notification permission. For background d
 
 ## Workout data and compatibility
 
-The current [model validators](../planner/model.js) accept only catalog exercise IDs, five activity values and a mandatory effort score on logs. The v2 workout design needs a deliberate migration. Update client validation, backup handling, server validation, projections and comparison logic together.
+The current [model validators](../planner/model.js) accept only catalog exercise IDs, five activity values and mandatory duration and effort on logs. The v2 workout design needs a deliberate migration. Update client validation, backup handling, server validation, projections and comparison logic together.
 
 - Preserve v1 category values and exercise IDs when reading legacy data. Carry forward clear category matches. A legacy club label alone does not prove a discipline. Preserve the label and offer explicit categorization where ambiguous.
 - Resolve valid catalog references against the [existing library](../planner/catalog.js). Keep custom exercises under the athlete's account with the exact display name. Use stable identities for history across language changes. Do not join two similar movements by loose text matching or expose a personal entry globally.
-- Keep original prescriptions separate from exercise completion, actual set measures and optional club metadata. Allow an omitted effort score in the new model. Missing measurements stay unknown. Preserve recorded units, date and the exercise actually selected across sync, restore and corrections.
+- Keep original prescriptions separate from exercise completion, actual set measures and optional club metadata. Allow omitted actual minutes and effort for quick completion in the new model. Preserve existing recorded values during migration. Missing measurements stay unknown. Preserve recorded units, date and the exercise actually selected across sync, restore and corrections.
 - Basic history reads from actual results. It should work offline for previously loaded data. Retrying a log update cannot double-count a set or a session. Updating a saved template does not rewrite previous prescriptions.
+
+## Resuming a workout
+
+Use the athlete and stable occurrence ID for progress. Two instances of a saved workout on the same date must remain independent. For unscheduled training create a local occurrence when work begins. Save each meaningful change locally, including marks, explicit set values and notes. Remember the current exercise and restore it when available. Browsing a different card never replaces another session's progress.
+
+Commit the outcome and its log together. Preserve the pre-completion state for undo. Make finish, undo and sync retries safe to repeat. If another device edited the same log after completion, recheck its revision before undoing. Preserve pending progress through an offline restart in the correct local profile. A date change, crash or sign-out is never a completion event.
+
+The existing [rest timer](../planner/timer.js) can remain as an independent manual countdown. No automatic workout timing, wake lock, automatic set transitions, background countdown service or standalone timer suite is needed. Prescribed rests remain readable even without a timer.

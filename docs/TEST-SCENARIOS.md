@@ -56,6 +56,12 @@ Use Monday April 12 through Sunday April 18, 2027 in Europe/Sarajevo. The athlet
 | T44 | Import a plan, save one workout explicitly, duplicate and edit its copy, then schedule it. | Personal library contains only the two saved versions. Plan and prior logs remain unchanged. F26, P34. |
 | T45 | Add optional class focus and rounds after quick completion. Use a custom title for another activity in the same category. | Details update the same log. Group counts by standard category while retaining both custom labels. P29. |
 | T46 | Submit an AI draft containing invented actual results or a flag to save templates. | Reject unauthorized result fields. No performance or template records are written. P31, P34. |
+| T47 | Open a workout without pressing Start, check two sets and expand a later exercise. | Each mark applies immediately. No automatic timer, confirmation or forced order. P36. |
+| T48 | Use the same template twice on one day. Log different sets, lock the phone, restart offline and reopen each occurrence. | Restore the correct entries and position independently. No auto-finish or elapsed duration. F27, P37, P38. |
+| T49 | Leave the morning session open overnight. Complete evening training, then return to the original day. | Both remain accessible, with only the evening session counted. An independent countdown, if present, changes neither. P37, P38. |
+| T50 | Quick-complete without duration or effort. Undo, then complete again and retry sync. | Attendance changes once per action. Restore earlier progress on undo. Planned minutes never appear as actual. F28, P36, P39. |
+| T51 | Open the finish sheet with unchecked exercises. Select partial, enter 40 minutes and save without effort or notes. | One partial log, 40 recorded minutes and unknown load. No required questionnaire or AI exchange. P33, P40. |
+| T52 | Record 60 minutes at effort 7 and 90 at 8 plus one log without effort. Correct the class to 75 minutes. Clear both effort values. | First 1,140 units with coverage 2 of 3, then 1,020 with coverage 2 of 3, then no measured load. Attendance remains three. P40. |
 
 ## Verification layers
 

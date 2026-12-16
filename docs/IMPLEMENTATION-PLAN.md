@@ -30,15 +30,15 @@ An athlete signs in with Google, saves a reusable profile, answers a short quest
 | 1 · Establish the model | Version planner state and backup migration. Update both client and server validation, ownership and sync projections. Distinguish active plans, independent commitments, occurrences and actual logs. Add required profiles, Google access, isolated demo and weight history. | T01, T07, T12, T14, T15, T18, T19, T22 |
 | 2 · Prove one complete plan | Start with a two-week example and the existing planner calendar. Expand reusable workouts, dated variations, handbook and weekly priorities across the whole plan. Build questionnaire, prompt preview, copy, resume, paste, validation, correction, review and one-time approval. Use recorded replies first. Make one guided session usable on Today before adding broader variants. Include per-item approval of AI suggestions and a profile review after one inactive month. | T02–T06, T08, T09, T21, T23, T24, T31, T33, T40, T46 |
 | 3 · Make weekly training usable | Complete Today, manual scheduling, quick logging, optional work, recurring exceptions, class references, rest days and weekly review. Retain both supported languages. Cover multiple clubs, weekly class choices, midweek changes, athlete corrections, manual templates and check-ins. Support flexible weekly targets, all four time choices, timetable selection, skip and replace, warning overrides and unrestricted advance planning. | T01, T03, T11, T12, T20, T22, T26, T28, T30–T36, T38 |
-| 3a · Workout tracking | Deliver quick completion, guided steps and structured gym work with optional sets, reps, loads, rest timers, previous results and substitutions. Support custom exercises, athlete-selected outcomes, optional class details and explicit personal templates. | T39–T46 |
+| 3a · Workout tracking | Deliver quick completion, guided steps and structured gym work with optional sets, reps, loads, previous results and substitutions. Support custom exercises, athlete-selected outcomes, optional class details and explicit personal templates. Restore each checklist independently. Add one-tap completion, undo, a short finish sheet and training load with coverage. | T39–T52 |
 | 4 · Add adaptation and camp | Implement scoped session replacements, flexible weekly planning, phases, event countdown and a reviewed replacement transition. Preserve history and independent commitments. Queue future plans, resolve cutovers, report results and support repeat or continuation. | T07–T10, T16, T17, T25, T27, T29 |
-| 5 · Verify the mobile release | Finish installation, opt-in reminders and offline recovery, test account switching and old cached clients, run all scenarios and manually check both target chat products. Document browser limits and deployment prerequisites. | T01–T46 |
+| 5 · Verify the mobile release | Finish installation, opt-in reminders and offline recovery, test account switching and old cached clients, run all scenarios and manually check both target chat products. Document browser limits and deployment prerequisites. | T01–T52 |
 
 Plan for offline state and migration from milestone 1. Treat a passing build as one check alongside behavioral tests. Existing commands are `npm run check` and `npm run build`. The baseline has no dedicated test script. Keep deployment, production credentials and any public site change separate from this handoff.
 
 ## Open product decisions
 
-Batches 01–05 establish product identity, onboarding, plans, scheduling and workout structure. See [product decisions](PRODUCT.md). The next discussion covers the live training experience. Month view, drag-and-drop and external calendars are outside the launch requirements. These remaining defaults are proposals.
+Batches 01–06 cover product identity through the live workout experience. See [product decisions](PRODUCT.md). The next discussion covers the external AI interview and returned draft. Month view, drag-and-drop and external calendars are outside the launch requirements. These remaining defaults are proposals.
 
 | Topic | Proposed default | Resolve before |
 | --- | --- | --- |
@@ -48,12 +48,11 @@ Batches 01–05 establish product identity, onboarding, plans, scheduling and wo
 | Planning reminder | A flexible-only week qualifies as unscheduled. Suppress reminders if any day has training or intentional rest. | Notification behavior |
 | Priority and missed work | Use required and optional with retrospective logging. Leave past unlogged entries awaiting review. No automatic moves. | Calendar statuses and scoring |
 | Interruptions | Offer pause and preview restart options. Preserve event dates and surface conflicts with upcoming plans. | Automating resume behavior |
-| Live training | Start with the workout overview and optional set entry. Settle timers, interruption recovery and finish behavior in Batch 06. | Training screens |
 | Partial results | Keep completed, partial, stopped early and skipped outcomes distinct. Decide scoring independently of recorded duration or sets. | Progress screens |
 | Account and offline behavior | Keep the legacy guest planner separate from the public demo. Define trusted-device recovery and whether account activation requires an online check. | Shipping offline account access |
 | Exchange limits | Test long camp output, unresolved class aliases and correction loops before freezing the v2 contract. | Publishing the format |
 
-Keep the initial gym experience focused on practical tracking and previous results. Specialist interval formats, additional media, automatic short variants, home variants and advanced analytics are outside the launch requirements.
+Keep the initial gym experience focused on practical tracking and previous results. Allow the existing independent countdown. Exclude elapsed workout counters, automatic rest timers, a standalone timer suite and dedicated post-workout AI review. Specialist interval formats, additional media, automatic short variants, home variants and advanced analytics are outside the launch requirements.
 
 ## Handoff instruction
 

@@ -41,6 +41,11 @@ These are requirements for the proposed product. They do not describe the test c
 | P33 | The athlete chooses the outcome independently of check marks. | F25 records 40 of 60 minutes and preserves the selected outcome. |
 | P34 | Personal templates require explicit saving. | F26 imports twelve workouts but creates no personal templates until requested. |
 | P35 | Exercise history belongs to the athlete and specific exercise. | A correction changes the next history display without changing the target, another exercise or another athlete's data. |
+| P36 | A done mark takes effect immediately without a measurement prompt. | F28 completes a class without a start action or follow-up form. |
+| P37 | Each occurrence independently retains unfinished progress. | F27 restores Tuesday's gym session after opening Tuesday's class. |
+| P38 | Elapsed app time, phone locking and timers never change results. | An overnight gap creates neither a completed log nor training minutes. |
+| P39 | Undo reverses a quick completion without losing previous entries. | F28 restores the original marks and removes duplicate credit on retry. |
+| P40 | Training load uses actual duration and recorded effort only. | F29 keeps attendance when effort is cleared. Coverage and load change. |
 
 ## Proposed safeguards to verify during design
 

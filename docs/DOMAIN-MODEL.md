@@ -19,6 +19,7 @@ The central distinction is between **what usually happens**, **what the athlete 
 | Workout | Reusable ordered instructions for a session. Preserve enough detail for the athlete to follow it at the gym. |
 | Weekly target | A quantity and qualifying activity or workout for a particular week. It can be met by existing commitments, newly placed sessions or matching logs. |
 | Session | One training intention with original and current details. Can belong to a plan or stand alone. Placement can be as broad as a week. |
+| In-progress work | Saved marks, entered results, notes and last open exercise for one athlete and session occurrence. Several can coexist. No running clock or automatic finish. |
 | Log | Athlete-selected outcome, recorded actuals, optional detail and an optional link to a session. Independent of later plan changes. An extra session can have a log alone. |
 | Exercise | A named movement with either a catalog match or a personal identity. A name alone is enough to include a movement in a workout. |
 | Prescription | Ordered instructions and targets for this occurrence. A planned set can specify repetitions, load and rest without implying they happened. |
@@ -46,6 +47,27 @@ All levels may coexist in one workout. Show only relevant details. Keep timing, 
 3. If an athlete records a substitute, keep the intended movement visible and attribute set results to the performed movement. Proposed default is to change this occurrence only. Without a recorded swap, retain the completion mark and avoid inventing performance details.
 4. Show previous recorded performance for that athlete and exercise, including date, actual reps, load and units when present. A more recent check mark can indicate attendance without obscuring the last measured result. Recalculate history after corrections.
 5. A session with four recorded exercises and two skips can still be marked completed. Report the selected outcome and recorded detail side by side. The effect of partial and stopped sessions on adherence remains a progress decision.
+
+## From checklist to training history
+
+| Athlete action | Result |
+| --- | --- |
+| Open instructions | Show any existing progress. Reading alone leaves attendance unchanged. |
+| Start or make the first edit | Create or reuse progress for that occurrence, even without an explicit start. |
+| Mark a set, exercise or step done | Accept the mark immediately. Keep entered measurements. Unentered targets remain prescriptions. |
+| Leave and return | Reopen the same checklist with previous entries and position. The athlete may work on another session in between. |
+| Finish in detail | Save the selected outcome and reported facts once. Completing the last checkbox alone never closes the session. |
+| Quick complete | Create one completed log, retaining existing details and skips. Do not require an interview or the detailed finish screen. |
+| Undo quick completion | Restore the prior session state, including unfinished progress, and reverse its contribution to totals. |
+| Reopen a finished session | Edit its log without creating a second attendance record. |
+
+No elapsed-time counter means no duration inferred from opening, closing or locking the phone. A planned 90 minutes is a suggestion. If the athlete skips duration, report the completion with actual minutes unknown. A session left open overnight remains reachable on its original day. Unfinished work is never silently converted into a completed log.
+
+## Training load in Progress
+
+Use the session rating of perceived exertion (RPE) method. Multiply actual training minutes by the athlete's reported session effort on the existing 1–10 scale. For example, 60 minutes at 7 gives 420 arbitrary units. Only count actual training with both values, including partial work with reported minutes. Do not substitute a planned duration, target intensity, elapsed app time or a default effort. Missing load is unknown, never zero.
+
+Show the period sum and coverage together. A 60-minute session at 7, a 90-minute class at 8 and a completed session without effort produce **1,140 units from 2 of 3 sessions**. If no session qualifies, show insufficient data. Corrections and undo update the total. Use it as a descriptive trend only. Do not infer medical readiness or change the plan automatically.
 
 ## When a session happens
 

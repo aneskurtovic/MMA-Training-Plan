@@ -47,6 +47,10 @@ For an interrupted plan, show what was actually completed and the remaining goal
 
 The athlete previews and deselects information before copying. Weight trends and individual notes require explicit inclusion. Keep raw history out by default. The external assistant has no automatic access to earlier conversations. An expired travel restriction should never be described as current.
 
+## Session results and AI scope
+
+Saving a workout ends in SYLAR. A dedicated AI review of that individual session is deferred. Existing on-demand plan adjustments and weekly review remain available. When a future planning brief includes load, show its coverage. A one-tap completion indicates attendance even when actual duration and effort are unknown. Keep unfinished checklists out of completed totals.
+
 ## Recovery design
 
 | Result | What SYLAR offers |

@@ -138,3 +138,15 @@ After 40 of 60 planned minutes the athlete has finished four of six exercises. T
 ## F26 · Save a favorite
 
 An imported plan contains twelve workouts. **My workouts** is still empty. The athlete saves one, duplicates it, edits the copy for home and schedules it for Friday. The original plan, its past workouts and the other saved version retain their instructions. Only Friday's actual training contributes to the new log.
+
+## F27 · Pick up where you left off
+
+On Tuesday the athlete checks two sets, enters a result and leaves the third exercise expanded. They lock the phone, switch apps and later reopen the morning session. The saved state and position return directly. Starting evening MMA does not close the morning session. On Wednesday, Tuesday's remaining work still opens from Tuesday. No time is added for the gap.
+
+## F28 · Mark done in one tap
+
+After training, the athlete taps **Done** on a 90-minute class. Attendance updates immediately. The planned 90 minutes stay visible as planned. No effort or actual minutes are inferred. An accidental tap can be undone, including when previous checklist marks exist. Later the athlete can add 80 actual minutes and effort 7 to the same log.
+
+## F29 · Review effort without interrupting training
+
+After saving F28 with both measurements, Progress includes 560 units of session load. Correcting the duration to 75 minutes changes that contribution to 525. Removing effort leaves attendance and the 75 minutes intact, removes that contribution and updates coverage. No prompt opens, and tomorrow's plan stays unchanged.

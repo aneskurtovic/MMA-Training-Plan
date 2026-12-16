@@ -73,7 +73,7 @@ The [lifecycle](DOMAIN-MODEL.md) distinguishes agreed behavior from provisional 
 | Decision | Launch behavior |
 | --- | --- |
 | Classification | Standard reporting categories with custom activities and session names. |
-| Gym tracking | Sets, reps, weights, rest timers and previous performance. Keep advanced details out of the default view. |
+| Gym tracking | Sets, reps, weights and previous performance. Keep advanced details out of the default view. |
 | Exercise names | Reuse a catalog exercise when available. Accept named custom exercises from the athlete or their AI without requiring a catalog match, image or video. |
 | Logging | Mark the whole session, individual exercises or individual sets. Recording actual numbers is optional. |
 | Substitutions | The athlete can record a replacement or simply mark the intended work done. No required explanation or app edit. |
@@ -81,6 +81,19 @@ The [lifecycle](DOMAIN-MODEL.md) distinguishes agreed behavior from provisional 
 | Club training | Quick completion first. Offer optional discipline, training focus, sparring participation, rounds and duration, intensity, perceived effort, notes and skills to revisit. |
 | Outcome | The athlete chooses completed, partially completed or stopped early. Show planned and actual values separately wherever known. |
 | My workouts | Save a workout explicitly to a personal library. Let athletes start, schedule, duplicate, edit or reuse saved copies. Original plan workouts stay accessible. |
+
+## Batch 06 · Training on the day
+
+| Decision | Launch behavior |
+| --- | --- |
+| Workout view | Open the full checklist and expand any exercise for set details, prior results and instructions. No forced order. |
+| Starting | Read instructions, start working through them or mark the session done straight from Today. Starting is optional and never starts an elapsed clock. |
+| Completion | Trust a tap on **Done**. No second confirmation or compulsory set entry. Keep actual measurements separate from prescribed values. |
+| Resume | Save progress against each occurrence. Tap the same session on its day to pick up where it was left, including after a lock, app switch or restart. Several sessions can remain unfinished. |
+| Timer | A basic, manually operated countdown is optional. No automatic timer, session counter, timer suite or screen wake lock. |
+| Finish | Choose the outcome and record actual duration, optional effort and notes. One-tap completion also offers undo and a path to edit later. |
+| Progress | Calculate training load from actual minutes and perceived effort when both are recorded. Keep this in progress reporting. |
+| AI | Defer a dedicated post-workout AI review. Existing planning and weekly review remain on demand. |
 
 ## Starting points for a plan
 
@@ -115,4 +128,4 @@ Make SYLAR an installable progressive web app (PWA). Keep normal browser access.
 
 ## Discovery sequence
 
-Batches 01–05 cover product identity, onboarding, training plans, scheduling and workouts. Batch 06 covers the live training experience. The [implementation handoff](IMPLEMENTATION-PLAN.md) records proposed defaults, outstanding questions, milestones and acceptance scenarios. A proposal in these documents is not evidence that the feature exists.
+Batches 01–06 cover the athlete experience through finishing and reviewing a session. Batch 07 covers how the external AI interview works. The [implementation handoff](IMPLEMENTATION-PLAN.md) records proposed defaults, outstanding questions, milestones and acceptance scenarios. A proposal in these documents is not evidence that the feature exists.
