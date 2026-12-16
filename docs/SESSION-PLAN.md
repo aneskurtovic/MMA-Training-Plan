@@ -15,15 +15,23 @@ Update this section in place at each handoff. Only record changes that exist in 
 | Field | Current checkpoint |
 | --- | --- |
 | Integration branch | `dev/sylar-accounts` |
-| Starting point | Phase 2 resumed from fetched `origin/dev/sylar-accounts` at `f453487ccd4baf450ad764725cc4233cc464c9a7`. Both session worktrees used this base. |
-| Integrated session IDs | 01 `d274f38`, 02 `1c98f6b`, 03 `f49eca0` and 04 `1cdcce8`. Phase 2 merges are `56e8b19` and `33aee4e`. |
+| Starting point | Phase 3 resumed from fetched `origin/dev/sylar-accounts` at `aab3f260d4c08e340485b2cacd1671696c783506`. Sessions 05 and 06 started in separate worktrees from the common exchange contract commit `7af4e76a12eee888f1bb7c0e3b5ab631571fd33e`. |
+| Integrated session IDs | 01 `d274f38`, 02 `1c98f6b`, 03 `f49eca0`, 04 `1cdcce8`, 05 `88db456`, 06 `c1f9f0c` and 07 `378e651`. Phase 3 worker merges are `2fc664c` and `adcfd4f`. |
 | Phase 1 checkpoint | `73d23b723dabdab6f7ec065f3f707c3ed5441142` includes the integrated foundations and verification record. |
 | Phase 2 checkpoint | `e33b34fd760f146cedc6b059ecb6d2629db83621` integrates the profile, Today, Week links and shared storage validation. The board and code are available locally on `dev/sylar-accounts`. |
-| In progress | None. Phase 2 is integrated. Google sign-in remains pending development OAuth configuration. |
-| Next | Start [Phase 3](#phase-3--deliver-one-complete-ai-generated-plan) from the `dev/sylar-accounts` commit containing this board. Run 05 and 06 in parallel after agreeing on the request reference, date range, aliases and JSON example. Integrate them in 07. |
+| Phase 3 checkpoint | `376199d6bc4bbd792d91dd88e24b407e36a7ba6a` includes the signed-in two-week workflow, saved review, online approval and Today handoff. This board and the code are committed locally on `dev/sylar-accounts`. |
+| In progress | None. Phase 3 is integrated. Live Google sign-in remains pending development OAuth configuration. |
+| Next | Start [Phase 4](#phase-4--make-daily-training-and-scheduling-complete) from the `dev/sylar-accounts` commit containing this board. Agree on the shared occurrence and step fields, then assign 08 (Week and calendar) and 09 (Guided training) in separate worktrees. Start 10 (Weekly review) after both are integrated. |
 | Shared decisions | Existing stack, Studio + Signal, English and Bosnian, copy/paste AI exchange, no test implementation before MVP. |
-| External dependencies | The checkout has no development `.env` values or inherited account settings. The local PostgreSQL check supplied a temporary `ORIGIN`, `DATABASE_URL` and `BETTER_AUTH_SECRET`. Real Google sign-in requires a development `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, a web-client callback matching `ORIGIN` and a Google account allowed by the consent screen. See [development accounts](DEVELOPMENT-ACCOUNTS.md). |
-| Next handoff | 05 can read the saved profile, questionnaire and independent class context. 06 can target the shared prescription and step contract. 07 can link directly to a workout with `#today:<occurrenceId>`. |
+| External dependencies | The development `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` were absent. For the verified local origin, authorize `http://localhost:5173/api/auth/callback/google` on the development web client and allow the test Google account in the consent screen. The isolated development run supplied `ORIGIN`, `DATABASE_URL` and `BETTER_AUTH_SECRET`. See [development accounts](DEVELOPMENT-ACCOUNTS.md). |
+| Next handoff | 08 owns calendar placement and recurring class rules. Use existing commitment and occurrence IDs, including approved plans' class references and priorities. 09 owns structured results and guided training, building from stable step IDs, instructions and saved checklist progress. Keep Today deep links working through `#today:<occurrenceId>`. Keep test implementation deferred until MVP. |
+
+## Phase 3 verification
+
+- **Build.** Node 24.19.0 ran `npm run check` with zero errors and warnings, followed by `npm run build`.
+- **Athlete flow.** Chromium used seeded Better Auth sessions on the local Node build with PostgreSQL 17.9. It loaded the saved profile, questionnaire and an independent class, copied the exact reviewed prompt, and pasted a sample reply for December 16–29, 2026. The prompt used the saved request UUID and aliases. It omitted the private class name and older history. A mismatched request was blocked, discarding that paste kept training intact, and a valid draft survived reload. The review showed both new workouts. The independent class appeared once in the review and once in Week. Mobile review at 390 × 844 and the saved guide at 1440 × 900 were inspected. English and Bosnian navigation, approval labels and the Bosnian prompt example were exercised.
+- **Activation and sync.** Offline approval was disabled. A concurrent calendar write caused a stale approval to return HTTP 409. The refreshed review showed the overlap as a warning, and an explicit approval added one plan. Replaying approval returned the same plan with no extra revision or bookings. The API rejected an account-header mismatch. The class retained its original record and an older measured log kept its actual values. Today displayed the approved steps, saved a checklist mark and logged completion once with unknown actual minutes and effort. A fresh browser retrieved the completion from PostgreSQL.
+- **External services.** The signed-out account endpoint returned `googleReady: false`. Google redirect, consent and callback remain unverified. The reply came from the generated example with sample workout details. No live external AI conversation was exercised.
 
 ## Phase 2 verification
 
