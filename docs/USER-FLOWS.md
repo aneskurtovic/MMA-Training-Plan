@@ -2,9 +2,9 @@
 
 Working examples for [product discovery](PRODUCT.md). The interaction details below are proposals for discussion. See [invariants](INVARIANTS.md) for checks that span multiple flows.
 
-## F00 · Try SYLAR or start personal training
+## F00 · Sign in and start training
 
-A visitor opens the interactive demo and tries logging a sample class. Leaving the demo never carries sample records into a personal account. For personal use, the athlete signs in with Google. A new athlete chooses AI planning, manual creation or tracking. Each route saves the athlete profile. An existing athlete resumes their own data. Cancelling sign-in returns to the public entry screen.
+A visitor opens the public landing page and selects **Continue with Google**. There is no anonymous training path. A new athlete chooses AI planning, manual creation or tracking. Each route saves the athlete profile. An existing athlete resumes their own data. Cancelling sign-in returns to the public entry screen.
 
 ## F01 · From a rough schedule to the first training day
 
@@ -52,7 +52,7 @@ The gym closes on Friday. The athlete selects Friday's workout, sets a 20-minute
 
 ## F06 · Train without a signal
 
-After an online visit, the athlete launches the installed app at the gym. Today shows a morning workout and an evening class. They follow the morning checklist, record 32 of 45 planned minutes and leave the class untouched. The local log survives closing the app. When the same account reconnects, sync it once. If the account cannot be identified, offer recovery instead of silently saving to a different profile.
+After signing in and loading the week on a trusted phone, the athlete reopens the installed app offline at the gym. Today shows a morning workout and an evening class. They follow the morning checklist, record 32 of 45 planned minutes and leave the class untouched. They correct the duration to 35 minutes. The updated log survives closing the app. When the same account reconnects, sync the corrected log automatically and exactly once. If the account cannot be identified, offer recovery instead of silently saving to a different profile.
 
 ## F07 · Review the week
 
@@ -204,3 +204,15 @@ The event moves from May 23 to June 13. The athlete selects **Postponed**, enter
 ## F42 · Reflect after competition
 
 From the camp summary the athlete records a result and a lesson, leaves the reflection empty and finishes. They can return to the archived camp to edit the note. Skipping every field also works. The next plan starts with no result attached. Only notes the athlete selects can enter its AI prompt.
+
+## F43 · Reconcile two devices
+
+The athlete changes a session note on their laptop. Their offline phone records the duration. On reconnect the same session shows both changes without a prompt. Next, both devices change that duration from 35 minutes, one to 40 and the other to 45. Show the two values in **Needs review**. The athlete selects 45 minutes. Keep the note, update the total once and show the same result on both devices. If they defer the choice, retain both edits.
+
+## F44 · Activate after reconnecting
+
+The athlete opens a saved draft offline. Explain that activation needs a connection and retain the draft. On reconnect, sync pending training first. A new club booking now overlaps Thursday. Refresh the preview and show the conflict as a warning. The athlete can approve it or edit the proposal. Reconnection alone never activates the plan.
+
+## F45 · Delete a SYLAR account
+
+In **Profile → Account**, the athlete reviews what permanent deletion removes. Cancelling returns to the unchanged account. To proceed, confirm the account online and explicitly choose **Permanently delete**. After success, return to the public landing page. Other devices lose server access and clear the deleted account's local records when they learn of deletion. A later signup using the same Google identity starts empty. The Google account and conversations with external AI providers remain outside SYLAR.

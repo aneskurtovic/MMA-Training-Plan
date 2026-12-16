@@ -4,7 +4,7 @@ Design for an athlete holding a phone between activities. Put the next action fi
 
 ## First visit and required profile
 
-Visitors can try a public demo using synthetic training data. Personal use requires Google sign-in. After sign-in, offer **Plan with your AI** first, then **Build manually** and **Just track**. Create or recover the same profile on every path. Remember the choice through setup. Resume interrupted setup with existing answers intact.
+The public landing page briefly explains SYLAR and offers **Continue with Google**. A failed or cancelled sign-in leaves the visitor on this page with a retry action. After sign-in, offer **Plan with your AI** first, then **Build manually** and **Just track**. Create or recover the same profile on every path. Remember the choice through setup. Resume interrupted setup with existing answers intact.
 
 **Proposed minimum** — Ask “What do you train now?” and “How would you describe yourself?” Allow “Getting started” or “Returning” without inventing an active sport. Suggest local time zone and units with an edit control. The tracking path can proceed directly to the first log. The other paths invite the athlete to complete the fuller questionnaire. Save changes progressively. No medical or body data is needed to finish.
 
@@ -39,7 +39,7 @@ After one month, show a short summary of current sports, priorities and commitme
 
 | Surface | Primary action | Important alternative or empty state |
 | --- | --- | --- |
-| Welcome | Sign in with Google | Try the public interactive demo. After sign-in choose AI, manual or tracking. |
+| Landing page | Continue with Google | Choose English or Bosnian. After sign-in choose AI, manual or tracking. |
 | Today | Follow the next workout or log a class | Show later sessions, rest days and quick logging for extra activity. Without a plan, offer scheduling and a low-pressure invitation to create one. |
 | Week | See bookings and completion by day | Add, move or skip once. Label Essential, Recommended and Optional separately from booking and completion status. Use text as well as color. |
 | Plan | See the current week, phase, goal and remaining duration | Start a new draft, review upcoming changes or view past plans. Camp adds event countdown and phase emphasis. |
@@ -58,6 +58,14 @@ After one month, show a short summary of current sports, priorities and commitme
 - **Today.** Use a camp accent and a text label. For example, “Fight camp · 21 days to estimated date” followed by “Preparation · Weekly focus · Consistent attendance”. Keep the next workout and its usual actions directly below. Omit absent guidance. Regular training keeps its usual theme until activation.
 - **Plan.** Show phase dates, event details and **Change date** or **Cancel camp**. For postponement show old and proposed dates and open the review of remaining training. Explain exactly which work ends before cancellation. Restore the usual theme after cancellation or completion.
 - **Camp summary.** Offer optional **Result**, **Reflection** and **What would you change next time?** alongside the existing summary. No separate competition history screen.
+
+## Account and device controls
+
+- **Personal device.** Offer **Remember this device** for returning access and offline training. Explain that anyone with access to an unlocked trusted device could see local training. Keep a shared-device option without persistent offline access.
+- **Offline.** Show where work is saved. Keep logging and edits available. For actions requiring a connection, explain why and retain the draft. Never present pending changes as synced.
+- **Needs review.** Identify the session and field. For example, show “Duration on this device · 40 min” and “Duration in account · 45 min”. Let the athlete choose either value or defer. Keep unrelated edits.
+- **Profile → Account.** Separate sign-out from permanent deletion. Explain pending device changes, deletion scope and limits on immediate removal from disconnected devices. Provide a clear cancel action. Show success only after the server confirms deletion.
+- **Language.** Localize landing, training, planning, sync, errors and deletion in English and Bosnian. Changing the interface language preserves existing plan text, notes and the independent AI language selection.
 
 ## Interaction safeguards
 

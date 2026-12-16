@@ -15,9 +15,9 @@ The development baseline is commit `d1941a2` on `dev/sylar-accounts`. Confirm th
 
 ## Account boundary for the new app
 
-Google sign-in gates personal use. Create or recover one profile idempotently for the authenticated account on every entry path. Do not create a second profile when onboarding is interrupted, a new device signs in or the athlete switches from tracking to planning. Retain the legacy guest planner separately and offer explicit migration of genuine training data. An empty required profile alone must not make an otherwise empty account ineligible for migration.
+Google is the only authentication method. Create or recover one profile idempotently for the authenticated account on every entry path. Do not create a second profile when onboarding is interrupted, a new device signs in or the athlete switches from tracking to planning. Retain the legacy guest planner separately and offer explicit migration of genuine training data. An empty required profile alone must not make an otherwise empty account ineligible for migration.
 
-Use an isolated sample store for the public interactive demo. Never load cached personal records into the demo, sync sample changes or offer to migrate sample records into an account. Cancelled or unavailable sign-in leaves personal data closed.
+Serve a public landing page with Google sign-in. Cancelled or failed sign-in exposes no personal content. Do not mount a sample planner or guest store here. The separate legacy site and explicit migration path are outside this public entry flow.
 
 Extend backup, restore and sync validation to include ranked goals, activity history, memberships, weight entries and approved preferences. Keep temporary constraints time-bounded. Do not use a sync timestamp for the one-month inactivity check. Reconcile the last intentional visit across devices.
 
@@ -25,7 +25,7 @@ Extend backup, restore and sync validation to include ranked goals, activity his
 
 Questionnaire answers and selected calendar data feed a deterministic prompt builder. The browser copies plain text. The athlete conducts the external conversation. A bounded parser and shared validator turn pasted text into a proposed calendar difference. Review never mutates the live planner. Commit the approved transition and receipt together with a revision check. Keep account data behind authenticated endpoints. The request reference must never function as a credential.
 
-Preserve offline session logging. For account-wide plan activation, prefer a current online revision check and a server-validated transition. If offline, hold a proposal for later confirmation. Resolve any device-only logs before replacing a plan. Keep legacy guest writes local. Decide how to enforce transition rules on every write path, including the existing full-document PUT. Browser preview checks alone cannot guarantee server invariants.
+Support offline session viewing, guided steps, completion and edits on trusted devices. Require a current online revision check and a server-validated transition for plan activation. If offline, hold a proposal for later confirmation. For a previously approved scheduled start, show the last known state until the server validates the transition. Reuse the existing approval if nothing material changed. Resolve any device-only logs before replacing a plan. Keep legacy guest writes local. Decide how to enforce transition rules on every write path, including the existing full-document PUT. Browser preview checks alone cannot guarantee server invariants.
 
 ## Migration risks before adding fields
 
@@ -38,9 +38,23 @@ Preserve offline session logging. For account-wide plan activation, prefer a cur
 
 ## PWA and privacy
 
-Provide a web app manifest, appropriate icons, theme, display mode and scope for the deployed path. Cache the versioned public shell and static exercise assets. Exclude auth, API responses, private prompts and backups from service-worker caches. Keep local planner records scoped to the correct account. The current shell uses tab session storage as an offline hint. Explicitly test a cold standalone launch after the tab is gone, an expired login and a shared device. Define trusted-device behavior before exposing personal data offline. A failed account check must not silently misroute writes into the guest store.
+Provide a web app manifest, appropriate icons, theme, display mode and scope for the deployed path. Cache the versioned public shell and static exercise assets. Exclude auth, API responses, private prompts and backups from service-worker caches. Keep local planner records scoped to the correct account. The current shell uses tab session storage as an offline hint. Explicitly test a cold standalone launch after the tab is gone, an expired login and a shared device. A tab-local hint alone cannot authorize access after restart. A failed account check must not silently misroute writes into the guest store.
 
 Notify the athlete of pending changes before an update or sign-out. Verify recovery after storage errors, interrupted sync and stale assets. Do not promise offline access before a successful initial load or after the browser removes local data. External AI availability depends on the athlete's chosen provider.
+
+## Proposed account safeguards
+
+**Trusted devices.** After verified online sign-in, allow the athlete to remember a personal device. Persist a bounded offline authorization tied to that account and the initial successful sync. Shared sessions do not reopen private data offline. On expiry or explicit sign-out lock private views, disable offline access and keep unsynced edits isolated for the same returning account. A transient network failure is distinct from server rejection. Revalidate the account on reconnect before uploading pending writes.
+
+**Automatic reconciliation.** The current [account sync](../planner/account-sync.js) sends a planner snapshot with a base revision and write ID. A revision number alone cannot identify which fields changed. Retain the last acknowledged snapshot or equivalent per-field history for that account.
+
+1. Compare local and server changes with the same base using stable record identities. Merge independent changes and collapse identical edits. Validate the resulting schedule, ownership and linked records.
+2. For incompatible edits, including a deletion against an edit of the same session, retain both alternatives for review. If the base is missing, recover it or request review instead of guessing. Never overwrite the entire planner to settle one field.
+3. Retry against the latest revision. Recheck on another concurrent write. Repeated delivery of an acknowledged change leaves totals unchanged. Keep activation subject to its separate approval and online checks.
+
+**Permanent deletion.** Require online confirmation of the current account and a recent Google authentication. Revoke sessions and remove the account and associated records together. The [current schema](../src/lib/server/schema.ts) has cascading relationships for sessions, provider accounts and planner data. Verify coverage for every added table, draft, background job and notification subscription. Purge local account data on success. Reject stale uploads even after signup with the same email. Distinguish confirmed deletion from ordinary session expiry before discarding pending device data. Disconnected devices cannot be remotely wiped immediately. Document backup expiry and ensure a restore cannot resurrect deleted accounts.
+
+**Minimal usage counts.** A proposed first implementation increments daily aggregate counters for a small fixed set of actions such as landing page views and planning screen opens. No persistent visitor IDs, account keys, raw URLs, IP addresses, free text, prompts, replies, measurements or workout details in product analytics. Count actions without claiming unique athletes. Keep analytics independent of sync and training, with no impact if collection fails.
 
 ## Plan transitions and reporting
 

@@ -14,7 +14,7 @@ These are requirements for the proposed product. They do not describe the test c
 | P06 | The primary planning exchange works with plain text alone. | An athlete can complete F01 with an assistant that cannot fetch links, attach files or submit HTTP requests. |
 | P07 | SYLAR makes no paid or free model calls in the initial release. | Generating a prompt, checking JSON and reviewing a draft require no model credentials or provider requests. |
 | P08 | The prompt instructs the AI to interview before generating the final plan. | Even with a filled profile, the prompt asks the assistant to verify assumptions and resolve priorities with the athlete. SYLAR cannot enforce the external conversation. |
-| P09 | Personal training requires Google sign-in and one saved athlete profile. | F00 never imports demo data. Switching from tracking to AI planning reuses the same profile. |
+| P09 | Personal training requires Google sign-in and one saved athlete profile. | F00 offers Google sign-in only. Cancelling keeps personal data private. Switching from tracking to AI planning reuses the same profile. |
 | P10 | Past training, components of MMA and available club options create no implied bookings. | A former BJJ practitioner who trains MMA once a week has one class. |
 | P11 | AI suggestions are individually approved and scoped. | In F09, accepting the plan alone cannot save Sunday as a permanent rest day. |
 | P12 | An athlete can correct past sessions, their profile and plans directly. | F10 changes actual totals while preserving the original prescription. AI cannot make this correction. |
@@ -67,6 +67,12 @@ These are requirements for the proposed product. They do not describe the test c
 | P59 | Cancelling a competition ends that camp. | F40 leaves no future camp obligations or automatic restart. History and independent bookings survive. |
 | P60 | A postponed competition requires review of the remaining camp. | F41 changes future work only after approval and retains the camp identity, past logs and independent classes. |
 | P61 | Competition reflections are optional and belong to the camp. | In F42 skipping all fields preserves the training report. No outcome is inferred or shared automatically. |
+| P62 | Trusted devices support offline training and automatic sync to the same account. | F06 restores corrected work after restart. A shared device cannot reopen another athlete's local history. |
+| P63 | Plan activation requires online validation and explicit approval. | F44 retains the offline draft and checks current commitments before activation. |
+| P64 | Independent edits merge automatically. Incompatible edits require a choice. | F43 keeps both a note and a duration. Conflicting durations remain recoverable until resolved. |
+| P65 | Deletion requires explicit confirmation and permanently removes the SYLAR account and associated personal records. | F45 leaves no usable session. An old device cannot restore deleted training into a new account. |
+| P66 | Product analytics contain only basic usage counts. | A prompt, session note, athlete identity and measurement cannot appear in the analytics records. |
+| P67 | Both English and Bosnian interfaces work independently of the AI content language. | Changing the UI preserves the plan text and selected AI language. |
 
 ## Proposed safeguards to verify during design
 

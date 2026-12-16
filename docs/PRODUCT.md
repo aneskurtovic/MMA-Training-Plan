@@ -23,7 +23,7 @@ This is the working specification for the next version. [PLAN.MD](../PLAN.MD) de
 
 | Decision | Meaning for the first release |
 | --- | --- |
-| Account | Google sign-in for personal use. Offer a public interactive demo with sample data. |
+| Account | Google sign-in for personal use. Batch 11 supersedes the earlier demo proposal. |
 | Saved profile | Every personal route uses one editable athlete profile, including manual planning and tracking only. Offer **Plan with your AI**, **Build manually** and **Just track** after sign-in. |
 | Questionnaire | Aim for 1–2 minutes with optional detail. Gather a broad picture in SYLAR. Let the external AI explore scheduling and constraints conversationally. |
 | Background | Let athletes describe their level, select multiple activities and a primary focus, and give experience per activity. Separate past experience from active club or independent training. |
@@ -145,6 +145,18 @@ A camp is a dated training plan for a competition. It shares Today, Week, Plan a
 | After competition | Offer an optional result, personal reflection and lessons learned on the camp summary. Skipping them never blocks finishing the plan. |
 | Out of scope | No fight-week logistics checklist or separate competition record in the MVP. |
 
+## Batch 11 · Accounts, offline training and privacy
+
+| Decision | Launch behavior |
+| --- | --- |
+| Public entry | A landing page with **Continue with Google**. Google is the only sign-in method. No interactive demo or guest mode in the new application. |
+| Returning athletes | Remember sign-in across visits on trusted personal devices. Keep signed-out and shared-device access separate. |
+| Offline training | View, follow, complete and edit training already available on the device. Save changes locally and synchronize automatically on reconnect. Require an online account and revision check to activate a plan. |
+| Concurrent edits | Merge independent changes automatically. Ask the athlete to resolve only incompatible edits. Preserve both values until resolved. |
+| Account deletion | Provide permanent deletion with clear confirmation. Include the account, profile, training history, measurements, plans, drafts and other associated personal data. |
+| Product analytics | Keep basic aggregate usage counts inexpensive and separate from athlete progress. Exclude personal and training data. |
+| Languages | Support English and Bosnian throughout the interface. The athlete can choose a different language for AI conversations and plan content. |
+
 ## Decisions across batches 01–07
 
 | Situation | Athlete experience |
@@ -194,4 +206,4 @@ Make SYLAR an installable progressive web app (PWA). Keep normal browser access.
 
 ## Discovery sequence
 
-Batches 01–10 cover training, external AI planning, draft review, progress essentials and fight camp. The next discussion concerns account access and offline use. The [implementation handoff](IMPLEMENTATION-PLAN.md) records proposed defaults, outstanding questions, milestones and acceptance scenarios. A proposal in these documents is not evidence that the feature exists.
+Batches 01–11 cover training, external AI planning, draft review, progress essentials, fight camp and account access. The [implementation handoff](IMPLEMENTATION-PLAN.md) records proposed defaults, outstanding questions, milestones and acceptance scenarios. A proposal in these documents is not evidence that the feature exists.
