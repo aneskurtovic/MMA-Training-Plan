@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>SYLAR — Visual study</title>
+<title>SYLAR — Studio + Signal</title>
 <style>
 @font-face{font-family:DM;src:url(../fonts/rP2Hp2ywxg089UriCZOIHQ.woff2);font-weight:100 1000}
 @font-face{font-family:Any;src:url(../fonts/VuJudNvK2Ib2ppdWYq311GH32hxIv0sd5iDrWdQ.woff2);font-weight:100 900}
@@ -224,6 +224,101 @@ aside,.blank{display:none}
  .a .hero:before{background-position:right -103px top -49px;background-size:374px auto}
  .wide .a .hero:before{background-position:right -118px top -60px;background-size:480px auto}
 }
+
+/* Selected direction. Studio leads, Signal supplies the secondary card and weekly ring. */
+.blend .shell{--rad:18px;--progress:#b1e3d7;--panel:#191a1b;--muted:#b3b3b5}
+.blend .camp .shell{--progress:var(--accent);--panel:#211c1c;--muted:#c3b7b6}
+.blend .shell .title{margin:16px 0 18px}
+.blend .hero{min-height:282px;border-radius:20px}
+.blend .hero .go{border-radius:13px}
+.blend .hero .badge{letter-spacing:.1em}
+.blend .hero h2{font-size:34px}
+.blend .flat{padding:15px;gap:14px;background:var(--panel);border:1px solid #ffffff0b;border-radius:18px;min-height:78px}
+.blend .tile{background:#ffffff0c;border-radius:50%}
+.blend .later{margin:19px 0 10px}
+.blend .weekline{padding:13px 0 0;border:0;gap:11px}
+.blend .weekline strong{font-size:15px;font-weight:600}
+.blend .weekline small{font-size:13px;line-height:1.5}
+.blend .weekline>svg:last-child{width:16px;color:var(--muted)}
+.blend .ring{width:56px;height:56px;--accent:var(--progress)}
+.blend .tick{background:var(--progress)}
+.blend .campbanner{display:flex;justify-content:space-between;align-items:center;gap:9px;margin:0 0 15px;padding:0;border:0}
+.blend .campbanner .micro{letter-spacing:.04em}
+.blend .clock{color:var(--accent);line-height:.9;text-align:center;font:770 29px/.95 Any;letter-spacing:-.05em}
+.blend .clock span{font:10px Jet;text-transform:uppercase;letter-spacing:.08em;display:block}
+.blend .camp .hero{min-height:246px}
+.blend .camp .later{margin:15px 0 9px}
+.blend .camp .title{margin:16px 0 12px}
+.blend .hero.evening{background:linear-gradient(130deg,#1d1e21,#111)}
+.blend .evening:before,.blend .evening:after{display:none}
+.blend .wave{position:absolute;top:2%;right:0;width:95%;height:48%;z-index:-1;mask-image:linear-gradient(90deg,transparent 13%,#000 83%);--accent:var(--progress)}
+.blend .evening h2{margin-top:40px}
+.blend .weekhead{display:flex;gap:14px;align-items:center;padding-bottom:20px;border-bottom:1px solid var(--line)}
+.blend .weekhead small{margin-top:6px}
+.blend .weekhead h2{font:780 22px Any;text-transform:uppercase}
+.blend .exercise-list{margin-top:19px}
+.blend .exercise-list .circle.done{background:var(--progress)}
+.blend .exercise-list .opt{padding:10px 4px;min-height:62px}
+.blend .exercise-list +.go{margin-top:19px}
+.blend .label{font-size:16px}
+.blend .label span{font:11px Jet;text-transform:uppercase;letter-spacing:.05em}
+.blend .label:before{content:'';width:7px;height:7px;border-radius:50%;background:#b1e3d7}
+.blend .camp .label:before{background:#ffb39f}
+.blend .flat small{font-size:13px}
+.blend .a .weekline{margin-top:auto}
+.blend .a .weekline>.copy{min-width:0}
+@media(min-width:981px){
+ .blend:not(.wide) .board{max-width:902px;grid-template-columns:1fr 1fr;gap:40px}
+ .blend:not(.wide) .tools{max-width:902px}
+ .blend:not(.wide) .shell{height:772px}
+ .blend.wide .hero{min-height:333px}
+ .blend.wide .hero h2{font-size:44px}
+ .blend.wide .hero .go{min-height:51px}
+ .blend.wide .content>.weekline{display:none}
+ .blend.wide .flat{min-height:87px}
+ .blend.wide .later{margin:25px 0 12px}
+ .blend.wide .campbanner{margin-bottom:18px}
+ .blend .brandbox small{display:inline}
+}
+@media(max-width:980px){
+ .blend .shell{--pad:19px}
+}
+.blend:not(.wide) .hero:before{background-size:426px auto;background-position:right -84px top -51px}
+.blend .campbanner small,.blend .weekhead small{font-size:13px}
+.blend .shell .title .micro,.blend .hero .badge,.blend .campbanner .micro{font-size:11.5px}
+.blend .weekline .ring{width:60px;height:60px}
+.blend .exercise-list .opt small{font-size:13px}
+@media(max-width:600px){
+ .controls{column-gap:11px}
+ .blend .tools{padding:7px 4px}
+ .blend .controls .group{grid-column:auto}
+ .blend .controls .group button{padding:8px}
+ .blend .hero h2{margin-top:28px}
+ .blend .camp .hero .go{margin-top:15px}
+ .blend .campbanner{margin-bottom:12px}
+ .controls{grid-template-columns:minmax(0,1fr) auto auto}
+ .blend:not(.wide) .hero:before{background-size:390px auto;background-position:right -77px top -48px}
+ .blend .a .hero{min-height:clamp(245px,35dvh,310px)}
+ .blend .camp .hero{min-height:clamp(232px,30dvh,274px)}
+ .blend .a .later{margin:clamp(12px,2.8dvh,22px) 0 10px}
+ .blend .a .title{margin:15px 0 20px!important}
+ .blend .camp .title{margin-bottom:13px!important}
+ .blend .weekline{padding:19px 0 8px}
+ .blend .flat{min-height:82px}
+ .blend .shell .hero h2{font-size:36px}
+}
+@media(max-width:370px){
+ .blend .shell{--pad:14px}
+ .blend .controls{font-size:12px}
+ .blend .tools button{font-size:11px}
+ .blend .flat{padding:12px}
+ .blend .shell .hero h2{font-size:28px}
+ .blend:not(.wide) .hero:before{background-position:right -81px top -43px;background-size:336px auto}
+ .blend .campbanner small,.blend .weekline small,.blend .weekhead small{font-size:11.5px}
+ .blend .weekline strong{font-size:14px}
+ .blend .weekline .ring{width:46px;height:46px}
+ .blend .weekline{gap:8px}
+}
 </style>
 </head>
 <body>
@@ -248,7 +343,7 @@ const ico=k=>`<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="cu
 const logo=`<div class="brand"><svg viewBox="0 0 31 24" fill="currentColor"><path d="M9 1H31L26 7H5ZM4 9H24L27 15H7ZM5 17H26L21 23H0Z"/></svg>SYLAR</div>`;
 const tick=`<span class="tick">${ico('check')}</span>`, arrow=ico('right');
 const names=['Studio','Signal','Agenda'], tabs=['Today','Week','Plan','AI'];
-let selected=0,desktop=false,camp=false,page='Today',detail='',checks=new Set(),done=false,club=false;
+let blend=true,selected=0,desktop=false,camp=false,page='Today',detail='',checks=new Set(),done=false,club=false;
 const media=matchMedia('(min-width:981px)');
 const week=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
 const schedule=[['Lower body','08:00','45 min'],['MMA class','19:00','75 min'],['Rest day','',''],['Upper body','08:00','45 min'],['MMA class','19:00','75 min'],['Rest day','',''],['Conditioning','10:00','30 min'],['Rest day','','']];
@@ -260,7 +355,7 @@ function segmented(labels,on,prefix,css=''){
  return `<div class="group ${css}">${labels.map((v,i)=>`<button data-act="${prefix}${i}" aria-pressed="${i===on}">${v}</button>`).join('')}</div>`;
 }
 const bars=()=>`<div class="bars">${Array.from({length:5},(_,i)=>`<i class="${i<count()?'yes':''}"></i>`).join('')}</div>`;
-const plan=()=>camp?'Fight camp':'Strength & MMA';
+const plan=(isCamp=camp)=>isCamp?'Fight camp':'Strength & MMA';
 function overview(){
  return btn('Week',`<div class="copy"><div class="pair"><strong>This week</strong><small>${count()} of 5 sessions done</small></div>${bars()}<small>${plan()} · Week 3 of 8</small></div>${arrow}`,'weekline');
 }
@@ -274,6 +369,26 @@ function ring(){
 }
 const waves=`<svg class="wave" viewBox="0 0 334 100" preserveAspectRatio="none" fill="none" stroke="var(--accent)" stroke-width=".8">${Array.from({length:32},(_,i)=>`<path d="M-1 ${55+i} C102 ${80-i*3},126 ${106-i},185 ${40+i} S251 ${78-i*4},350 ${5+2*i}" opacity="${.31+i*.015}"/>`).join('')}</svg>`;
 const banner=()=>camp?`<div class="campbanner"><div class="micro">Fight camp · 23 days to go</div><small>Build phase · Focus on consistency</small></div>`:'';
+function campInfo(isCamp){
+ if(!isCamp)return '';
+ return `<div class="campbanner"><div><div class="micro">Fight camp · Build phase</div><small>Weekly focus · Consistent attendance</small></div><div class="clock" aria-label="23 days to competition">23<span>days left</span></div></div>`;
+}
+function studio(isCamp){
+ const nextClass=done&&!club;
+ const action=nextClass?'Open class':done?'Review workout':checks.size?'Resume workout':'Start workout';
+ const secondaryDone=nextClass||club;
+ const headline=nextClass?'MMA<br>class':'Upper<br>body';
+ const lead=nextClass?'Evening · 19:00':done?'Done · 08:00':'Morning · 08:00';
+ const intro=nextClass?'75 min · Coach-led · Club':'45 min · 5 exercises · Gym';
+ const row=nextClass?['s3','gym','Upper body','08:00 · 45 min planned']:['s4','mma','MMA class','19:00 · 75 min · Club'];
+ const secondary=btn(row[0],`${tile(row[1])}<div class="copy"><strong>${row[2]}</strong><small>${row[3]}</small></div>${secondaryDone?tick:arrow}`,'flat');
+ const progress=btn('Week',`${ring()}<div class="copy"><strong>${plan(isCamp)} · Week 3 of 8</strong><small>${count()} of 5 sessions done this week</small></div>${arrow}`,'weekline');
+ return `<div class="title"><div class="micro muted">Thursday, 15 April</div><h1>Today</h1></div>${campInfo(isCamp)}
+ <div class="hero ${nextClass?'evening':''}">${nextClass?waves:''}
+ <div class="badge"><span class="dot"></span>${lead}</div>
+ <div><h2>${headline}</h2><p>${intro}</p>${btn(nextClass?'s4':'s3',action+ico('arrow'))}</div></div>
+ <div class="micro muted later">${done&&club?'Both sessions complete':nextClass?'Completed earlier':club?'Completed':'This evening'}</div>${secondary}${progress}`;
+}
 function today(k){
  const start=done?'Review workout':checks.size?'Resume workout':'Start workout';
  const time=done?'Done · 08:00':'08:00', clubTime=club?'Done · 19:00':'19:00';
@@ -300,12 +415,12 @@ function calendar(){
  const [title,time,len]=schedule[j];return time?btn('s'+j,`<small>${time}</small><b>${title}</b><small>${len}</small>${complete(j)?'<small class="accent">✓ Done</small>':''}`,'block'):'<small>Rest day</small>';
  }).join('')}</div>`).join('')}</div>`;
 }
-function content(k,wide){
+function content(k,wide,isCamp){
  if(detail) return subpage();
- if(page==='Today') return today(k);
+ if(page==='Today') return blend?studio(isCamp):today(k);
  if(page==='Week') return `<div class="title"><span class="micro accent">April 2027 · Week 3</span><h1>12 – 18 Apr</h1></div>
  <div class="pair"><strong>${count()} of 5 sessions done</strong><small>${5-count()} remaining</small></div>${bars()}${wide?calendar():scheduleList()}${btn('AI','Adjust next week '+ico('ai'),'quick')}`;
- if(page==='Plan')return `<div class="title"><span class="micro accent">Active plan · Week 3 of 8</span><h1>${plan()}</h1></div>${banner()}
+ if(page==='Plan')return `<div class="title"><span class="micro accent">Active plan · Week 3 of 8</span><h1>${plan(isCamp)}</h1></div>${blend?campInfo(isCamp):banner()}
  <div class="panel stack"><strong>Build phase</strong><p>Keep both club nights and two strength sessions consistent. Leave Friday open for recovery.</p>${bars()}<small>${count()} of 5 sessions done this week</small></div>
  ${line('Week','Weekly schedule','12 – 18 April',tile('week'))}${line('handbook','Plan handbook','Goals and phases',tile('plan'))}${line('AI','Revise with AI','Review changes before applying',tile('ai'))}`;
  return `<div class="title"><span class="micro accent">SYLAR</span><h1>AI planning</h1></div>
@@ -321,7 +436,7 @@ function subpage(){
  const labels=['Warm-up','Dumbbell press','One-arm row','Lateral raise','Farmer carry'];
  body=`<p>${time} · ${duration} planned · ${complete(i)?'Done':'Essential'}</p>`;
  if(i===3){
- body+=`<div class="pair" style="margin:24px 0 6px"><strong>Exercises</strong><small>${checks.size} of 5 checked</small></div>`+labels.map((l,n)=>btn('e'+n,`<span class="circle ${checks.has(n)?'done':''}">${checks.has(n)?ico('check'):''}</span><div class="copy"><strong>${l}</strong><small>${['5 minutes','3 × 8 reps','3 × 10 each side','3 × 12 reps','3 × 30 seconds'][n]}</small></div>`,'opt')).join('')+btn('finish',done?'Undo completion':'Mark done','quick');
+ body+=`<div class="exercise-list"><div class="pair" style="margin:14px 0 6px"><strong>Exercises</strong><small>${checks.size} of 5 checked</small></div>`+labels.map((l,n)=>btn('e'+n,`<span class="circle ${checks.has(n)?'done':''}">${checks.has(n)?ico('check'):''}</span><div class="copy"><strong>${l}</strong><small>${['5 minutes','3 × 8 reps','3 × 10 each side','3 × 12 reps','3 × 30 seconds'][n]}</small></div>`,'opt')).join('')+'</div>'+btn('finish',done?'Undo completion':'Mark done',blend&&!done?'go':'quick');
  }else body+=`<div class="panel stack" style="margin-top:26px"><strong>${title==='MMA class'?'Coach-led class':'Independent training'}</strong><p>${complete(i)?'Session completed.':i===4?'Follow the session at your club. You can log attendance without entering exercise details.':'Scheduled for Saturday morning.'}</p>${i===4?btn('club',club?'Undo completion':'Mark done'):''}</div>`;
  }else if(/^d\d$/.test(detail)){
  const d=+detail[1];t=week[d]+' '+(12+d)+' Apr';
@@ -343,25 +458,44 @@ function subpage(){
 let trail=[];
 function render(){
  const wide=desktop&&media.matches;
- document.body.className=(wide?'wide ':'')+(camp?'camp':'');
- $('.tools').innerHTML=`<div class="brandbox">${logo}<small>Design study</small></div><div class="controls">${segmented(names,selected,'style','choices')}${segmented(['Mobile','Desktop'],+wide,'screen','device')}${segmented(['Regular','Fight camp'],+camp,'mode')}${btn('reset','Reset','muted')}</div>`;
- $('.board').innerHTML=names.map((name,k)=>`<article class="${'abc'[k]} ${selected===k?'selected':''}">
- <div class="label"><i>${'ABC'[k]}</i>${name}<span>${['Workout first','Weekly progress','Daily timeline'][k]}</span></div>
+ const paired=blend&&!wide&&media.matches;
+ document.body.className=[wide?'wide':'',blend?'blend':''].join(' ');
+ const controls=[
+  blend?'':segmented(names,selected,'style','choices'),
+  segmented(['Mobile','Desktop'],+wide,'screen','device'),
+  paired?'':segmented(['Regular','Fight camp'],+camp,'mode'),
+  btn('compare',blend?'Originals':'Studio + Signal','muted'),
+  btn('reset','Reset','muted')
+ ];
+ $('.tools').innerHTML=`<div class="brandbox">${logo}<small>${blend?'Studio + Signal':'Design study'}</small></div><div class="controls">${controls.join('')}</div>`;
+ const screens=blend?(paired?['Regular training','Fight camp']:[camp?'Fight camp':'Regular training']):names;
+ $('.board').innerHTML=screens.map((name,k)=>{
+  const isCamp=paired?k===1:camp;
+  const active=blend?(!paired||isCamp===camp):selected===k;
+  const label=blend?`${name}<span>Week 03 / 08</span>`:`<i>${'ABC'[k]}</i>${name}<span>${['Workout first','Weekly progress','Daily timeline'][k]}</span>`;
+  const weekHeader=blend?`<div class="weekhead">${ring()}<div><h2>This week</h2><small>${plan(isCamp)} · Week 3 of 8</small><small>${count()} of 5 sessions done</small></div></div>`:`<div class="pair"><h2>This week</h2><small>12 – 18 Apr</small></div><div style="margin:16px 0">${bars()}<small>${count()} of 5 sessions done</small></div>`;
+  return `<article class="${blend?'a':'abc'[k]} ${active?'selected':''} ${isCamp?'camp':''}">
+ <div class="label">${label}</div>
  <div aria-label="${name}" class="shell ${page==='Week'&&!detail?'weekview':''}">
  <div class="top">${logo}<div class="blank muted">${name} &nbsp; / &nbsp; ${page}</div><div class="row">
  <button class="icon" data-act="weight" aria-label="Weight history">${ico('weight')}</button>
  <button class="avatar" data-act="profile" aria-label="Profile and settings">AK</button></div></div>
- <div class="content">${content(k,wide)}</div>
- <aside><div class="pair"><h2>This week</h2><small>12 – 18 Apr</small></div><div style="margin:16px 0">${bars()}<small>${count()} of 5 sessions done</small></div>${scheduleList()}</aside>
+ <div class="content">${content(k,wide,isCamp)}</div>
+ <aside>${weekHeader}${scheduleList()}</aside>
  <nav>${logo}${tabs.map(v=>btn(v,ico(v.toLowerCase())+v,'navbtn'+(v===page?' on':''))).join('')}</nav>
- </div></article>`).join('');
+ </div></article>`;
+ }).join('');
 }
 document.addEventListener('click',e=>{
  const el=e.target.closest('[data-act]');if(!el)return;
  const act=el.dataset.act;const idx=[...document.querySelectorAll('article')].indexOf(el.closest('article'));
  const y=el.closest('.content')?.scrollTop || 0;
- if(idx!==-1)selected=idx;
- if(act.startsWith('style'))selected=+act.at(-1);
+ if(idx!==-1){
+  if(blend)camp=el.closest('article').classList.contains('camp');
+  else selected=idx;
+ }
+ if(act==='compare'){blend=!blend; selected=0}
+ else if(act.startsWith('style'))selected=+act.at(-1);
  else if(act.startsWith('mode'))camp=act.endsWith('1');
  else if(act.startsWith('screen'))desktop=act.endsWith('1');
  else if(tabs.includes(act)){page=act;detail='';trail=[]}

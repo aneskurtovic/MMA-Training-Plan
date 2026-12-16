@@ -44,7 +44,7 @@ For [fight camp](PRODUCT.md#batch-10--fight-camp), reuse Today, Week and Plan. S
 
 Use the [account safeguards](ARCHITECTURE.md#proposed-account-safeguards) as a starting design. Preserve offline training edits, merge independent changes automatically and require an online check before activating a plan. Keep the legacy guest site separate. Support English and Bosnian across all new screens.
 
-Use the [design study](visual-concepts.html) to choose a layout before building the app shell. Keep the dark-only palette, four primary destinations and session-first Today across the chosen direction. Prototype controls, sample data and unfinished secondary screens are outside the production implementation.
+Build from the [Studio-led design study](visual-concepts.html). Use A as the base with selected details from B. Follow the [layout notes](UX-SPECIFICATION.md#studio-with-signal-details) for the mobile and desktop hierarchy. Keep the dark-only palette, four primary destinations and session-first Today. Prototype controls, sample data and unfinished secondary screens are outside the production implementation.
 
 ## Open product decisions
 
@@ -52,7 +52,6 @@ Batches 01–12 include fight camp, accounts, privacy and visual direction. See 
 
 | Topic | Proposed default | Resolve before |
 | --- | --- | --- |
-| Visual direction | Compare Studio, Signal and Agenda. Choose the base layout, type and accents. | App shell |
 | Minimum profile | Require current activity or starting status and a self-assessment. Suggest local time zone and units. Allow optional detail later. | Questionnaire UI |
 | Return trigger | Count one calendar month since intentional use. Confirm end-of-month handling and reminders after deferral. | Return flow |
 | Score denominator | Proposed headline uses essential sessions, with recommended shown separately and optional extras excluded. Proposed stopped-early credit is half. | Progress calculations |

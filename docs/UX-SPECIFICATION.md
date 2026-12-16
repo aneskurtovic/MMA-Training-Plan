@@ -43,17 +43,23 @@ Start with the next actionable session. Today must also make a second booking ea
 - **Desktop.** Move the four destinations into a sidebar. Use adjacent space for the week alongside Today and a full-width seven-day calendar in Week. Keep the same session details, priority labels and controls. Narrow layouts should reflow without hiding actions.
 - **Both.** Honor the dark palette even under a light system preference. Use readable contrast, visible focus, comfortable touch targets and text for states. Leave room for longer Bosnian labels. Camp changes the accent and adds event context while keeping navigation stable.
 
-### Review the three directions
+### Studio with Signal details
 
-Open the [interactive study](visual-concepts.html) in a browser. On a large screen **Mobile** shows all three phones together. Select **Desktop** to compare planning layouts individually. A phone shows one direction at a time. Switch **Regular** to **Fight camp**, open the morning session, check an exercise, then compare Week and Plan. **Reset** clears the sample workout progress.
+The athlete selected Studio (A) as the primary direction with a smaller influence from Signal (B). The following design choices illustrate that balance in the [interactive study](visual-concepts.html).
 
-| Direction | Main idea | What to judge |
-| --- | --- | --- |
-| A · Studio | Bold typography and a monochrome equipment render anchor the next workout. | Can you spot the evening class quickly? Is the artwork worth the vertical space? |
-| B · Signal | A compact progress ring sits above soft-edged session cards. | Does weekly context help you decide what to do today? |
-| C · Agenda | A day selector and timeline give both bookings similar prominence. | Is moving between days valuable enough to keep this row on Today? |
+| Element | Proposed treatment |
+| --- | --- |
+| Next session | Use Studio's large, high-contrast title and one prominent action. Keep time, duration and session details legible without imagery. Scale long titles and allow wrapping in either language. |
+| Other sessions | Use Signal's softer, rounded rows with the activity, time and status. After completing the morning workout, feature the evening class and keep the earlier log accessible. |
+| Weekly context | Place the segmented ring and a text count below the sessions on a phone and above the schedule in the desktop sidebar. Report sessions done out of scheduled sessions. Keep weighted consistency separate. Omit the ratio when there is no scheduled work. |
+| Regular training | Charcoal surfaces, white action button, restrained mint for progress and completion. |
+| Fight camp | Keep the layout and use a warm accent. Add a labelled countdown, phase and weekly focus. Follow the estimated date and postponement rules. |
 
-All three use the same fictional Thursday, April 15, 2027, with an 08:00 gym session and a 19:00 club class. This design example is separate from the acceptance test week. Changes stay in memory and update all three previews for comparison. The study illustrates navigation and visual hierarchy in English. It has no authentication, storage, AI integration or real athlete data. The final screens must follow the full behavior below, including one-tap completion and bilingual support.
+The sample uses Anybody for display text, DM Sans for everyday reading and JetBrains Mono for brief labels. Keep the equipment artwork decorative and use the abstract Signal wave when the class is next. The exact accent tones, artwork, fonts and logo remain design proposals.
+
+**Try the study.** On a large screen, **Mobile** shows the same day in regular and camp modes side by side. **Desktop** opens the wider layout. On a phone, switch between **Regular** and **Fight camp**. Open the morning workout, check an exercise, return and resume, then mark it done. The MMA class becomes the next session. **Reset** clears sample progress. **Originals** revisits A, B and C for comparison.
+
+The fictional Thursday, April 15, 2027, includes an 08:00 gym session and a 19:00 club class. It is separate from the acceptance test week. Actions stay in memory and update both views for comparison. The study illustrates navigation and visual hierarchy in English. It has no authentication, storage, AI integration or real athlete data. The final screens must follow the full behavior below, including one-tap completion and bilingual support.
 
 ## Surfaces and actions
 

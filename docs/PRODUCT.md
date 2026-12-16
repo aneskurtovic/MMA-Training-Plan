@@ -167,7 +167,7 @@ A camp is a dated training plan for a competition. It shares Today, Week, Plan a
 | Desktop | Use a sidebar and give planning more room. Show a wider weekly calendar. Keep the same actions and training state across devices. |
 | Voice | Professional and direct. Offer occasional encouragement tied to actual progress. |
 
-Compare [three visual concepts](visual-concepts.html) before implementation. Their layouts, artwork, exact accent colors and typography are proposals. The app will have one chosen design. The study's comparison controls are for review only.
+**Selected direction — Studio (A) with touches of Signal (B).** Studio has the strongest influence. Keep the workout first, with bold type and a mostly monochrome palette. The [updated study](visual-concepts.html) borrows Signal's compact weekly ring and rounded secondary card. Those details, the artwork and exact accents are proposals for review. Use one design for regular training and camp. The comparison controls belong only to the prototype.
 
 ## Decisions across batches 01–07
 
