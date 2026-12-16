@@ -16,12 +16,19 @@ Update this section in place at each handoff. Only record changes that exist in 
 | --- | --- |
 | Integration branch | `dev/sylar-accounts` |
 | Starting point | `c722ad8f049a2285de914a1a3ef46ee501fada93` contains the approved handoff and Phase 1 assignments. |
-| Integrated session IDs | None yet |
-| In progress | 01 on `work/sylar-01` and 02 on `work/sylar-02`, both at the recorded starting point. Local checkouts are `.sylar-worktrees/session-01` and `.sylar-worktrees/session-02`. |
-| Next | Review and integrate 01 and 02 before assigning 03 and 04. |
+| Integrated session IDs | 01 `d274f38` and 02 `1c98f6b`, merged into local `dev/sylar-accounts` at `03a1b50`. |
+| In progress | None. Phase 1 foundations are integrated locally. |
+| Next | Phase 2 sessions 03 (account and profile) and 04 (Today and quick logging) are ready to assign from the same integration checkout. |
 | Shared decisions | Existing stack, Studio + Signal, English and Bosnian, copy/paste AI exchange, no test implementation before MVP. |
-| External dependencies | Google OAuth and PostgreSQL configuration are unverified. See [deployment notes](../deploy/README.md) when account access is needed. Keep secrets out of docs, prompts and commits. |
-| Next handoff | After 01, record the actual module paths, state version, stable IDs and public read/write functions. After 02, record the shell entry point and how to register a feature. |
+| External dependencies | A configured development environment needs `ORIGIN`, `DATABASE_URL`, `BETTER_AUTH_SECRET`, `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`, with the authorized callback matching `ORIGIN`. See [deployment notes](../deploy/README.md). Keep secrets out of docs, prompts and commits. |
+| Next handoff | Use the storage contract and shell integration points below. Review authenticated navigation and sync in the configured environment during Phase 2. |
+
+## Phase 1 handoff
+
+- **Storage.** [Planner storage](PLANNER-STORAGE.md) documents account state v2, stable IDs and record ownership, the legacy v1 read and restore path, and the browser and API revision contracts. Build against the shell's shared model instance. Use `load()`, `readOccurrences(snapshot)` and `commit(next, snapshot.revision)`. Publish `sylar:local-change` after an accepted local write and refresh reads on `sylar:cloud-change`.
+- **Shell.** [The SvelteKit page](../src/routes/+page.svelte) mounts the account-scoped planner once after account access is resolved. Wire feature components directly into the matching `data-sylar-feature` branch and pass the loaded model when needed. [Shell labels and routes](../src/lib/shell.ts) provide the English and Bosnian navigation. `#week` and `#plan` use the legacy calendar and periods through the same mount. Profile links to the remaining legacy tools. The standalone guest entry stays at [index.html](../index.html).
+- **Verification.** Node 24.19.0 passed `npm run check` and `npm run build` on the integrated branch. A storage round trip retained legacy recurring IDs and actuals alongside a v2 profile and a quick log with unknown measurements. The local production build served the expected signed-out routes and assets, and the built shell landing was inspected at 390 × 844 and 1440 × 900. Google sign-in, signed-in navigation, an existing browser IndexedDB upgrade and live PostgreSQL sync remain unverified.
+- **Phase 2 ownership.** 03 owns onboarding, Profile, Weight and account configuration. 04 owns Today and the workout and log controls. Assign feature files separately and keep shared page wiring and changes to the storage validator under the coordinator. Retain the existing tab-only offline resume until 14 implements trusted devices and reconciliation.
 
 ## How to schedule work
 
