@@ -48,6 +48,28 @@ export function parseSet(values: FormData, index: number): SetResult | null {
   return { index, ...(reps === null ? {} : { reps }), ...(load === null ? {} : { load, unit: unit as LoadUnit }) };
 }
 
+export function readStepFields(model: Planner, values: FormData, fields: Step[]) {
+  const steps: Step[] = [];
+  for (const step of fields) {
+    const title = String(values.get(step.id + '-title') ?? '').trim();
+    const instructions = String(values.get(step.id + '-instructions') ?? '');
+    const count = optionalNumber(values.get(step.id + '-count'));
+    const target = new FormData();
+    for (const field of ['reps', 'load', 'unit']) target.set(field, values.get(step.id + '-' + field) ?? '');
+    const result = parseSet(target, 0);
+    if (!title || title.length > 120 || !numberInRange(count, 100) || !result || (!count && measured(result))) return;
+    const exercise = title === step.title && step.exercise ? step.exercise : exerciseChoice(model, title);
+    const { reps, load, unit } = result;
+    steps.push({
+      id: step.id, title,
+      ...(instructions ? { instructions } : {}),
+      ...(count || step.exercise ? { exercise } : {}),
+      ...(count ? { target: { count, ...(reps === undefined ? {} : { reps }), ...(load === undefined ? {} : { load, unit }) } } : {}),
+    });
+  }
+  return steps;
+}
+
 export function logResults(rows: StepResult[] | undefined) {
   return rows?.filter(row => row.sets.length || row.exercise);
 }

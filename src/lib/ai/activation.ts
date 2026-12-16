@@ -1,23 +1,10 @@
 import { compareBookings, localDate, type Log, type Occurrence, type Planner } from '../training/planner';
-import { type DraftReview, type Finding, type PlanRequest, type Proposal } from './contract';
+import { type DraftReview, type Finding, type PlanRequest } from './contract';
 import { readDraft } from './reader';
+import type { Draft, SavedPlan } from '../plans/types';
 
-export type SavedPlan = Pick<Proposal, 'title' | 'start' | 'end'>
-  & Partial<Pick<Proposal, 'goal' | 'handbook' | 'weeks' | 'phases'>>
-  & {
-    id: string;
-    status: 'active' | 'upcoming' | 'archived';
-    requestId?: string;
-    approvedRevision?: number;
-    classOccurrenceIds?: string[];
-  };
-
-export type SavedDraft = {
-  id: string;
-  title: string;
-  requestId: string | null;
-  proposal: Record<string, unknown>;
-};
+export type { SavedPlan } from '../plans/types';
+export type SavedDraft = Draft;
 
 export type PlanningSnapshot = {
   revision: number;
@@ -54,12 +41,15 @@ export function reviewPlan(model: Pick<Planner, 'readOccurrences' | 'shift'>, st
     findings.push({ severity: 'error', code: 'pastPlan', path: 'plan.end' });
   }
   const overlap = state.plans.find(plan => plan.status !== 'archived'
-    && plan.start <= request.end && request.start <= plan.end);
+    && ((plan.start <= request.end && request.start <= plan.end)
+      || (plan.status === 'active' && request.start <= localDate(request.timezone)
+        && plan.suspensions?.some(hold => hold.end === null))));
   if (overlap) findings.push({ severity: 'error', code: 'planOverlap', path: 'plan', values: [overlap.title] });
   return { ...review, findings };
 }
 
 export function firstWorkout(state: PlanningSnapshot, planId: string) {
+  if (!state.plans.some(plan => plan.id === planId && plan.status === 'active')) return;
   const logged = new Set(state.logs.map(log => log.sessionId));
   return state.occurrences.filter(item => item.planId === planId && item.status === 'planned' && !logged.has(item.id))
     .sort(compareBookings)[0];

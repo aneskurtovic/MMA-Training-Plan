@@ -1,4 +1,5 @@
 import type { Log, Occurrence, Outcome, Planner, Snapshot } from '../training/planner';
+import { coversPausedWeek, obligationState } from '../plans/lifecycle';
 
 const scores: Record<Outcome, number> = {
   completed: 1, partial: 0.5, 'stopped-early': 0.5, skipped: 0, missed: 0,
@@ -20,12 +21,12 @@ export function weeklySummary(model: Planner, state: Snapshot, start: string, to
   const logsBySession = new Map(state.logs.flatMap(log => log.sessionId ? [[log.sessionId, log] as const] : []));
   const linkedReplacements = new Map(all.flatMap(item => {
     const replacement = item.replacement;
-    if (!replacement || item.status !== 'planned' || logsBySession.has(item.id)) return [];
+    if (!replacement || item.status !== 'planned' || logsBySession.has(item.id) || obligationState(model, state, item) !== 'eligible') return [];
     const actual = 'logId' in replacement ? logsById.get(replacement.logId) : logsBySession.get(replacement.occurrenceId);
     return [[item.id, { actual, source: 'occurrenceId' in replacement ? replacement.occurrenceId : actual?.sessionId }] as const];
   }));
   const transferred = new Set([...linkedReplacements.values()].map(row => row.source).filter(Boolean));
-  const obligations = scheduled.filter(item => !transferred.has(item.id)).map(item => {
+  const obligations = scheduled.filter(item => !transferred.has(item.id) && obligationState(model, state, item) === 'eligible').map(item => {
     const priority = priorityOf(item);
     const own = logsBySession.get(item.id);
     const replacement = linkedReplacements.get(item.id)?.actual;
@@ -59,7 +60,7 @@ export function weeklySummary(model: Planner, state: Snapshot, start: string, to
   const creditInWeek = new Set(obligations.map(row => row.credited?.id));
   const scheduleInWeek = new Set(scheduled.map(item => item.id));
   return {
-    closed, scheduled, logs, actuals, timed: timed.length, measured: measured.length, categories,
+    closed, scheduled, obligations, logs, actuals, timed: timed.length, measured: measured.length, categories,
     minutes: timed.reduce((sum, log) => sum + log.duration!, 0),
     load: measured.reduce((sum, log) => sum + log.duration! * log.effort!, 0),
     extras: actuals.filter(log => !creditInWeek.has(log.id) && (!log.sessionId || !scheduleInWeek.has(log.sessionId))).length,
@@ -72,7 +73,9 @@ export function weeklySummary(model: Planner, state: Snapshot, start: string, to
 
 export function isEmptyWeek(model: Planner, state: Snapshot, start: string) {
   const end = model.shift(start, 6);
-  return !(model.readOccurrences(state, { start, end }) as Occurrence[]).some(row => row.status !== 'removed'
+  return !coversPausedWeek(model, state, start, end)
+    && !(model.readOccurrences(state, { start, end }) as Occurrence[]).some(row => row.status !== 'removed'
+    && obligationState(model, state, row) !== 'withdrawn'
     && model.inRange(row.planned.placement.date, start, end))
     && !state.restDays.some(day => model.inRange(day.id, start, end))
     && !state.logs.some(log => model.inRange(log.date, start, end));

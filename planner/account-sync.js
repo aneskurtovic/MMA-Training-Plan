@@ -1,4 +1,4 @@
-import {acceptPlanApproval, acceptRemote, accountStateVersion, backupData, commit, hasTrainingData, load, loadGuest, markSynced, newState} from './model.js';
+import {acceptPlanApproval, acceptPlanTransition, acceptRemote, accountStateVersion, backupData, commit, hasTrainingData, load, loadGuest, markSynced, newState} from './model.js';
 
 export function accountSync(userId, update) {
   let running;
@@ -105,6 +105,30 @@ export function accountSync(userId, update) {
     return result;
   }
 
+  async function transition(command, reviewedRevision, accepted = []) {
+    if (!navigator.onLine || stopped) return {code: 'online'};
+    await sync();
+    async function apply() {
+      if (stopped) return {code: 'online'};
+      const current = await load(userId);
+      if (current.revision !== reviewedRevision) return {code: 'stale'};
+      if (current.sync?.writeId || !current.sync?.base) return {code: 'pending'};
+      const result = await request('POST', {transition: command, revision: current.sync.base, accepted});
+      if (!result) return {code: 'online'};
+      if (result.conflict) return {code: 'stale'};
+      if (result.data.code || result.data.unchanged) return result.data;
+      const {state, revision} = result.data;
+      if (await acceptPlanTransition(current, revision, state, userId)) {
+        changed();
+        return {saved: true};
+      }
+      return {code: 'pending'};
+    }
+    const result = navigator.locks ? await navigator.locks.request('sylar-sync:' + userId, apply) : await apply();
+    if (result?.saved || result?.code === 'stale' || result?.code === 'pending') await sync();
+    return result;
+  }
+
   async function useAccountCopy(serverRevision) {
     if (!conflict || conflict.revision !== serverRevision || !navigator.onLine) return;
     const local = await load(userId);
@@ -134,5 +158,5 @@ export function accountSync(userId, update) {
     await sync();
   }
 
-  return {sync, approve, useAccountCopy, copyGuest, stop() { stopped = true; }};
+  return {sync, approve, transition, useAccountCopy, copyGuest, stop() { stopped = true; }};
 }

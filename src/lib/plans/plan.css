@@ -1,0 +1,26 @@
+.plan-shell { max-width: 57rem; margin-inline: auto; }
+.plan-stack { display: grid; gap: .85rem; min-width: 0; }
+.plan-shell :is(h2, h3, p, dl, dd, ul) { margin: 0; overflow-wrap: anywhere; }
+.plan-shell > header h2 { font-size: clamp(1.25rem, 2vw, 1.65rem); }
+.plan-shell article > h3 { font-size: 1.1rem; }
+.plan-shell ul { padding-inline-start: 1.3rem; }
+.plan-shell label:not(.plan-check) { display: grid; gap: .35rem; min-width: 0; }
+.plan-shell :is(input:not([type='checkbox']), select, textarea) { width: 100%; min-width: 0; }
+.plan-shell :is(button, input:not([type='checkbox']), select) { min-height: 44px; }
+.plan-shell button { justify-self: start; white-space: normal; }
+.plan-shell a { color: var(--accent); display: inline-flex; min-height: 44px; align-items: center; }
+.plan-row, .plan-actions { display: flex; align-items: center; gap: .65rem; flex-wrap: wrap; min-width: 0; }
+.plan-row { justify-content: space-between; }
+.plan-fields, .plan-stats { display: grid; gap: .7rem; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.plan-stats div, .plan-list-row { border-top: 1px solid var(--border); padding-block-start: .75rem; }
+.plan-stats dd { font-size: 1.35rem; font-weight: 750; }
+.plan-check { display: flex; align-items: center; min-height: 44px; gap: .6rem; }
+.plan-check input { flex: 0 0 auto; width: 1.15rem; height: 1.15rem; }
+.plan-message { padding: .7rem; border-inline-start: 3px solid var(--accent); background: var(--surface); }
+.plan-shell .plan-change-list { padding: 0; display: grid; gap: .55rem; list-style: none; }
+.plan-change-list li { display: grid; gap: .2rem; padding: .65rem; border: 1px solid var(--border); border-radius: 8px; }
+.plan-shell summary + dl { display: grid; gap: .4rem; margin-block-end: .65rem; }
+.plan-shell dt { font-weight: 650; }
+@media (max-width: 420px) {
+  .plan-shell .plan-fields { grid-template-columns: 1fr; }
+}

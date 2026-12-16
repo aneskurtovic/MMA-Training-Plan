@@ -13,6 +13,7 @@ export function featureFor(hash: string): Feature {
   const route = hash.slice(1);
   if (route.startsWith('today:')) return 'today';
   if (route.startsWith('week:')) return 'week';
+  if (route.startsWith('plan:')) return 'plan';
   return Object.hasOwn(routes, route) ? routes[route] : 'today';
 }
 

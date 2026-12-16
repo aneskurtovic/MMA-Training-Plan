@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { obligationState } from '../plans/lifecycle';
+  import { planCopy } from '../plans/copy';
   import { onMount, tick, type Snippet } from 'svelte';
   import type { Locale } from '../shell';
   import { copy as trainingCopy } from '../training/copy';
@@ -53,6 +55,10 @@
   const bounds = $derived({ start: weekStart, end: days.at(-1) ?? weekStart });
   const entries = $derived(snapshot
     ? (model.readOccurrences(snapshot, bounds) as Occurrence[]).filter(item => item.status !== 'removed'
+      && (obligationState(model, snapshot!, item) === 'eligible'
+        || snapshot!.logs.some(log => log.sessionId === item.id)
+        || (snapshot!.plans.some(plan => plan.id === item.planId && plan.status === 'upcoming')
+          && (item.planned.placement.kind === 'week' ? model.shift(item.planned.placement.date, 6) : item.planned.placement.date) >= today))
       && model.inRange(item.planned.placement.date, bounds.start, bounds.end)).sort(compareBookings)
     : []);
   const displayedBookingIds = $derived(new Set(entries.map(item => item.id)));
@@ -400,21 +406,24 @@
 {#snippet booking(item: Occurrence)}
   {@const log = logged.get(item.id)}
   {@const club = optionClub(item.commitmentId)}
+  {@const queued = snapshot?.plans.some(plan => plan.id === item.planId && plan.status === 'upcoming')}
   <li class="week-booking">
-    <a href={occurrenceHash(item.id)}>
+    <a href={queued ? '#plan' : occurrenceHash(item.id)}>
       <span class="week-booking-time">{item.planned.placement.kind === 'week' ? (log ? t.recorded : t.pending) : span(item.planned.placement)}</span>
       <strong>{item.planned.title}</strong>
       <small>{[club, item.planned.duration === null ? '' : item.planned.duration + ' min',
         item.priority ? t.priorities[item.priority] : ''].filter(Boolean).join(' · ')}</small>
     </a>
-    {#if log}
+    {#if queued}
+      <small>{planCopy[lang].upcoming}</small>
+    {:else if log}
       <small>{training.outcome[log.outcome ?? 'completed']}</small>
     {:else if item.replacement && snapshot}
       <small>{t.credited} · {replacementTitle(snapshot, item.replacement) ?? t.replacementMissing}</small>
     {:else if item.status === 'skipped'}
       <small>{t.skipped}{item.skipReason ? ' · ' + item.skipReason : ''}</small>
     {/if}
-    {#if !log}
+    {#if !log && !queued}
       <details class="week-actions">
         <summary>{t.changes}</summary>
         {#if item.status === 'skipped'}

@@ -70,7 +70,8 @@ function exactStart(plan: Prescription) {
   return wall - offsetAt(wall - offsetAt(wall));
 }
 
-export function warnings(model: Planner, snapshot: Snapshot, proposal: Prescription, exclude: string[]) {
+export function warnings(model: Pick<Planner, 'shift' | 'readOccurrences' | 'inRange'>,
+  snapshot: Snapshot, proposal: Prescription, exclude: string[], include = (_item: Occurrence) => true) {
   const { date, kind } = proposal.placement;
   if (kind === 'week') return { rest: false, overlaps: [] };
   const rest = snapshot.restDays.some(day => day.id === date);
@@ -78,7 +79,7 @@ export function warnings(model: Planner, snapshot: Snapshot, proposal: Prescript
   if (start === null) return { rest, overlaps: [] };
   const bookings = model.readOccurrences(snapshot, { start: model.shift(date, -2), end: model.shift(date, 2) }) as Occurrence[];
   const overlaps = bookings.flatMap(item => {
-    if (exclude.includes(item.id) || item.status !== 'planned' || item.replacement
+    if (exclude.includes(item.id) || !include(item) || item.status !== 'planned' || item.replacement
       || !model.inRange(item.planned.placement.date, model.shift(date, -2), model.shift(date, 2))) return [];
     const other = exactStart(item.planned);
     if (other === null) return [];
