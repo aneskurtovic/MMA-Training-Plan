@@ -15,10 +15,10 @@ Update this section in place at each handoff. Only record changes that exist in 
 | Field | Current checkpoint |
 | --- | --- |
 | Integration branch | `dev/sylar-accounts` |
-| Starting point | `aa4561e` contains the planning handoff and approved visual study. The earlier account shell and legacy planner are present. |
+| Starting point | `c722ad8f049a2285de914a1a3ef46ee501fada93` contains the approved handoff and Phase 1 assignments. |
 | Integrated session IDs | None yet |
-| In progress | None |
-| Next | 01 and 02 can start from the same commit. With a single checkout, take 01 first. |
+| In progress | 01 on `work/sylar-01` and 02 on `work/sylar-02`, both at the recorded starting point. Local checkouts are `.sylar-worktrees/session-01` and `.sylar-worktrees/session-02`. |
+| Next | Review and integrate 01 and 02 before assigning 03 and 04. |
 | Shared decisions | Existing stack, Studio + Signal, English and Bosnian, copy/paste AI exchange, no test implementation before MVP. |
 | External dependencies | Google OAuth and PostgreSQL configuration are unverified. See [deployment notes](../deploy/README.md) when account access is needed. Keep secrets out of docs, prompts and commits. |
 | Next handoff | After 01, record the actual module paths, state version, stable IDs and public read/write functions. After 02, record the shell entry point and how to register a feature. |
