@@ -73,6 +73,9 @@ These are requirements for the proposed product. They do not describe the test c
 | P65 | Deletion requires explicit confirmation and permanently removes the SYLAR account and associated personal records. | F45 leaves no usable session. An old device cannot restore deleted training into a new account. |
 | P66 | Product analytics contain only basic usage counts. | A prompt, session note, athlete identity and measurement cannot appear in the analytics records. |
 | P67 | Both English and Bosnian interfaces work independently of the AI content language. | Changing the UI preserves the plan text and selected AI language. |
+| P68 | Today, Week, Plan and AI remain the four primary destinations across screen sizes. | The phone uses a bottom bar. Desktop uses a sidebar and wider planning area. Profile, settings and weight remain accessible from the header. |
+| P69 | Today prioritizes scheduled training in both regular and camp modes. | A two-session day keeps both bookings accessible. Plan context, weekly progress and encouragement leave room for training actions. |
+| P70 | The interface stays dark and legible independent of system appearance. | Labels and focus distinguish states even when accents are viewed in grayscale. |
 
 ## Proposed safeguards to verify during design
 

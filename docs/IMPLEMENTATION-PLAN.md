@@ -16,7 +16,7 @@ An athlete signs in with Google, saves a reusable profile, answers a short quest
 | [User flows](USER-FLOWS.md) | First plan, independent tracking, camp, corrections, changes, offline training and review |
 | [Invariants](INVARIANTS.md) | Product requirements and proposed safeguards |
 | [Domain model](DOMAIN-MODEL.md) | Lifetimes, relationships, counting and transition examples |
-| [UX specification](UX-SPECIFICATION.md) | Proposed mobile screens, questionnaire, empty states and recovery |
+| [UX specification](UX-SPECIFICATION.md) | Mobile and desktop layouts, questionnaire, empty states and recovery |
 | [AI integration](AI-INTEGRATION.md) | Prompt specimen, athlete interview, privacy and correction loop |
 | [AI exchange schema](AI-EXCHANGE-SCHEMA.md) | Proposed v2 contract, sample responses and profile suggestions |
 | [Architecture](ARCHITECTURE.md) | Existing files, migration risks, offline data ownership and sync |
@@ -32,7 +32,7 @@ An athlete signs in with Google, saves a reusable profile, answers a short quest
 | 3 · Make weekly training usable | Complete Today, manual scheduling, quick logging, optional work, recurring exceptions, class references, rest days and weekly review. Retain both supported languages. Cover multiple clubs, weekly class choices, midweek changes, athlete corrections, manual templates and check-ins. Support flexible weekly targets, all four time choices, timetable selection, skip and replace, warning overrides and unrestricted advance planning. Include three priorities, weekly close with correction notices, half-credit scoring and athlete-controlled substitution credit. Show a compact weekly summary from the logs, including how many durations were reported. | T01, T03, T11, T12, T20, T22, T26, T28, T30–T36, T38, T60, T61, T63–T65, T73, T74 |
 | 3a · Workout tracking | Deliver quick completion, guided steps and structured gym work with optional sets, reps, loads, previous results and substitutions. Support custom exercises, athlete-selected outcomes, optional class details and explicit personal templates. Restore each checklist independently. Add one-tap completion, undo, a short finish sheet and training load with coverage. | T39–T52 |
 | 4 · Add adaptation and camp | Implement scoped session replacements, flexible weekly planning, phases, event countdown and a reviewed replacement transition. Preserve history and independent commitments. Queue future plans, resolve cutovers, report results and support repeat or continuation. Add explicit pause and resume, and let athletes choose revision or replacement for major changes. | T07–T10, T16, T17, T25, T27, T29, T59, T62, T76–T81 |
-| 5 · Verify the mobile release | Verify installation, reminders, offline recovery, account switching, deletion, basic aggregate analytics and both UI languages. Test old cached clients, run all scenarios and manually check both target chat products. Document browser limits and deployment prerequisites. | T01–T89 |
+| 5 · Verify the mobile release | Verify installation, reminders, offline recovery, account switching, deletion, basic aggregate analytics and both UI languages. Test old cached clients, run all scenarios and manually check both target chat products. Document browser limits and deployment prerequisites. | T01–T93 |
 
 Plan for offline state and migration from milestone 1. Treat a passing build as one check alongside behavioral tests. Existing commands are `npm run check` and `npm run build`. The baseline has no dedicated test script. Keep deployment, production credentials and any public site change separate from this handoff.
 
@@ -44,12 +44,15 @@ For [fight camp](PRODUCT.md#batch-10--fight-camp), reuse Today, Week and Plan. S
 
 Use the [account safeguards](ARCHITECTURE.md#proposed-account-safeguards) as a starting design. Preserve offline training edits, merge independent changes automatically and require an online check before activating a plan. Keep the legacy guest site separate. Support English and Bosnian across all new screens.
 
+Use the [design study](visual-concepts.html) to choose a layout before building the app shell. Keep the dark-only palette, four primary destinations and session-first Today across the chosen direction. Prototype controls, sample data and unfinished secondary screens are outside the production implementation.
+
 ## Open product decisions
 
-Batches 01–11 include fight camp, accounts and privacy. See [product decisions](PRODUCT.md). Month view, drag-and-drop and external calendars are outside the launch requirements. These remaining defaults are proposals.
+Batches 01–12 include fight camp, accounts, privacy and visual direction. See [product decisions](PRODUCT.md). Month view, drag-and-drop and external calendars are outside the launch requirements. These remaining defaults are proposals.
 
 | Topic | Proposed default | Resolve before |
 | --- | --- | --- |
+| Visual direction | Compare Studio, Signal and Agenda. Choose the base layout, type and accents. | App shell |
 | Minimum profile | Require current activity or starting status and a self-assessment. Suggest local time zone and units. Allow optional detail later. | Questionnaire UI |
 | Return trigger | Count one calendar month since intentional use. Confirm end-of-month handling and reminders after deferral. | Return flow |
 | Score denominator | Proposed headline uses essential sessions, with recommended shown separately and optional extras excluded. Proposed stopped-early credit is half. | Progress calculations |

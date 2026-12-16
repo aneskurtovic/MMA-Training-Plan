@@ -1,4 +1,4 @@
-# Proposed mobile experience
+# Mobile and desktop experience
 
 Design for an athlete holding a phone between activities. Put the next action first. Keep JSON within the exchange screen. All names below are working labels. Preserve English and Bosnian UI support and the language of user-entered content.
 
@@ -34,6 +34,26 @@ Offer age, sex, height, current and target weight, physical limitations, and rel
 ## Return after inactivity
 
 After one month, show a short summary of current sports, priorities and commitments. Offer **Still accurate**, **Update profile** and **Review later**. Preserve all previous training. Proposed trigger is one calendar month since the last intentional app use, counted in the athlete's local time. Background sync does not count. A visit without a recorded workout is still a visit.
+
+## Layout and visual direction
+
+Start with the next actionable session. Today must also make a second booking easy to spot and allow quick logging on an empty day. Keep weekly progress and plan context secondary. After a meaningful milestone, a simple “You completed all three planned sessions this week” is enough. Use neutral language for skips, misses and corrections.
+
+- **Phone.** Keep Today, Week, Plan and AI reachable from the bottom bar. Label the active destination visually and for screen readers. Weight lives in the header, settings inside the profile menu. Preserve the selected day, session and unsaved edits when changing views.
+- **Desktop.** Move the four destinations into a sidebar. Use adjacent space for the week alongside Today and a full-width seven-day calendar in Week. Keep the same session details, priority labels and controls. Narrow layouts should reflow without hiding actions.
+- **Both.** Honor the dark palette even under a light system preference. Use readable contrast, visible focus, comfortable touch targets and text for states. Leave room for longer Bosnian labels. Camp changes the accent and adds event context while keeping navigation stable.
+
+### Review the three directions
+
+Open the [interactive study](visual-concepts.html) in a browser. On a large screen **Mobile** shows all three phones together. Select **Desktop** to compare planning layouts individually. A phone shows one direction at a time. Switch **Regular** to **Fight camp**, open the morning session, check an exercise, then compare Week and Plan. **Reset** clears the sample workout progress.
+
+| Direction | Main idea | What to judge |
+| --- | --- | --- |
+| A · Studio | Bold typography and a monochrome equipment render anchor the next workout. | Can you spot the evening class quickly? Is the artwork worth the vertical space? |
+| B · Signal | A compact progress ring sits above soft-edged session cards. | Does weekly context help you decide what to do today? |
+| C · Agenda | A day selector and timeline give both bookings similar prominence. | Is moving between days valuable enough to keep this row on Today? |
+
+All three use the same fictional Thursday, April 15, 2027, with an 08:00 gym session and a 19:00 club class. This design example is separate from the acceptance test week. Changes stay in memory and update all three previews for comparison. The study illustrates navigation and visual hierarchy in English. It has no authentication, storage, AI integration or real athlete data. The final screens must follow the full behavior below, including one-tap completion and bilingual support.
 
 ## Surfaces and actions
 
@@ -141,7 +161,7 @@ Tap a day to review or correct the underlying sessions. Keep training load with 
 
 ## Planning with AI
 
-Keep **AI Planning** in navigation. Contextual actions such as **Replace with AI**, **Adjust next week** and **Continue this program** open the same feature with a visible scope. Show **Paste AI response**, **Convert an existing plan** and the athlete's drafts alongside the planning tasks.
+Use **AI** as the navigation label for **AI Planning**. Contextual actions such as **Replace with AI**, **Adjust next week** and **Continue this program** open the same feature with a visible scope. Show **Paste AI response**, **Convert an existing plan** and the athlete's drafts alongside the planning tasks.
 
 Default action labels are **Copy instructions for AI**, **Paste AI response**, **Review training plan** and **Apply changes**. Show the original structured response under **Advanced** only. The athlete should be able to fix a plan without knowing JSON syntax.
 

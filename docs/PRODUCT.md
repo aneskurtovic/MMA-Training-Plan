@@ -157,6 +157,18 @@ A camp is a dated training plan for a competition. It shares Today, Week, Plan a
 | Product analytics | Keep basic aggregate usage counts inexpensive and separate from athlete progress. Exclude personal and training data. |
 | Languages | Support English and Bosnian throughout the interface. The athlete can choose a different language for AI conversations and plan content. |
 
+## Batch 12 · Visual identity and navigation
+
+| Decision | Launch behavior |
+| --- | --- |
+| Identity | Premium, minimalist athletic design. Dark only. Use mostly monochrome surfaces and restrained accents. Keep the camp theme recognizable through the countdown, phase and focus as well as color. |
+| Mobile | Persistent bottom destinations in order **Today**, **Week**, **Plan**, **AI**. The header gives access to weight tracking and the profile menu, including settings. |
+| Today | Lead with today's sessions. Keep the current plan and weekly progress brief. |
+| Desktop | Use a sidebar and give planning more room. Show a wider weekly calendar. Keep the same actions and training state across devices. |
+| Voice | Professional and direct. Offer occasional encouragement tied to actual progress. |
+
+Compare [three visual concepts](visual-concepts.html) before implementation. Their layouts, artwork, exact accent colors and typography are proposals. The app will have one chosen design. The study's comparison controls are for review only.
+
 ## Decisions across batches 01–07
 
 | Situation | Athlete experience |
@@ -206,4 +218,4 @@ Make SYLAR an installable progressive web app (PWA). Keep normal browser access.
 
 ## Discovery sequence
 
-Batches 01–11 cover training, external AI planning, draft review, progress essentials, fight camp and account access. The [implementation handoff](IMPLEMENTATION-PLAN.md) records proposed defaults, outstanding questions, milestones and acceptance scenarios. A proposal in these documents is not evidence that the feature exists.
+Batches 01–12 cover training, external AI planning, draft review, progress essentials, fight camp, account access and visual direction. The [implementation handoff](IMPLEMENTATION-PLAN.md) records proposed defaults, outstanding questions, milestones and acceptance scenarios. A proposal in these documents is not evidence that the feature exists.

@@ -99,6 +99,10 @@ Use Monday April 12 through Sunday April 18, 2027 in Europe/Sarajevo. The athlet
 | T87 | Reconnect an offline phone after account deletion and sign up again using the same Google identity. Contrast with ordinary session expiry. | Old pending writes cannot restore a deleted account or populate the fresh one. Pending edits for an expired session remain recoverable after reauthentication. P65. |
 | T88 | Use distinctive test values in the profile, measurements, logs and AI exchange. Inspect usage data and simulate analytics failure. | Only agreed aggregate action counts appear. No identifying values, text or training payloads. Core flows still work. P66. |
 | T89 | Run sign-in, offline logging, conflict resolution and deletion in English and Bosnian. Switch UI while viewing a plan in another language. | Actions, warnings and errors are localized. AI language, existing text and schema codes are unchanged. P67. |
+| T90 | Open Today in both languages on a narrow phone. Visit each destination, weight and settings. | Four labelled bottom destinations remain reachable. Header actions work without clipping or obscuring the last training action. P68. |
+| T91 | On a two-session day, open the morning workout, switch to Week and return. Repeat during camp and on a day without bookings. | Preserve edits. Both sessions remain easy to reach. Keep camp and week context brief. An empty day allows logging. P69. |
+| T92 | Open Week on desktop, select a session, then narrow the window to phone width. | A wide calendar and sidebar give way to the mobile layout. Keep the selected session, changes and underlying dates. P68. |
+| T93 | Test both system appearances, grayscale, keyboard navigation and long Bosnian labels in regular and camp modes. | The app remains dark. Active navigation, focus, priority, warnings and camp status are understandable without color. P70. |
 
 ## Verification layers
 
