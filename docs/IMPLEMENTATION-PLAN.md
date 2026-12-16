@@ -1,6 +1,8 @@
 # SYLAR · Start here for the implementation session
 
-**Scope of this handoff** — Product decisions, user flows and the implementation roadmap. The planning session changed documentation only. Start from the development checkout containing these files. The baseline before documentation was `dev/sylar-accounts` at `d1941a2`. The original [first-release plan](../PLAN.MD) and [file exchange v1](../PLAN-EXCHANGE.md) describe legacy behavior.
+**Current handoff.** Phase 1 integrated the account planner storage and Studio shell on `dev/sylar-accounts`. Phase 2 starts from the [coordinator board and implementation briefs](SESSION-PLAN.md#phase-2-implementation-briefs). Its first outcome is a saved athlete profile and a completed workout that survives reload. The [planner storage handoff](PLANNER-STORAGE.md) defines the shared browser and API contracts.
+
+The original [first-release plan](../PLAN.MD) and [file exchange v1](../PLAN-EXCHANGE.md) describe legacy behavior.
 
 **Build the MVP first.** Defer test implementation until the MVP is working. Skip test setup, fixtures, automated suites and new CI test jobs. No milestone requires running a scenario matrix. Keep runtime validation, account isolation and data protection in the product.
 

@@ -16,9 +16,10 @@ Update this section in place at each handoff. Only record changes that exist in 
 | --- | --- |
 | Integration branch | `dev/sylar-accounts` |
 | Starting point | `c722ad8f049a2285de914a1a3ef46ee501fada93` contains the approved handoff and Phase 1 assignments. |
-| Integrated session IDs | 01 `d274f38` and 02 `1c98f6b`, merged into local `dev/sylar-accounts` at `03a1b50`. |
-| In progress | None. Phase 1 foundations are integrated locally. |
-| Next | Phase 2 sessions 03 (account and profile) and 04 (Today and quick logging) are ready to assign from the same integration checkout. |
+| Integrated session IDs | 01 `d274f38` and 02 `1c98f6b`, merged into `dev/sylar-accounts` at `03a1b50`. |
+| Phase 1 checkpoint | `73d23b723dabdab6f7ec065f3f707c3ed5441142` includes the integrated foundations and verification record. |
+| In progress | None. Phase 2 has yet to start. |
+| Next | Assign [03 and 04](#phase-2-implementation-briefs) from the same fetched `origin/dev/sylar-accounts` commit that contains this handoff. |
 | Shared decisions | Existing stack, Studio + Signal, English and Bosnian, copy/paste AI exchange, no test implementation before MVP. |
 | External dependencies | A configured development environment needs `ORIGIN`, `DATABASE_URL`, `BETTER_AUTH_SECRET`, `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`, with the authorized callback matching `ORIGIN`. See [deployment notes](../deploy/README.md). Keep secrets out of docs, prompts and commits. |
 | Next handoff | Use the storage contract and shell integration points below. Review authenticated navigation and sync in the configured environment during Phase 2. |
@@ -93,9 +94,9 @@ Update this section in place at each handoff. Only record changes that exist in 
 
 Start 14 earlier if the coordinator has a free slot and the storage interfaces are stable. A practical order for two workers is **01 + 02 → 03 + 04 → 05 + 06 → 07 → 08 + 09 → 10 + 11 → 12 + 14 → 13 → 15**. Integrate each pair before sharing the next base. If 12 and 14 both need the same persistence change, serialize that change first.
 
-## First two briefs
+## Phase 1 implementation briefs
 
-Use these for a fresh start. The coordinator records the same starting SHA for both branches. Use the template below for later assignments.
+Sessions 01 and 02 are complete. Their original briefs are retained here for reference.
 
 ### Session 01 · Save the athlete’s data safely
 
@@ -104,6 +105,20 @@ Use these for a fresh start. The coordinator records the same starting SHA for b
 ### Session 02 · Build the Studio shell
 
 > Start from the assigned dev/sylar-accounts checkpoint and record the base SHA. Implement session 02 on your own branch. Read docs/UX-SPECIFICATION.md, docs/visual-concepts.html and F00 in docs/USER-FLOWS.md. Own src/routes/+page.svelte, shell components, scoped styles and their English and Bosnian labels. Preserve the existing Better Auth Google entry and mount integration. Build the dark landing screen, four mobile destinations, desktop sidebar and header access to weight and profile. Reuse the approved Studio hierarchy with Signal details. Keep existing training reachable while screens migrate. Do not copy sample data, comparison controls or a second planner store into the app. Leave planner/model.js, the API, migrations and shared persistence untouched. Do not add tests, push or deploy. Commit locally and return the base, commit, changed files, navigation entry points, build status and anything that needs wiring after 01.
+
+## Phase 2 implementation briefs
+
+The coordinator records one full base SHA for both worktrees and owns the integration in `src/routes/+page.svelte`, shared storage validation and the board. Each worker returns the component interface, any required storage contract changes and a local commit.
+
+### Session 03 · Account and profile
+
+> Build session 03 on `work/sylar-03` from the assigned base. Read [planner storage](PLANNER-STORAGE.md), [first visit, questionnaire, weight and return UX](UX-SPECIFICATION.md#first-visit-and-required-profile), and F00, F10 and F11 in [user flows](USER-FLOWS.md). Own `src/lib/profile/` and the development account setup handoff. Reuse Better Auth Google sign-in. Create or resume one profile across the AI, manual and tracking paths. Save current training or starting status and self-rated experience as the two required answers. Suggest editable time zone and units. Offer the optional questionnaire, club memberships, one chosen class through the shared commitment and occurrence interfaces, and dated weight history with corrections. Evaluate the one-month return invitation against the last intentional visit. Persist dismissal across devices for that absence. Continue profile work while any Google or PostgreSQL setup is pending. Record the exact development environment requirements and what was verified.
+
+### Session 04 · Today and quick logging
+
+> Build session 04 on `work/sylar-04` from the assigned base. Read [planner storage](PLANNER-STORAGE.md), [Studio with Signal details](UX-SPECIFICATION.md#studio-with-signal-details) and F02, F19, F22, F27 and F28 in [user flows](USER-FLOWS.md). Own `src/lib/training/`. Use the shell's account-scoped planner model and project real legacy and native occurrences through `readOccurrences`. Put the next actionable session first and keep later bookings visible. Support independent training, including starting now, scheduling later and logging past training. Save checklist progress by occurrence and let the athlete reopen it. A one-tap completion must survive reload, create one log and promote the next session. Undo restores the previous progress. Leave unreported duration and effort unknown. Reuse the same ID on retries and recheck the current snapshot when a write is stale.
+
+Both sessions preserve existing records and support English and Bosnian. Use Node 24 and the existing `npm run check` followed by `npm run build`. Defer test implementation until MVP. The coordinator integrates both assignments, verifies the account-to-first-log flow where configured, records open environment blockers, and prepares Phase 3 from the resulting checkpoint.
 
 ## Assignment template
 
