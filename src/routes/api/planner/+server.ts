@@ -66,8 +66,9 @@ export const POST: RequestHandler = async event => {
   const replay = alreadyApproved(live);
   if (replay) return replay;
   if (live.revision !== body.revision) return json({code: 'stale'}, {status: 409});
-  if (!live.state) error(406, 'Planner version unavailable');
-  const current = model.upgradePlannerData(live.state) as PlanningSnapshot & {version: number};
+  const liveVersion = (live.state as {version?: number} | null)?.version;
+  if (liveVersion !== 2 && liveVersion !== accountStateVersion) error(406, 'Planner version unavailable');
+  const current = model.upgradePlannerData(live.state) as unknown as PlanningSnapshot & {version: number};
   const request = current.requests.filter(isPlanRequest).find(row => row.id === body.requestId);
   const draft = current.drafts.find(row => row.id === body.requestId && row.requestId === body.requestId);
   if (!request || !draft) error(422, 'No reviewed draft for this request');

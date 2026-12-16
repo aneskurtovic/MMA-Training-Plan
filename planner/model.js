@@ -565,10 +565,11 @@ export function readOccurrences(state, bounds) {
   const prescription = item => ({...item, placement: {kind: 'exact', date: item.date, time: item.time},
     category: categories.includes(item.activity) ? item.activity : null});
   const legacy = state.sessions.map(item => ({...item, legacy: true, planId: null, commitmentId: null,
-    original: prescription(item.original), planned: prescription(item.planned), ...item.calendar}));
+    original: prescription(item.original), planned: item.calendar?.planned ?? prescription(item.planned),
+    priority: item.calendar?.priority, skipReason: item.calendar?.skipReason, replacement: item.calendar?.replacement}));
   const saved = [...legacy, ...(state.occurrences ?? [])];
   if (!bounds || !isDate(bounds.start) || !isDate(bounds.end)) return saved;
-  const ids = new Set(saved.map(item => item.id));
+  const isSaved = savedClubSlots(saved);
   const projected = [];
   for (const option of state.clubOptions ?? []) {
     if (option.mode !== 'fixed') continue;
@@ -579,7 +580,10 @@ export function readOccurrences(state, bounds) {
     const days = (new Date(first + 'T00:00Z').getUTCDay() - new Date(start + 'T00:00Z').getUTCDay() + 7) % 7;
     for (let date = shift(start, days); isDate(date) && date <= end; date = shift(date, 7)) {
       const item = clubOccurrence(option, date);
-      if (!ids.has(item.id)) projected.push({...item, projected: true});
+      if (!isSaved(item)) {
+        isSaved.add(item);
+        projected.push({...item, projected: true});
+      }
     }
   }
   return [...saved, ...projected];
@@ -599,11 +603,23 @@ export function retainOccurrence(state, id) {
   return saved;
 }
 
+function savedClubSlots(rows) {
+  const ids = new Set(rows.map(item => item.id));
+  const key = ({commitmentId, original: {placement, timezone}}) => JSON.stringify([
+    commitmentId, timezone, placement.date, placement.kind,
+    placement.time ?? placement.start ?? null, placement.end ?? null,
+  ]);
+  const slots = new Set(rows.filter(item => item.commitmentId).map(key));
+  const has = item => ids.has(item.id) || slots.has(key(item));
+  has.add = item => slots.add(key(item));
+  return has;
+}
+
 export function clubChoices(state, start, end) {
-  const saved = new Set(state.occurrences.map(item => item.id));
+  const isSaved = savedClubSlots(readOccurrences(state, {start, end}));
   return (state.clubOptions ?? []).filter(option => option.mode === 'choice').flatMap(option =>
     range(start, end).filter(date => onClubDate(option, date)).map(date => clubOccurrence(option, date))
-      .filter(item => !saved.has(item.id)));
+      .filter(item => !isSaved(item)));
 }
 
 function cleanPlan({title, date, time, timezone, activity, duration, locationId, periodId, exercises, notes}) {

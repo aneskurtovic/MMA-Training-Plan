@@ -4,7 +4,7 @@ import {
   type Priority, type ReviewBooking, type ReviewCalendar,
 } from './contract';
 import { calendarBookings, calendarFindings } from './reader/calendar';
-import type { Prescription, Step } from '../training/planner';
+import type { LoadUnit, Prescription, SetTarget, Step } from '../training/planner';
 
 type Row = Record<string, unknown>;
 type Workout = Pick<Prescription, 'title' | 'activity' | 'category' | 'duration'> & { steps: Step[] };
@@ -156,20 +156,21 @@ function exerciseStep(value: unknown, path: string, id: string, language: PlanRe
   if (row.catalogId !== undefined) key(row.catalogId, path + '.catalogId');
   const details: string[] = [];
   const bs = language === 'bs';
-  if (row.sets !== undefined) {
-    details.push((bs ? 'Serije ' : 'Sets ') + integer(row.sets, path + '.sets', 1, 100));
-  }
+  const target: SetTarget | undefined = row.sets === undefined ? undefined
+    : { count: integer(row.sets, path + '.sets', 1, 100) };
   if (row.reps !== undefined) {
-    let reps: string;
+    let reps: string | undefined;
     if (typeof row.reps === 'number') {
-      reps = String(integer(row.reps, path + '.reps', 1, 1000));
+      const value = integer(row.reps, path + '.reps', 1, 1000);
+      if (target) target.reps = value;
+      else reps = String(value);
     } else {
       const range = shape(row.reps, path + '.reps', ['min', 'max']);
       const min = integer(range.min, path + '.reps.min', 1, 1000);
       const max = integer(range.max, path + '.reps.max', min, 1000);
       reps = min + '–' + max;
     }
-    details.push((bs ? 'Ponavljanja ' : 'Reps ') + reps);
+    if (reps !== undefined) details.push((bs ? 'Ponavljanja ' : 'Reps ') + reps);
   }
   if (row.load !== undefined) {
     const load = shape(row.load, path + '.load', ['value', 'unit']);
@@ -177,7 +178,12 @@ function exerciseStep(value: unknown, path: string, id: string, language: PlanRe
       fail('load', path + '.load.value');
     }
     if (load.unit !== 'kg' && load.unit !== 'lb') fail('unit', path + '.load.unit');
-    details.push((bs ? 'Opterećenje ' : 'Load ') + load.value + ' ' + load.unit);
+    if (target) {
+      target.load = load.value;
+      target.unit = load.unit as LoadUnit;
+    } else {
+      details.push((bs ? 'Opterećenje ' : 'Load ') + load.value + ' ' + load.unit);
+    }
   }
   if (row.restSeconds !== undefined) {
     details.push((bs ? 'Odmor ' : 'Rest ') + integer(row.restSeconds, path + '.restSeconds', 0, 86400) + ' s');
@@ -194,7 +200,7 @@ function exerciseStep(value: unknown, path: string, id: string, language: PlanRe
   }
   const notes = row.notes === undefined ? '' : text(row.notes, path + '.notes', 800, true);
   const instructions = [details.join(' · '), notes].filter(Boolean).join('\n');
-  return { id, title, ...(instructions ? { instructions } : {}) };
+  return { id, title, exercise: title, ...(target ? { target } : {}), ...(instructions ? { instructions } : {}) };
 }
 
 function workoutSteps(value: unknown, path: string, language: PlanRequest['language']): Step[] {
