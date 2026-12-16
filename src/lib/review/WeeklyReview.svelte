@@ -31,6 +31,7 @@
   const reminder = $derived(snapshot && start === currentWeek && snapshot.weekReminder
     && snapshot.dismissedWeekReminder !== nextWeek && isEmptyWeek(model, snapshot, nextWeek));
   const checkIn = $derived(snapshot?.weekCheckIns.find(row => row.id === start));
+  const adjustable = $derived(snapshot?.plans.find(row => row.status === 'active' && row.end >= today));
   const number = $derived(new Intl.NumberFormat(lang));
   const percent = $derived(new Intl.NumberFormat(lang, { style: 'percent', maximumFractionDigits: 1 }));
 
@@ -344,6 +345,7 @@
           </fieldset>
           <button type="submit" disabled={busy}>{t.saveCheckIn}</button>
         </form>
+        {#if adjustable}<a href={'#plan:' + adjustable.id}>{t.adjust}</a>{/if}
         {#if summary.actuals.length || summary.scheduled.length}
           <div>
             <button type="button" onclick={copySummary}>{t.copy}</button>

@@ -7,7 +7,8 @@
   import Week from '../lib/calendar/Week.svelte';
   import WeeklyReview from '../lib/review/WeeklyReview.svelte';
   import AiPlanning from '../lib/ai/AiPlanning.svelte';
-  import ApprovedPlans from '../lib/ai/ApprovedPlans.svelte';
+  import PlanLibrary from '../lib/plans/PlanLibrary.svelte';
+  import {localDate, type Snapshot} from '../lib/training/planner';
   import '../lib/shell.css';
   import strengthArt from '../../docs/strength.webp';
 
@@ -35,7 +36,7 @@
   const sessionKey = 'sylar-tab-account';
   const messages = $derived(copy[locale]);
   const feature = $derived(featureFor(hash));
-  const legacyVisible = $derived(feature === 'plan' || hash === '#locations' || hash === '#data');
+  const legacyVisible = $derived(hash === '#periods' || hash === '#library' || hash === '#locations' || hash === '#data');
   const profileVisible = $derived(feature === 'profile' && !legacyVisible);
 
   function storedUser(): User | null {
@@ -132,6 +133,23 @@
     if (account) await mountPlanner(account);
   }
 
+  let advancing = false;
+  async function advancePlans() {
+    if (advancing || !model || !sync || !navigator.onLine || plannerState !== 'ready') return;
+    advancing = true;
+    try {
+      const current = await model.load() as Snapshot;
+      const today = localDate(current.profile?.timezone ?? model.timezone);
+      if (current.plans.some(plan => plan.status === 'upcoming' && plan.start <= today)) {
+        await sync.transition({ kind: 'advance' }, current.revision);
+      }
+    } catch {
+      // The next online refresh retries. A changed calendar remains available for review in Plan.
+    } finally {
+      advancing = false;
+    }
+  }
+
   onMount(() => {
     active = true;
     document.documentElement.dataset.sylarServer = '';
@@ -146,12 +164,12 @@
     authInterrupted = new URL(window.location.href).searchParams.has('signin');
 
     const refresh = () => {
-      if (plannerState === 'ready' && document.visibilityState === 'visible') void sync?.sync();
+      if (plannerState === 'ready' && document.visibilityState === 'visible') void sync?.sync().then(advancePlans);
     };
     for (const name of ['online', 'offline', 'sylar:local-change']) window.addEventListener(name, refresh);
     document.addEventListener('visibilitychange', refresh);
     const poll = setInterval(refresh, 30000);
-    void initializeAccount();
+    void initializeAccount().then(advancePlans);
     return () => {
       active = false;
       clearInterval(poll);
@@ -362,8 +380,8 @@
           {#if profileReady && feature === 'ai' && sync}
             <section data-sylar-feature="ai"><AiPlanning {model} lang={locale} connection={sync} /></section>
           {/if}
-          {#if profileReady && hash === '#plan'}
-            <ApprovedPlans {model} lang={locale} />
+          {#if profileReady && feature === 'plan' && !legacyVisible && sync}
+            <section data-sylar-feature="plan"><PlanLibrary {model} lang={locale} connection={sync} {hash} /></section>
           {/if}
         {/if}
 

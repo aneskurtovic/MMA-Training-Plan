@@ -1,4 +1,5 @@
 import {exercises} from './catalog.js';
+import {orderedJSON} from './serialization.js';
 
 export const activities = ['club', 'strength', 'conditioning', 'recovery', 'other'];
 export const equipment = ['barbell', 'dumbbells', 'kettlebell', 'band', 'box', 'bench', 'ball', 'pullup', 'rope', 'bag', 'bike', 'rower', 'other'];
@@ -199,14 +200,52 @@ export async function acceptPlanApproval(base, serverRevision, state, planId, ac
     let next = data;
     const pending = current.sync.writeId;
     if (pending) {
-      const archived = new Set(data.plans.filter(item => item.status === 'archived').map(item => item.id));
+      const archived = new Map(data.plans.filter(item => item.status === 'archived').map(item => [item.id, item]));
       const plans = current.plans.map(item => item.status === 'active' && archived.has(item.id)
-        ? {...item, status: 'archived'} : item);
+        ? {...item, status: 'archived', ended: archived.get(item.id).ended} : item);
       const saved = new Set(current.occurrences.map(item => item.id));
       const classes = new Set(plan.classOccurrenceIds ?? []);
       next = validatePlannerData({...current, plans: [...plans, plan],
         occurrences: [...current.occurrences, ...data.occurrences.filter(item =>
           item.planId === planId || (classes.has(item.id) && !saved.has(item.id)))]});
+    }
+    return {...next, revision: current.revision + 1,
+      sync: {base: serverRevision, ...(pending ? {writeId: uid()} : {})}};
+  });
+}
+
+export async function acceptPlanTransition(before, serverRevision, state, accountId) {
+  const base = before.sync?.base;
+  if (serverRevision !== base + 1) return;
+  const data = validatePlannerData(state);
+  return writeState(await database(accountId), current => {
+    if (current.sync?.base !== base) return;
+    let next = data;
+    const pending = current.sync.writeId;
+    if (pending) {
+      const same = (left, right) => orderedJSON(left) === orderedJSON(right);
+      next = {...current};
+      for (const field of ['plans', 'occurrences', 'drafts']) {
+        const original = new Map(before[field].map(row => [row.id, row]));
+        const remote = new Map(data[field].map(row => [row.id, row]));
+        const local = new Map(current[field].map(row => [row.id, row]));
+        const changed = [...new Set([...original.keys(), ...remote.keys()])]
+          .filter(id => !same(original.get(id), remote.get(id)));
+        for (const id of changed) {
+          if (!same(local.get(id), original.get(id))) return;
+          if (field === 'occurrences' && original.has(id)
+            && (!same(before.logs.find(row => row.sessionId === id), current.logs.find(row => row.sessionId === id))
+              || !same(before.progress.find(row => row.id === id), current.progress.find(row => row.id === id)))) return;
+          if (remote.has(id)) local.set(id, remote.get(id));
+          else local.delete(id);
+        }
+        next[field] = [...local.values()];
+      }
+      try {
+        next = validatePlannerData(next);
+      } catch {
+        return;
+      }
     }
     return {...next, revision: current.revision + 1,
       sync: {base: serverRevision, ...(pending ? {writeId: uid()} : {})}};
@@ -448,20 +487,47 @@ function validCalendarEdit(item) {
       && (isId(replacement.occurrenceId) || isId(replacement.logId))));
 }
 
-function validAccountPlan(item) {
-  if (!named(item.title, 120) || !dateRange(item) || !['active', 'upcoming', 'archived'].includes(item.status)) return false;
-  if (item.requestId === undefined) return true;
+function validPlanContent(item) {
+  if (!object(item) || !named(item.title, 120) || !dateRange(item)) return false;
   const guide = item.handbook;
   const inside = row => object(row) && dateRange(row) && row.start >= item.start && row.end <= item.end;
-  return isId(item.requestId) && integer(item.approvedRevision, 1, 2147483647)
-    && list(item.classOccurrenceIds, isId) && unique(item.classOccurrenceIds)
-    && named(item.goal, 2000) && object(guide)
-    && ['description', 'strategy', 'rationale', 'outcome', 'progression'].every(key => named(guide[key], 2000))
+  return (item.classOccurrenceIds === undefined || (list(item.classOccurrenceIds, isId) && unique(item.classOccurrenceIds)))
+    && (item.goal === undefined || isString(item.goal, 2000))
+    && (guide === undefined || (object(guide)
+    && ['description', 'strategy', 'rationale', 'outcome', 'progression'].every(key => isString(guide[key], 2000))
     && ['considerations', 'recovery'].every(key => isString(guide[key], 2000))
-    && list(guide.equipment, name => named(name, 120), 40)
-    && list(item.weeks, row => inside(row) && named(row.focus, 400)
-      && list(row.priorities, name => named(name, 400), 10), 3)
-    && list(item.phases, row => inside(row) && named(row.name, 120), 14);
+    && list(guide.equipment, name => named(name, 120), 40)))
+    && (item.weeks === undefined || (list(item.weeks, row => inside(row) && isString(row.focus, 400)
+      && list(row.priorities, name => named(name, 400), 10)) && unique(item.weeks.map(row => row.start))))
+    && (item.phases === undefined || list(item.phases, row => inside(row) && named(row.name, 120)));
+}
+
+function validAccountPlan(item) {
+  return validPlanContent(item) && ['active', 'upcoming', 'archived'].includes(item.status)
+    && (item.requestId === undefined || (isId(item.requestId) && integer(item.approvedRevision, 1, 2147483647)
+      && typeof item.goal === 'string' && item.handbook && item.weeks && item.phases && item.classOccurrenceIds))
+    && (item.continuedFrom === undefined || isId(item.continuedFrom))
+    && (item.ended === undefined || (item.status === 'archived' && object(item.ended) && isDate(item.ended.effective)
+      && ['completed', 'stopped', 'replaced', 'cancelled'].includes(item.ended.reason)))
+    && (item.queued === undefined || (item.status === 'upcoming' && object(item.queued)
+      && (item.queued.replaces === undefined || isId(item.queued.replaces))
+      && list(item.queued.warnings, value => isString(value, 300))))
+    && (item.suspensions === undefined || records(item.suspensions, row => isDate(row.start)
+      && (row.end === null || (isDate(row.end) && row.start <= row.end)) && ['pause', 'camp-hold'].includes(row.reason)
+      && (row.resumed === undefined || isDate(row.resumed))))
+    && (item.versions === undefined || records(item.versions, row => isDate(row.effective) && validPlanContent(row.content)
+      && (row.workouts === undefined || records(row.workouts, workout => priority(workout.priority) && validPrescription(workout.planned, true)))));
+}
+
+function validDraft(item) {
+  if (!named(item.title, 120) || !maybeId(item.requestId) || !object(item.proposal)) return false;
+  const proposal = item.proposal;
+  if (proposal.kind !== 'manual-plan') return true;
+  return item.requestId === null && validPlanContent(proposal)
+    && records(proposal.workouts, row => priority(row.priority) && validPrescription(row.planned, true))
+    && (proposal.source === undefined || (object(proposal.source) && isId(proposal.source.id)
+      && ['revise', 'repeat', 'continue'].includes(proposal.source.mode)))
+    && (proposal.baseline === undefined || list(proposal.baseline, value => typeof value === 'string'));
 }
 
 function validAccountFields(state, phaseFour) {
@@ -478,7 +544,7 @@ function validAccountFields(state, phaseFour) {
       && records(item.steps, step => markStatus(step.status))
       && (item.results === undefined || (phaseFour && validResults(item.results))))
     || !records(state.requests, validRequest)
-    || !records(state.drafts, item => named(item.title, 120) && maybeId(item.requestId) && object(item.proposal))) {
+    || !records(state.drafts, validDraft)) {
     return false;
   }
 
@@ -488,9 +554,15 @@ function validAccountFields(state, phaseFour) {
   const requestIds = new Set(state.requests.map(item => item.id));
   const approvedRequests = state.plans.flatMap(item => item.requestId === undefined ? [] : [item.requestId]);
   const approved = state.plans.filter(item => item.status !== 'archived').sort((a, b) => a.start.localeCompare(b.start));
+  const active = approved.find(item => item.status === 'active');
+  const cutovers = approved.filter(item => item.queued?.replaces !== undefined);
+  const cutover = cutovers[0];
   return state.plans.filter(item => item.status === 'active').length <= 1
     && unique(approvedRequests) && approvedRequests.every(id => requestIds.has(id))
-    && approved.every((item, index) => index === 0 || approved[index - 1].end < item.start)
+    && cutovers.length <= 1
+    && (!cutover || (cutover.queued.replaces === active?.id && active.start < cutover.start && cutover.start <= active.end))
+    && approved.every((item, index) => index === 0 || approved[index - 1].end < item.start
+      || (item === cutover && approved[index - 1] === active))
     && state.commitments.every(item => containsId(membershipIds, item.membershipId))
     && state.occurrences.every(item => containsId(planIds, item.planId) && containsId(commitmentIds, item.commitmentId))
     && state.drafts.every(item => containsId(requestIds, item.requestId));

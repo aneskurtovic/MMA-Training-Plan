@@ -1,11 +1,12 @@
 <script lang="ts">
+  import { obligationState } from '../plans/lifecycle';
   import { onMount, tick } from 'svelte';
   import type { Locale } from '../shell';
   import { copy } from './copy';
   import SetRow from './SetRow.svelte';
   import StepEditor from './StepEditor.svelte';
   import {
-    exerciseChoice, exerciseLabel, logResults, measured, numberInRange, optionalNumber, parseSet,
+    exerciseChoice, exerciseLabel, logResults, measured, numberInRange, optionalNumber, readStepFields,
     previousResults, stepExercise, templatePrescription, trainingOutcomes,
   } from './workout';
   import {
@@ -45,7 +46,7 @@
   const sunday = $derived(model.shift(monday, 6));
   const unit = $derived<LoadUnit>(snapshot?.profile?.units === 'imperial' ? 'lb' : 'kg');
   const occurrences = $derived(snapshot ? (model.readOccurrences(snapshot, { start: monday, end: model.shift(sunday, 35) }) as Occurrence[])
-    .filter(item => item.status !== 'removed') : []);
+    .filter(item => item.status !== 'removed' && obligationState(model, snapshot!, item) === 'eligible') : []);
   const linked = $derived(new Map(snapshot?.logs.flatMap(log => log.sessionId ? [[log.sessionId, log] as const] : [])));
   const inProgress = $derived(new Map(snapshot?.progress.map(item => [item.id, item])));
   const booked = $derived(occurrences.filter(item => item.status === 'planned' && !item.replacement && !linked.has(item.id)).sort(compareBookings));
@@ -84,8 +85,8 @@
     return explicit ?? (step.target && done === step.target.count ? 'done' : undefined);
   }
 
-  function canComplete(item: Occurrence) {
-    return item.status === 'planned' && !item.replacement
+  function canComplete(item: Occurrence, current = snapshot) {
+    return current && obligationState(model, current, item) === 'eligible' && item.status === 'planned' && !item.replacement
       && item.planned.placement.date <= localDate(item.planned.timezone, clock);
   }
 
@@ -229,7 +230,7 @@
     return mutate(next => {
       const item = model.retainOccurrence(next, itemId) as Occurrence | undefined;
       const step = item && workoutSteps(model, item, lang).find(row => row.id === stepId);
-      if (!item || !step || !canComplete(item) || next.logs.some(log => log.sessionId === itemId)) throw new Error('changed');
+      if (!item || !step || !canComplete(item, next) || next.logs.some(log => log.sessionId === itemId)) throw new Error('changed');
       const index = next.progress.findIndex(row => row.id === itemId);
       const prior = next.progress[index];
       const updated: Marks = prior ? { ...prior, stepId } : { id: itemId, stepId, steps: [] };
@@ -316,7 +317,7 @@
     let savedId: string = id;
     const written = await mutate(next => {
       const item = model.retainOccurrence(next, itemId) as Occurrence | undefined;
-      if (!item || !canComplete(item)) throw new Error('changed');
+      if (!item || !canComplete(item, next)) throw new Error('changed');
       const existing = next.logs.find(log => log.sessionId === itemId);
       if (existing) {
         if (details || outcome(existing) !== 'completed') throw new Error('changed');
@@ -360,32 +361,10 @@
     if (removed) notice = 'undone';
   }
 
-  function readSteps(values: FormData, fields: Step[]) {
-    const steps: Step[] = [];
-    for (const step of fields) {
-      const title = String(values.get(step.id + '-title') ?? '').trim();
-      const instructions = String(values.get(step.id + '-instructions') ?? '');
-      const count = optionalNumber(values.get(step.id + '-count'));
-      const target = new FormData();
-      for (const field of ['reps', 'load', 'unit']) target.set(field, values.get(step.id + '-' + field) ?? '');
-      const result = parseSet(target, 0);
-      if (!title || title.length > 120 || !numberInRange(count, 100) || !result || (!count && measured(result))) return;
-      const exercise = title === step.title && step.exercise ? step.exercise : exerciseChoice(model, title);
-      const { reps, load, unit } = result;
-      steps.push({
-        id: step.id, title,
-        ...(instructions ? { instructions } : {}),
-        ...(count || step.exercise ? { exercise } : {}),
-        ...(count ? { target: { count, ...(reps === undefined ? {} : { reps }), ...(load === undefined ? {} : { load, unit }) } } : {}),
-      });
-    }
-    return steps;
-  }
-
   function choiceSteps(values: FormData) {
     if (mode === 'past') return [];
     if (templateForAdd) return structuredClone(templateForAdd.prescription.steps ?? []);
-    return readSteps(values, draftSteps);
+    return readStepFields(model, values, draftSteps);
   }
 
   async function addTraining(event: SubmitEvent) {
@@ -509,7 +488,7 @@
     const edit = templateEdit;
     if (!edit) return;
     const values = new FormData(event.currentTarget as HTMLFormElement);
-    const steps = readSteps(values, templateSteps);
+    const steps = readStepFields(model, values, templateSteps);
     const title = String(values.get('title') ?? '').trim();
     const duration = optionalNumber(values.get('duration'));
     const category = String(values.get('category')) as Category;

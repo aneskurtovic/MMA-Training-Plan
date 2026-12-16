@@ -1,4 +1,5 @@
 import type { Locale } from '../shell';
+import type { Draft, SavedPlan } from '../plans/types';
 
 export type Planner = typeof import('../../../planner/model.js');
 export type Category = 'combat-sports' | 'strength' | 'conditioning' | 'endurance'
@@ -88,6 +89,8 @@ export type WorkoutTemplate = { id: string; prescription: Prescription };
 export type WeekCheckIn = { id: string; difficulty: string; recovery: string; realism: string; notes: string };
 export type Snapshot = {
   revision: number;
+  plans: SavedPlan[];
+  drafts: Draft[];
   profile: { timezone: string; units?: 'metric' | 'imperial'; memberships?: { id: string; name: string }[] } | null;
   sessions: { id: string; status: Occurrence['status']; planned: { date: string; time: string }; calendar?: Pick<Occurrence, 'planned' | 'priority' | 'skipReason' | 'replacement'> }[];
   commitments: Commitment[];
