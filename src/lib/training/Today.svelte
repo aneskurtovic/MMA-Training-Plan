@@ -313,7 +313,7 @@
 
   async function complete(itemId: string, details?: NonNullable<ReturnType<typeof readLogFields>>, loggedDate?: string) {
     const id = model.uid();
-    let savedId = id;
+    let savedId: string = id;
     const written = await mutate(next => {
       const item = model.retainOccurrence(next, itemId) as Occurrence | undefined;
       if (!item || !canComplete(item)) throw new Error('changed');
