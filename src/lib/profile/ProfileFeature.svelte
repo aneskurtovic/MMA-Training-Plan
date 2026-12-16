@@ -168,13 +168,13 @@
       const timezone = next.profile.timezone;
       const commitment = next.commitments.find(item =>
         item.title.toLowerCase() === entry.title.toLowerCase() && item.membershipId === entry.membershipId);
-      const existing = model.readOccurrences(next).some(item => {
+      const existing = model.readOccurrences(next, { start: entry.date, end: entry.date }).some(item => {
         const plan = item.planned;
         return item.status === 'planned'
           && (item.legacy ? plan.activity === 'club' : commitment && item.commitmentId === commitment.id)
           && plan.title.toLowerCase() === entry.title.toLowerCase()
           && plan.timezone === timezone && plan.placement.date === entry.date
-          && (plan.placement.kind === 'day' ? !entry.time : plan.placement.time === entry.time);
+          && (plan.placement.kind === 'exact' ? plan.placement.time === entry.time : !entry.time);
       });
       if (existing) {
         feedback = 'alreadyScheduled';

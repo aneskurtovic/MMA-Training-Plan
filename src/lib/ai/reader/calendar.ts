@@ -24,7 +24,7 @@ export function calendarBookings(calendar: ReviewCalendar, request: PlanRequest)
     log.sessionId && log.outcome !== 'skipped' && log.outcome !== 'missed' ? [log.sessionId] : []));
   const entries = new Map<string, ReviewBooking>();
   for (const occurrence of calendar.occurrences) {
-    const included = occurrence.status === 'planned' || linkedIds.has(occurrence.id);
+    const included = (occurrence.status === 'planned' && !occurrence.replacement) || linkedIds.has(occurrence.id);
     if (included && inRange(occurrence.planned.placement.date, request)) {
       entries.set(occurrence.id, toBooking(occurrence));
     }
@@ -69,7 +69,7 @@ function label(booking: ReviewBooking) {
 function similar(a: Prescription, b: Prescription) {
   return a.placement.date === b.placement.date
     && a.title.normalize().trim().toLowerCase() === b.title.normalize().trim().toLowerCase()
-    && (a.placement.kind === 'day' || b.placement.kind === 'day' || a.placement.time === b.placement.time);
+    && (a.placement.kind !== 'exact' || b.placement.kind !== 'exact' || a.placement.time === b.placement.time);
 }
 
 function clashFindings(proposed: ReviewBooking[], existing: ReviewBooking[], calendar: ReviewCalendar, request: PlanRequest) {

@@ -35,9 +35,12 @@ export function isPlanRequest(request: PlanningSnapshot['requests'][number]): re
   return 'kind' in request && request.kind === 'create';
 }
 
-export function reviewPlan(model: Pick<Planner, 'readOccurrences'>, state: PlanningSnapshot, request: PlanRequest, reply: string): DraftReview {
+export function reviewPlan(model: Pick<Planner, 'readOccurrences' | 'shift'>, state: PlanningSnapshot, request: PlanRequest, reply: string): DraftReview {
   const review = readDraft(reply, request, {
-    occurrences: model.readOccurrences(state),
+    occurrences: model.readOccurrences(state, {
+      start: request.start > '1000-01-03' ? model.shift(request.start, -2) : request.start,
+      end: model.shift(request.end, 2),
+    }),
     logs: state.logs,
     locationIds: state.locations.map(place => place.id),
   });

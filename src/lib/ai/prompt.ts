@@ -61,14 +61,16 @@ export function createRequest(
   const context = Object.fromEntries(profileFields(profile, language)
     .filter(field => !(choices.excluded[field.key] ?? !field.suggested))
     .map(field => [field.key, field.value]));
-  const bookings = (model.readOccurrences(snapshot) as CalendarOccurrence[])
-    .filter(item => item.status === 'planned' && model.inRange(item.planned.placement.date, start, end))
+  const bookings = (model.readOccurrences(snapshot, { start, end }) as CalendarOccurrence[])
+    .filter(item => item.status === 'planned' && !item.replacement && (item.planned.placement.kind === 'week'
+      ? item.planned.placement.date <= end && model.shift(item.planned.placement.date, 6) >= start
+      : model.inRange(item.planned.placement.date, start, end)))
     .sort((a, b) => a.planned.placement.date.localeCompare(b.planned.placement.date) || a.id.localeCompare(b.id));
   const classes = new Map<string, RequestClass>();
   const busy: PlanRequest['busy'] = [];
   for (const item of bookings) {
     const { placement, duration } = item.planned;
-    const booking = { date: placement.date, time: placement.kind === 'exact' ? placement.time : null, minutes: duration };
+    const booking = { date: placement.date < start ? start : placement.date, time: placement.kind === 'exact' ? placement.time : null, minutes: duration };
     const group = item.commitmentId ?? (item.legacy && item.planned.activity === 'club' ? item.seriesId ?? item.id : null);
     if (group !== null && choices.classes) {
       const key = (item.legacy ? 'legacy:' : 'native:') + group;

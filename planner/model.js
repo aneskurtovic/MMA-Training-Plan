@@ -32,13 +32,17 @@ export function inRange(date, start, end) {
   return date >= start && date <= end;
 }
 
-export const accountStateVersion = 2;
+export const accountStateVersion = 3;
 
 const emptyAccountFields = () => ({profile: null, commitments: [], plans: [], occurrences: [], progress: [], requests: [], drafts: []});
 
+const emptyPhaseFourFields = () => ({
+  clubOptions: [], restDays: [], templates: [], weekCheckIns: [], weekReminder: false, dismissedWeekReminder: null,
+});
+
 export function newState(account = false) {
   const legacy = {version: 1, revision: 0, periods: [], locations: [], series: [], sessions: [], logs: [], applied: []};
-  return account ? {...legacy, ...emptyAccountFields(), version: accountStateVersion} : legacy;
+  return account ? {...legacy, ...emptyAccountFields(), ...emptyPhaseFourFields(), version: accountStateVersion} : legacy;
 }
 
 const guestStore = 'sylar-mma';
@@ -56,8 +60,8 @@ export function useAccountStorage(id) {
 
 function openDatabase(name) {
   return new Promise((resolve, reject) => {
-    // Old account tabs must close before this upgrade. Once upgraded they cannot reopen with version 1.
-    const request = indexedDB.open(name, name === guestStore ? 1 : 2);
+    // Older tabs must close before an account upgrade. They cannot reopen the newer database.
+    const request = indexedDB.open(name, name === guestStore ? 1 : accountStateVersion);
     request.onupgradeneeded = event => {
       if (event.oldVersion === 0) request.result.createObjectStore('data');
     };
@@ -124,14 +128,18 @@ export function backupData(state) {
   const {version, periods, locations, series, sessions, logs, applied} = state;
   const legacy = {version, periods, locations, series, sessions, logs, applied};
   if (version === 1) return legacy;
-  if (version !== accountStateVersion) throw new Error('invalidBackup');
+  if (version !== 2 && version !== accountStateVersion) throw new Error('invalidBackup');
   const {profile, commitments, plans, occurrences, progress, requests, drafts} = state;
-  return {...legacy, profile, commitments, plans, occurrences, progress, requests, drafts};
+  const account = {...legacy, profile, commitments, plans, occurrences, progress, requests, drafts};
+  if (version === 2) return account;
+  const {clubOptions, restDays, templates, weekCheckIns, weekReminder, dismissedWeekReminder} = state;
+  return {...account, clubOptions, restDays, templates, weekCheckIns, weekReminder, dismissedWeekReminder};
 }
 
 export function hasTrainingData(state) {
   return Boolean(state.periods.length || state.locations.length || state.series.length || state.sessions.length
-    || state.logs.length || state.commitments?.length || state.plans?.length || state.occurrences?.length || state.progress?.length);
+    || state.logs.length || state.commitments?.length || state.plans?.length || state.occurrences?.length || state.progress?.length
+    || state.clubOptions?.length || state.restDays?.length || state.templates?.length || state.weekCheckIns?.length);
 }
 
 function writeState(db, update) {
@@ -194,8 +202,11 @@ export async function acceptPlanApproval(base, serverRevision, state, planId, ac
       const archived = new Set(data.plans.filter(item => item.status === 'archived').map(item => item.id));
       const plans = current.plans.map(item => item.status === 'active' && archived.has(item.id)
         ? {...item, status: 'archived'} : item);
+      const saved = new Set(current.occurrences.map(item => item.id));
+      const classes = new Set(plan.classOccurrenceIds ?? []);
       next = validatePlannerData({...current, plans: [...plans, plan],
-        occurrences: [...current.occurrences, ...data.occurrences.filter(item => item.planId === planId)]});
+        occurrences: [...current.occurrences, ...data.occurrences.filter(item =>
+          item.planId === planId || (classes.has(item.id) && !saved.has(item.id)))]});
     }
     return {...next, revision: current.revision + 1,
       sync: {base: serverRevision, ...(pending ? {writeId: uid()} : {})}};
@@ -261,6 +272,9 @@ export function validateBackup(file) {
 }
 
 export function restorePlannerBackup(current, backup) {
+  if (current.version === accountStateVersion && backup.version === 2) {
+    return {...current, ...upgradePlannerData(backup)};
+  }
   if (current.version === backup.version) return {...current, ...backup};
   if (current.version !== accountStateVersion || backup.version !== 1) throw new Error('invalidBackup');
   const {version: _legacyVersion, logs, ...legacy} = backup;
@@ -271,11 +285,14 @@ export function restorePlannerBackup(current, backup) {
 
 export function upgradePlannerData(input) {
   const data = validatePlannerData(input);
-  return data.version === 1 ? {...data, ...emptyAccountFields(), version: accountStateVersion} : data;
+  if (data.version === accountStateVersion) return data;
+  const account = data.version === 1 ? {...data, ...emptyAccountFields()} : data;
+  return {...account, ...emptyPhaseFourFields(), version: accountStateVersion};
 }
 
 export function validatePlannerData(state) {
-  const account = state?.version === accountStateVersion;
+  const phaseFour = state?.version === accountStateVersion;
+  const account = phaseFour || state?.version === 2;
   if (!object(state) || (!account && state.version !== 1)
     || !records(state.periods, item => named(item.name, 120) && isString(item.goal, 4000)
       && isDate(item.start) && isDate(item.end) && item.start <= item.end && (item.competition === null || isDate(item.competition)))
@@ -284,10 +301,12 @@ export function validatePlannerData(state) {
     || !records(state.series, item => validPlan(item.first) && item.cadence === 'weekly'
       && isDate(item.until) && inRange(item.until, item.first.date, shift(item.first.date, 364)))
     || !records(state.sessions, item => validPlan(item.original) && validPlan(item.planned)
-      && maybeId(item.seriesId) && ['planned', 'skipped', 'removed'].includes(item.status))
-    || !records(state.logs, item => validLog(item, account) && maybeId(item.sessionId))
+      && maybeId(item.seriesId) && ['planned', 'skipped', 'removed'].includes(item.status)
+      && (item.calendar === undefined || (phaseFour && object(item.calendar)
+        && validPrescription(item.calendar.planned, true, true) && validCalendarEdit(item.calendar))))
+    || !records(state.logs, item => validLog(item, account, phaseFour) && maybeId(item.sessionId))
     || !list(state.applied, value => typeof value === 'string' && /^[0-9a-f]{64}$/.test(value))
-    || !unique(state.applied) || (account && !validAccountFields(state))) throw new Error('invalidBackup');
+    || !unique(state.applied) || (account && !validAccountFields(state, phaseFour))) throw new Error('invalidBackup');
 
   const locations = new Set(state.locations.map(item => item.id));
   const periods = new Set(state.periods.map(item => item.id));
@@ -304,7 +323,8 @@ export function validatePlannerData(state) {
         && inRange(item.original.date, series.get(item.seriesId).first.date, series.get(item.seriesId).until))))
     || !state.logs.every(validReferences) || sessions.size !== sessionIds.length
     || !linked.every(id => sessions.has(id)) || !unique(linked)
-    || (account && !state.progress.every(({id}) => sessions.has(id)))) {
+    || (account && !state.progress.every(({id}) => sessions.has(id)))
+    || (phaseFour && !validPhaseFourFields(state, sessions))) {
     throw new Error('invalidBackup');
   }
   return backupData(state);
@@ -320,7 +340,8 @@ export const legacyActivity = category => Object.hasOwn(legacyActivities, catego
 const exactTime = value => typeof value === 'string' && /^(?:[01]\d|2[0-3]):[0-5]\d$/.test(value);
 const dateRange = item => isDate(item.start) && isDate(item.end) && item.start <= item.end;
 const containsId = (items, id) => id === null || items.has(id);
-const priority = value => ['essential', 'recommended', 'optional'].includes(value);
+export const priorities = ['essential', 'recommended', 'optional'];
+const priority = value => priorities.includes(value);
 
 function validRequest(item) {
   if (!dateRange(item)) return false;
@@ -377,16 +398,54 @@ function validProfile(profile) {
       && ['kg', 'lb'].includes(item.unit)));
 }
 
-function validPrescription(item) {
-  return object(item) && named(item.title, 120) && named(item.activity, 120) && categories.includes(item.category)
+const loadUnit = value => ['kg', 'lb'].includes(value);
+const loadAmount = value => Number.isFinite(value) && value >= 0 && value <= 100000;
+const markStatus = value => ['done', 'skipped'].includes(value);
+const measurements = row => (row.reps === undefined || integer(row.reps, 0, 10000))
+  && (row.load === undefined ? row.unit === undefined : loadAmount(row.load) && loadUnit(row.unit));
+
+function validResults(value) {
+  return records(value, row => named(row.exercise, 120)
+    && list(row.sets, set => object(set) && integer(set.index, 0, 99)
+      && (set.status === undefined || markStatus(set.status)) && measurements(set)
+      && (set.status !== undefined || set.reps !== undefined || set.load !== undefined), 100)
+    && unique(row.sets.map(set => set.index)));
+}
+
+function validStep(step, phaseFour) {
+  return object(step) && isId(step.id) && named(step.title, 120)
+    && (step.instructions === undefined || isString(step.instructions, 1000))
+    && (step.exercise === undefined || (phaseFour && named(step.exercise, 120)))
+    && (step.target === undefined || (phaseFour && object(step.target)
+      && integer(step.target.count, 1, 100) && measurements(step.target)));
+}
+
+function validPlacement(item, phaseFour) {
+  return object(item) && isDate(item.date) && (item.kind === 'day'
+    || (item.kind === 'exact' && exactTime(item.time))
+    || (phaseFour && item.kind === 'window' && exactTime(item.start) && exactTime(item.end) && item.start < item.end)
+    || (phaseFour && item.kind === 'week' && monday(item.date) === item.date));
+}
+
+function validPrescription(item, phaseFour = false, legacy = false) {
+  return object(item) && named(item.title, 120) && named(item.activity, 120)
+    && (categories.includes(item.category) || (legacy && item.category === null && activities.includes(item.activity)))
     && zone(item.timezone) && isString(item.notes, 4000)
     && (item.duration === null || integer(item.duration, 1, 1440))
     && (item.locationId === undefined || maybeId(item.locationId))
-    && (item.steps === undefined || (list(item.steps, step => object(step) && isId(step.id) && named(step.title, 120)
-      && (step.instructions === undefined || isString(step.instructions, 1000)), 100)
+    && (item.periodId === undefined || maybeId(item.periodId))
+    && (item.exercises === undefined || list(item.exercises, id => exerciseById.has(id), 100))
+    && (item.steps === undefined || (list(item.steps, step => validStep(step, phaseFour), 100)
       && unique(item.steps.map(step => step.id))))
-    && object(item.placement) && isDate(item.placement.date)
-    && (item.placement.kind === 'day' || (item.placement.kind === 'exact' && exactTime(item.placement.time)));
+    && validPlacement(item.placement, phaseFour);
+}
+
+function validCalendarEdit(item) {
+  const replacement = item.replacement;
+  return (item.priority === undefined || priority(item.priority))
+    && (item.skipReason === undefined || isString(item.skipReason, 400))
+    && (replacement === undefined || (object(replacement) && Object.keys(replacement).length === 1
+      && (isId(replacement.occurrenceId) || isId(replacement.logId))));
 }
 
 function validAccountPlan(item) {
@@ -405,16 +464,19 @@ function validAccountPlan(item) {
     && list(item.phases, row => inside(row) && named(row.name, 120), 14);
 }
 
-function validAccountFields(state) {
+function validAccountFields(state, phaseFour) {
   if (!validProfile(state.profile)
     || !records(state.commitments, item => named(item.title, 120) && maybeId(item.membershipId))
     || !records(state.plans, validAccountPlan)
-    || !records(state.occurrences, item => validPrescription(item.original) && validPrescription(item.planned)
+    || !records(state.occurrences, item => validPrescription(item.original, phaseFour) && validPrescription(item.planned, phaseFour)
       && maybeId(item.commitmentId) && maybeId(item.planId) && !(item.commitmentId && item.planId)
       && ['planned', 'skipped', 'removed'].includes(item.status)
-      && (item.priority === undefined || priority(item.priority)))
+      && validCalendarEdit(item)
+      && (item.clubOptionId === undefined || (phaseFour && isId(item.clubOptionId) && item.id === clubOccurrenceId(item.clubOptionId, item.original.placement.date)))
+      && !item.projected)
     || !records(state.progress, item => maybeId(item.stepId)
-      && records(item.steps, step => ['done', 'skipped'].includes(step.status)))
+      && records(item.steps, step => markStatus(step.status))
+      && (item.results === undefined || (phaseFour && validResults(item.results))))
     || !records(state.requests, validRequest)
     || !records(state.drafts, item => named(item.title, 120) && maybeId(item.requestId) && object(item.proposal))) {
     return false;
@@ -434,7 +496,40 @@ function validAccountFields(state) {
     && state.drafts.every(item => containsId(requestIds, item.requestId));
 }
 
-function validLog(log, account) {
+function validPhaseFourFields(state, sessions) {
+  const commitments = new Set(state.commitments.map(item => item.id));
+  if (!records(state.clubOptions, row => commitments.has(row.commitmentId) && row.id.length <= 100
+    && ['fixed', 'choice'].includes(row.mode) && priority(row.priority) && validPrescription(row.prescription, true)
+    && row.prescription.placement.kind !== 'week' && (row.end === null || isDate(row.end)))
+    || !records(state.restDays, row => isDate(row.id) && isString(row.notes, 400))
+    || !records(state.templates, row => validPrescription(row.prescription, true))
+    || !records(state.weekCheckIns, row => isDate(row.id) && monday(row.id) === row.id
+      && ['difficulty', 'recovery', 'realism', 'notes'].every(key => isString(row[key], 1000)))
+    || typeof state.weekReminder !== 'boolean'
+    || !(state.dismissedWeekReminder === null || isDate(state.dismissedWeekReminder))) {
+    return false;
+  }
+  const logs = new Map(state.logs.map(log => [log.id, log]));
+  const logsBySession = new Map(state.logs.map(log => [log.sessionId, log]));
+  const creditedOccurrences = new Set();
+  const creditedLogs = new Set();
+  const options = new Map(state.clubOptions.map(row => [row.id, row]));
+  if (!state.occurrences.every(row => row.clubOptionId === undefined
+    || options.get(row.clubOptionId)?.commitmentId === row.commitmentId)) return false;
+  for (const row of readOccurrences(state)) {
+    const replacement = row.replacement;
+    if (!replacement) continue;
+    const log = 'logId' in replacement ? logs.get(replacement.logId) : logsBySession.get(replacement.occurrenceId);
+    const source = 'occurrenceId' in replacement ? replacement.occurrenceId : log?.sessionId;
+    if (('logId' in replacement && !log) || (source && (!sessions.has(source) || source === row.id || creditedOccurrences.has(source)))
+      || (log && creditedLogs.has(log.id))) return false;
+    if (source) creditedOccurrences.add(source);
+    if (log) creditedLogs.add(log.id);
+  }
+  return true;
+}
+
+function validLog(log, account, phaseFour) {
   const quick = account && outcomes.includes(log.outcome);
   return named(log.title, 120) && isDate(log.date) && zone(log.timezone) && activities.includes(log.activity)
     && (log.outcome === undefined || quick) && (log.category === undefined || (account && categories.includes(log.category)))
@@ -442,18 +537,75 @@ function validLog(log, account) {
       && log.outcome === 'completed' && isId(log.sessionId)))
     && (integer(log.duration, 1, 1440) || (quick && log.duration === null))
     && (integer(log.effort, 1, 10) || (quick && log.effort === null)) && isString(log.notes, 4000)
+    && (log.results === undefined || (phaseFour && validResults(log.results)))
+    && (log.classDetails === undefined || (phaseFour && object(log.classDetails)
+      && (log.classDetails.focus === undefined || isString(log.classDetails.focus, 400))
+      && (log.classDetails.rounds === undefined || integer(log.classDetails.rounds, 1, 1000))))
     && maybeId(log.locationId) && maybeId(log.periodId) && list(log.exercises, id => exerciseById.has(id), 100);
 }
 
-export function readOccurrences(state) {
+export const clubOccurrenceId = (optionId, date) => 'club:' + optionId + ':' + date;
+
+export function clubOccurrence(option, date) {
+  const prescription = {...option.prescription, placement: {...option.prescription.placement, date}};
+  return {
+    id: clubOccurrenceId(option.id, date), clubOptionId: option.id,
+    commitmentId: option.commitmentId, planId: null, priority: option.priority,
+    status: 'planned', original: prescription, planned: prescription,
+  };
+}
+
+function onClubDate(option, date) {
+  const first = option.prescription.placement.date;
+  return date >= first && (!option.end || date <= option.end)
+    && new Date(first + 'T00:00Z').getUTCDay() === new Date(date + 'T00:00Z').getUTCDay();
+}
+
+export function readOccurrences(state, bounds) {
   const prescription = item => ({...item, placement: {kind: 'exact', date: item.date, time: item.time},
     category: categories.includes(item.activity) ? item.activity : null});
   const legacy = state.sessions.map(item => ({...item, legacy: true, planId: null, commitmentId: null,
-    original: prescription(item.original), planned: prescription(item.planned)}));
-  return [...legacy, ...(state.occurrences ?? [])];
+    original: prescription(item.original), planned: prescription(item.planned), ...item.calendar}));
+  const saved = [...legacy, ...(state.occurrences ?? [])];
+  if (!bounds || !isDate(bounds.start) || !isDate(bounds.end)) return saved;
+  const ids = new Set(saved.map(item => item.id));
+  const projected = [];
+  for (const option of state.clubOptions ?? []) {
+    if (option.mode !== 'fixed') continue;
+    const first = option.prescription.placement.date;
+    const start = first > bounds.start ? first : bounds.start;
+    const end = option.end && option.end < bounds.end ? option.end : bounds.end;
+    if (start > end) continue;
+    const days = (new Date(first + 'T00:00Z').getUTCDay() - new Date(start + 'T00:00Z').getUTCDay() + 7) % 7;
+    for (let date = shift(start, days); isDate(date) && date <= end; date = shift(date, 7)) {
+      const item = clubOccurrence(option, date);
+      if (!ids.has(item.id)) projected.push({...item, projected: true});
+    }
+  }
+  return [...saved, ...projected];
 }
 
-// Project known fields in a fixed key order for portable comparisons and revision IDs.
+export function findOccurrence(state, id) {
+  const date = id.slice(-10);
+  const bounds = id.startsWith('club:') && isDate(date) ? {start: date, end: date} : undefined;
+  return readOccurrences(state, bounds).find(item => item.id === id);
+}
+
+export function retainOccurrence(state, id) {
+  const item = findOccurrence(state, id);
+  if (!item?.projected) return item;
+  const {projected: _projected, ...saved} = item;
+  state.occurrences.push(saved);
+  return saved;
+}
+
+export function clubChoices(state, start, end) {
+  const saved = new Set(state.occurrences.map(item => item.id));
+  return (state.clubOptions ?? []).filter(option => option.mode === 'choice').flatMap(option =>
+    range(start, end).filter(date => onClubDate(option, date)).map(date => clubOccurrence(option, date))
+      .filter(item => !saved.has(item.id)));
+}
+
 function cleanPlan({title, date, time, timezone, activity, duration, locationId, periodId, exercises, notes}) {
   return {title, date, time, timezone, activity, duration, locationId, periodId, exercises, notes};
 }

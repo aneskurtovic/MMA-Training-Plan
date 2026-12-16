@@ -31,7 +31,7 @@ function supportsAccountState(request: Request) {
 function readableSnapshot(live: Awaited<ReturnType<typeof snapshot>>, request: Request) {
   if (live.revision === 0) return live;
   const version = (live.state as {version?: number} | null)?.version;
-  if (version !== 1 && !(version === accountStateVersion && supportsAccountState(request))) {
+  if (version !== 1 && !((version === 2 || version === accountStateVersion) && supportsAccountState(request))) {
     error(406, 'Planner version unavailable');
   }
   return live;
@@ -66,8 +66,8 @@ export const POST: RequestHandler = async event => {
   const replay = alreadyApproved(live);
   if (replay) return replay;
   if (live.revision !== body.revision) return json({code: 'stale'}, {status: 409});
-  const current = live.state as (PlanningSnapshot & {version: number}) | null;
-  if (current?.version !== accountStateVersion) error(406, 'Planner version unavailable');
+  if (!live.state) error(406, 'Planner version unavailable');
+  const current = model.upgradePlannerData(live.state) as PlanningSnapshot & {version: number};
   const request = current.requests.filter(isPlanRequest).find(row => row.id === body.requestId);
   const draft = current.drafts.find(row => row.id === body.requestId && row.requestId === body.requestId);
   if (!request || !draft) error(422, 'No reviewed draft for this request');
@@ -86,6 +86,7 @@ export const POST: RequestHandler = async event => {
     id: model.uid(), planId: id, commitmentId: null, status: 'planned', priority: row.priority,
     original: row.planned, planned: row.planned,
   }));
+  for (const classId of plan.classOccurrenceIds ?? []) model.retainOccurrence(current, classId);
   const state = validatePlannerData({...current, plans: [...plans, plan], occurrences: [...current.occurrences, ...additions]});
   const rows = await db.update(planner).set({state, revision, writeId: model.uid()})
     .where(and(eq(planner.userId, userId), eq(planner.revision, live.revision))).returning({revision: planner.revision});
@@ -109,12 +110,14 @@ export const PUT: RequestHandler = async event => {
   } catch {
     error(400, 'Invalid planner data');
   }
-  if (state.version === accountStateVersion && !supportsAccountState(event.request)) error(406, 'Planner version unavailable');
+  if (state.version === 2 || (state.version === accountStateVersion && !supportsAccountState(event.request))) {
+    error(406, 'Planner version unavailable');
+  }
   // The shared projection excludes local metadata. A cached v1 writer cannot replace an upgraded row.
   const values = {state, writeId: body.writeId};
   const compatibleVersion = state.version === 1
     ? sql`${planner.state}->>'version' = '1'`
-    : sql`${planner.state}->>'version' IN ('1', ${String(accountStateVersion)})`;
+    : sql`${planner.state}->>'version' IN ('1', '2', ${String(accountStateVersion)})`;
   const rows = body.revision === 0
     ? await db.insert(planner).values({...values, userId, revision: 1}).onConflictDoNothing().returning()
     : await db.update(planner).set({...values, revision: sql`${planner.revision} + 1`})
