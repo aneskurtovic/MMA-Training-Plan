@@ -3,7 +3,7 @@ set -euo pipefail
 umask 077
 
 root=/opt/sylar-mma
-branch=production/sylar
+branch=main
 api=https://api.github.com/repos/aneskurtovic/MMA-Training-Plan
 
 exec 9>"$root/source.lock"
@@ -19,7 +19,7 @@ import json
 import sys
 
 statuses = [entry["state"] for entry in json.load(sys.stdin)["statuses"]
-            if entry["context"].startswith("ci/woodpecker/push/")
+            if entry["context"] == "ci/woodpecker/push/pipeline"
             and (entry.get("target_url") or "").startswith("https://ci.aneskurtovic.com/")]
 sys.exit(0 if statuses and all(state == "success" for state in statuses) else 3)
 '; then

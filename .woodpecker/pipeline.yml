@@ -1,7 +1,7 @@
 when:
   - event: pull_request
   - event: push
-    branch: [dev/sylar-accounts, production/sylar]
+    branch: [dev/sylar-accounts, main]
 
 steps:
   - name: check-and-build
