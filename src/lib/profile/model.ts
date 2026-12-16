@@ -30,6 +30,7 @@ export type Profile = {
   trainingStatus?: TrainingStatus;
   questionnaire?: Questionnaire;
   visit?: Visit;
+  temporaryTraining?: {id: string; value: string; start: string; end: string}[];
 };
 
 export type PlannerModel = typeof import('../../../planner/model.js');

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import {workspaceCopy} from '../ai/workspace-copy';
   import { obligationState } from '../plans/lifecycle';
   import { planCopy } from '../plans/copy';
   import { onMount, tick, type Snippet } from 'svelte';
@@ -433,6 +434,10 @@
           <button type="button" onclick={() => show({ kind: 'skip', id: item.id, item })}>{t.skip}</button>
         {/if}
         <button type="button" onclick={() => show({ kind: 'replace', id: model.uid(), item })}>{item.replacement ? t.reviewReplacement : t.replace}</button>
+        {#if item.status === 'planned' && !item.replacement && !item.legacy && !item.projected && !item.commitmentId
+          && item.planned.placement.kind !== 'week' && item.planned.placement.date >= today}
+          <a class="button" href={'#ai:replace:' + item.id}>{workspaceCopy[lang].replace}</a>
+        {/if}
       </details>
     {/if}
   </li>
@@ -461,6 +466,7 @@
     <div class="week-toolbar">
       <button class="week-primary" type="button" onclick={() => show({ kind: 'add', id: model.uid(), date: model.inRange(today, bounds.start, bounds.end) ? today : weekStart })}>{t.schedule}</button>
       <button type="button" onclick={() => { if (timetable) timetable.open = true; timetable?.scrollIntoView({ block: 'nearest' }); }}>{t.timetable}</button>
+      <a class="button" href="#ai:week">{workspaceCopy[lang].week}</a>
     </div>
 
     {#if panel || pending}

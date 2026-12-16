@@ -7,6 +7,10 @@ import {accountStateVersion, validatePlannerData} from '../../../../planner/mode
 import {isPlanRequest, reviewPlan, type PlanningSnapshot, type SavedPlan} from '../../../lib/ai/activation';
 import {localDate, type Occurrence, type Snapshot} from '../../../lib/training/planner';
 import {previewTransition, queueWarnings, readTransition} from '../../../lib/plans/lifecycle';
+import {orderedJSON} from '../../../../planner/serialization.js';
+import {reviewWorkspace} from '../../../lib/ai/workspace-review';
+import type {WorkspaceSnapshot} from '../../../lib/ai/workspace-request';
+import {requiresHandoff, workspaceDraft, workspaceRequest} from '../../../lib/ai/workspace-types';
 import type {RequestEvent, RequestHandler} from './$types';
 
 async function account(event: RequestEvent) {
@@ -60,6 +64,18 @@ export const POST: RequestHandler = async event => {
     const today = localDate(current.profile?.timezone ?? 'UTC');
     let state;
     try {
+      if (command.kind === 'publish' && !current.plans.some(row => row.id === command.draftId)) {
+        const draft = current.drafts.find(row => row.id === command.draftId);
+        if (draft && workspaceDraft(draft)) {
+          const accountState = current as WorkspaceSnapshot;
+          const request = accountState.requests.filter(workspaceRequest).find(row => row.id === draft.requestId);
+          const checked = reviewWorkspace(model, accountState, draft, request, draft.proposal.language);
+          if (!checked.selection || requiresHandoff(checked.selection)
+            || orderedJSON(checked.selection) !== orderedJSON(draft.proposal.approved)) {
+            return json({code: 'stale'}, {status: 409});
+          }
+        }
+      }
       const result = previewTransition(model, current, command, today, model.uid);
       if (result.next === current) return json({unchanged: true});
       if (result.blocked?.length) return json({code: 'invalid'}, {status: 422});

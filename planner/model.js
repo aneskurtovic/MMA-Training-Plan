@@ -387,7 +387,20 @@ function validRequest(item) {
   if (item.kind === undefined) return true;
   const booking = row => object(row) && isDate(row.date) && inRange(row.date, item.start, item.end)
     && (row.time === null || exactTime(row.time)) && (row.minutes === null || integer(row.minutes, 1, 1440));
-  return item.kind === 'create' && item.start <= '9999-12-18' && item.end === shift(item.start, 13)
+  const scope = item.scope;
+  const workspace = item.kind === 'workspace' && item.end <= '9999-12-29'
+    && Date.parse(item.end) - Date.parse(item.start) <= 365 * 86400000
+    && object(scope) && scope.start === item.start && scope.end === item.end && scope.timezone === item.timezone
+    && ['create', 'competition', 'remaining', 'week', 'continue', 'replace', 'convert'].includes(scope.intent)
+    && (scope.planId === undefined || isId(scope.planId))
+    && (scope.baseline === undefined || list(scope.baseline, row => typeof row === 'string'))
+    && list(scope.occurrenceIds, isId, 600) && unique(scope.occurrenceIds)
+    && list(scope.classChoiceIds, isId) && unique(scope.classChoiceIds)
+    && (scope.competition === undefined || validCompetition(scope.competition, item))
+    && typeof item.openDuration === 'boolean' && isString(item.brief, 1000)
+    && [item.targets, item.options].every(rows => records(rows, row => named(row.alias, 48)
+      && priority(row.priority) && validPrescription(row.planned, true)) && unique(rows.map(row => row.alias)));
+  return (workspace || (item.kind === 'create' && item.start <= '9999-12-18' && item.end === shift(item.start, 13)))
     && zone(item.timezone) && ['en', 'bs'].includes(item.language)
     && object(item.context) && Object.keys(item.context).length <= 30
     && Object.entries(item.context).every(([key, value]) => named(key, 40) && isString(value, 1000))
@@ -432,6 +445,8 @@ function validProfile(profile) {
     && (profile.trainingStatus === undefined || ['active', 'getting-started', 'returning'].includes(profile.trainingStatus))
     && (profile.questionnaire === undefined || validQuestionnaire(profile.questionnaire))
     && (profile.visit === undefined || validVisit(profile.visit))
+    && (profile.temporaryTraining === undefined || records(profile.temporaryTraining, row =>
+      named(row.value, 500) && dateRange(row)))
     && records(profile.memberships, item => named(item.name, 120))
     && records(profile.weights, item => isDate(item.date) && Number.isFinite(item.value) && item.value > 0
       && ['kg', 'lb'].includes(item.unit)));
@@ -519,9 +534,54 @@ function validAccountPlan(item) {
       && (row.workouts === undefined || records(row.workouts, workout => priority(workout.priority) && validPrescription(workout.planned, true)))));
 }
 
+function validCompetition(row, range) {
+  return object(row) && named(row.discipline, 120) && isDate(row.date) && inRange(row.date, range.start, range.end)
+    && ['estimated', 'confirmed'].includes(row.dateStatus)
+    && ['name', 'weightCategory', 'format', 'objectives', 'notes'].every(key => row[key] === undefined || isString(row[key], 1000))
+    && (row.weighInDate === undefined || (isDate(row.weighInDate) && row.weighInDate <= row.date))
+    && (row.rounds === undefined || integer(row.rounds, 1, 100));
+}
+
+function validDraftWorkout(row) {
+  return object(row) && isId(row.id) && priority(row.priority) && validPrescription(row.planned, true);
+}
+
+function validWorkspaceOperation(row) {
+  if (!object(row) || !isId(row.id)) return false;
+  if (row.op === 'selectClass') return isId(row.occurrenceId) && priority(row.priority) && validPrescription(row.planned, true, true);
+  if (row.op === 'add') return validDraftWorkout(row.workout) && row.id === row.workout.id;
+  if (row.op !== 'replace' && row.op !== 'remove') return false;
+  return row.targetId === row.id && validPrescription(row.before, true)
+    && (row.op === 'remove' || (validDraftWorkout(row.workout) && row.id === row.workout.id));
+}
+
+function validWorkspaceDraft(row) {
+  const { approved, multipart } = row;
+  return ['en', 'bs'].includes(row.language) && (row.origin === undefined || object(row.origin)) && (row.document === undefined || object(row.document))
+    && list(row.excluded, value => isString(value, 160), 1200) && unique(row.excluded)
+    && object(row.edits) && object(row.mappings) && object(row.mappings.places) && object(row.mappings.classes)
+    && [row.mappings.places, row.mappings.classes].every(map => Object.values(map).every(maybeId))
+    && object(row.profileDecisions)
+    && (multipart === undefined || (object(multipart) && named(multipart.group, 48)
+      && ['create', 'revise'].includes(multipart.kind) && integer(multipart.total, 2, 24) && object(multipart.parts)
+      && Object.entries(multipart.parts).every(([key, value]) => integer(Number(key), 1, multipart.total) && object(value))))
+    && (approved === undefined || (object(approved) && object(approved.scope) && dateRange(approved.scope)
+      && zone(approved.scope.timezone)
+      && ['create', 'competition', 'remaining', 'week', 'continue', 'replace', 'convert', 'standalone'].includes(approved.scope.intent)
+      && (approved.scope.planId === undefined || isId(approved.scope.planId))
+      && list(approved.scope.occurrenceIds, isId, 600) && list(approved.scope.classChoiceIds, isId)
+      && list(approved.operations, validWorkspaceOperation, 600) && unique(approved.operations.map(row => row.id))
+      && (approved.program === undefined || (validPlanContent(approved.program)
+        && records(approved.program.workouts, validDraftWorkout)
+        && (approved.program.competition === undefined || validCompetition(approved.program.competition, approved.program))
+        && (approved.program.restDates === undefined || list(approved.program.restDates, isDate, 366))
+        && (approved.program.weeklyTargets === undefined || Array.isArray(approved.program.weeklyTargets))))));
+}
+
 function validDraft(item) {
   if (!named(item.title, 120) || !maybeId(item.requestId) || !object(item.proposal)) return false;
   const proposal = item.proposal;
+  if (proposal.kind === 'ai-workspace') return validWorkspaceDraft(proposal);
   if (proposal.kind !== 'manual-plan') return true;
   return item.requestId === null && validPlanContent(proposal)
     && records(proposal.workouts, row => priority(row.priority) && validPrescription(row.planned, true))

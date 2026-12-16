@@ -6,7 +6,7 @@ import { exchangeCategories, planDays, priorities, replyExample, type PlanReques
 import { promptCopy } from './prompt-copy';
 
 type CalendarOccurrence = Occurrence & { seriesId?: string | null };
-type Location = { id: string; equipment: string[] };
+type Location = { id: string; name: string; equipment: string[] };
 export type PromptSnapshot = {
   revision: number;
   profile: Profile | null;
@@ -55,9 +55,8 @@ export function contextLabel(key: string, lang: Locale): string {
 
 export function createRequest(
   model: Planner, snapshot: PromptSnapshot, profile: Profile,
-  id: string, start: string, language: Locale, choices: PromptChoices,
+  id: string, start: string, language: Locale, choices: PromptChoices, end = model.shift(start, planDays - 1),
 ): PlanRequest {
-  const end = model.shift(start, planDays - 1);
   const context = Object.fromEntries(profileFields(profile, language)
     .filter(field => !(choices.excluded[field.key] ?? !field.suggested))
     .map(field => [field.key, field.value]));
