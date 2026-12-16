@@ -15,14 +15,22 @@ Update this section in place at each handoff. Only record changes that exist in 
 | Field | Current checkpoint |
 | --- | --- |
 | Integration branch | `dev/sylar-accounts` |
-| Starting point | `c722ad8f049a2285de914a1a3ef46ee501fada93` contains the approved handoff and Phase 1 assignments. |
-| Integrated session IDs | 01 `d274f38` and 02 `1c98f6b`, merged into `dev/sylar-accounts` at `03a1b50`. |
+| Starting point | Phase 2 resumed from fetched `origin/dev/sylar-accounts` at `f453487ccd4baf450ad764725cc4233cc464c9a7`. Both session worktrees used this base. |
+| Integrated session IDs | 01 `d274f38`, 02 `1c98f6b`, 03 `f49eca0` and 04 `1cdcce8`. Phase 2 merges are `56e8b19` and `33aee4e`. |
 | Phase 1 checkpoint | `73d23b723dabdab6f7ec065f3f707c3ed5441142` includes the integrated foundations and verification record. |
-| In progress | None. Phase 2 has yet to start. |
-| Next | Assign [03 and 04](#phase-2-implementation-briefs) from the same fetched `origin/dev/sylar-accounts` commit that contains this handoff. |
+| Phase 2 checkpoint | `e33b34fd760f146cedc6b059ecb6d2629db83621` integrates the profile, Today, Week links and shared storage validation. The board and code are available locally on `dev/sylar-accounts`. |
+| In progress | None. Phase 2 is integrated. Google sign-in remains pending development OAuth configuration. |
+| Next | Start [Phase 3](#phase-3--deliver-one-complete-ai-generated-plan) from the `dev/sylar-accounts` commit containing this board. Run 05 and 06 in parallel after agreeing on the request reference, date range, aliases and JSON example. Integrate them in 07. |
 | Shared decisions | Existing stack, Studio + Signal, English and Bosnian, copy/paste AI exchange, no test implementation before MVP. |
-| External dependencies | A configured development environment needs `ORIGIN`, `DATABASE_URL`, `BETTER_AUTH_SECRET`, `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`, with the authorized callback matching `ORIGIN`. See [deployment notes](../deploy/README.md). Keep secrets out of docs, prompts and commits. |
-| Next handoff | Use the storage contract and shell integration points below. Review authenticated navigation and sync in the configured environment during Phase 2. |
+| External dependencies | The checkout has no development `.env` values or inherited account settings. The local PostgreSQL check supplied a temporary `ORIGIN`, `DATABASE_URL` and `BETTER_AUTH_SECRET`. Real Google sign-in requires a development `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, a web-client callback matching `ORIGIN` and a Google account allowed by the consent screen. See [development accounts](DEVELOPMENT-ACCOUNTS.md). |
+| Next handoff | 05 can read the saved profile, questionnaire and independent class context. 06 can target the shared prescription and step contract. 07 can link directly to a workout with `#today:<occurrenceId>`. |
+
+## Phase 2 verification
+
+- **Build.** Node 24.19.0 passed `npm run check` with zero errors and warnings, followed by `npm run build`.
+- **Athlete flow.** Chromium verified interrupted onboarding, questionnaire saves, a single linked club class in Week, dated weight correction, scheduled and backdated training, and English and Bosnian navigation. A workout retained its checklist marks and selected step after reload. One-tap completion created one linked log with unknown actual minutes and effort, kept the planned duration, and promoted the next class. Today was inspected at 390 × 844 and 1440 × 900.
+- **Storage and sync.** The existing migrations ran on isolated PostgreSQL 17.9. Two browser contexts used seeded Better Auth sessions against the built app and its authenticated API. A version-1 IndexedDB store upgraded in place with recurring IDs and existing actuals intact. The fresh browser pulled the saved profile and completion from PostgreSQL, undid the completion and synced it back. The first browser reopened the workout with its checklist intact. The second browser also received the dismissed one-month invitation state. The API rejected a mismatched account header and a v1 client read of the upgraded snapshot.
+- **Google OAuth.** The signed-out account endpoint reported `googleReady: false`. The live Google redirect, consent and callback remain unverified until a development OAuth client and allowed test account are configured. The seeded development sessions verified the signed-in path after session creation.
 
 ## Phase 1 handoff
 
