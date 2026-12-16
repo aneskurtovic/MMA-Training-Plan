@@ -63,6 +63,10 @@ These are requirements for the proposed product. They do not describe the test c
 | P55 | Multiple drafts are independent and persist until deleted. | F39 preserves the original, saved workout and active schedule when deleting the copy. |
 | P56 | The MVP planning experience works entirely through in-app controls and the external text exchange. | No download, upload, print feature or raw-data editing is needed. |
 | P57 | Progress can be reconstructed from the athlete’s schedule and actual logs. Optional fields remain optional. | A class marked done counts once with unknown minutes. Adding its duration later changes time coverage without changing attendance. |
+| P58 | A camp has a discipline and a confirmed or estimated date. Only the athlete can confirm a date. | In F03 confirming an unchanged estimate affects the countdown label and leaves sessions in place. |
+| P59 | Cancelling a competition ends that camp. | F40 leaves no future camp obligations or automatic restart. History and independent bookings survive. |
+| P60 | A postponed competition requires review of the remaining camp. | F41 changes future work only after approval and retains the camp identity, past logs and independent classes. |
+| P61 | Competition reflections are optional and belong to the camp. | In F42 skipping all fields preserves the training report. No outcome is inferred or shared automatically. |
 
 ## Proposed safeguards to verify during design
 

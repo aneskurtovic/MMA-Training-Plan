@@ -85,6 +85,12 @@ Use Monday April 12 through Sunday April 18, 2027 in Europe/Sarajevo. The athlet
 | T73 | Follow F07 with two sessions on Tuesday and one partial on Thursday. Fill in the missing class duration later. | Three sessions throughout. Recorded time changes from 75 minutes across two sessions to 135 across three. Consistency stays unchanged. P57. |
 | T74 | Without a plan or scheduled work, quick-log two sessions with no duration or effort. | Show two sessions. No invented minutes, load or consistency percentage. No extra form required. P57. |
 | T75 | Archive a plan, edit its reusable workout and correct the date of a logged session across a week boundary. | Both weeks refresh. Count the activity once on its corrected day. Preserve the original prescription, recorded sets, units and link to the planned session. P57. |
+| T76 | Create a camp using only the required event fields, customize suggested phases and confirm the estimated date without moving it. | Camp theme, countdown, phase and weekly focus appear at activation. Confirmation changes the label only. No logistics tasks. P58. |
+| T77 | Try a camp with missing discipline, no date, an out-of-range date or an AI reply silently changing estimated to confirmed. | Explain the invalid or unauthorized field. Leave the current schedule unchanged. A regular plan needs no competition. P58. |
+| T78 | Cancel an active camp as in F40. Retry cancellation, replay a stale revision and cross week close. Repeat with a future camp. | No restart, duplicate archive, reminder or miss for withdrawn work. Keep independent sessions and history. Offer a fresh plan. P59. |
+| T79 | Postpone as in F41. Dismiss the preview, then resolve the June overlap and approve a revision twice. | No automatic calendar shift. Apply the revised dates, phases and future sessions once to the same camp. Preserve completed work. P60. |
+| T80 | Under the proposed waiting rule, mark a competition postponed with no replacement date. Cross a week boundary, then enter an estimate. | Hide the obsolete countdown. No new camp-only misses or reminders during the hold. Continue independent training and offer review when dated. P60. |
+| T81 | Finish one camp without feedback and another with a result and one note. Prepare the next prompt. | Both reports work. Only the second camp contains the entered details. No automatic sharing or change to consistency. P61. |
 
 ## Verification layers
 

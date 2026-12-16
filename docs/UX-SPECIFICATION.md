@@ -52,6 +52,13 @@ After one month, show a short summary of current sports, priorities and commitme
 | Weight | Record a measurement | Review trends, change units or correct an entry. |
 | Profile | Edit saved answers, places and regular schedule | Time zone, language, installation guidance, account sync status and recovery of pending changes. |
 
+## Fight camp in Today and Plan
+
+- **Create camp.** Ask for discipline, date and **Estimated** or **Confirmed**. Collapse optional event details under **Add details**. Suggest editable phases such as Foundation, Preparation and Fight week. Allow custom phases with any suitable duration.
+- **Today.** Use a camp accent and a text label. For example, “Fight camp · 21 days to estimated date” followed by “Preparation · Weekly focus · Consistent attendance”. Keep the next workout and its usual actions directly below. Omit absent guidance. Regular training keeps its usual theme until activation.
+- **Plan.** Show phase dates, event details and **Change date** or **Cancel camp**. For postponement show old and proposed dates and open the review of remaining training. Explain exactly which work ends before cancellation. Restore the usual theme after cancellation or completion.
+- **Camp summary.** Offer optional **Result**, **Reflection** and **What would you change next time?** alongside the existing summary. No separate competition history screen.
+
 ## Interaction safeguards
 
 - Give every primary action a visible label and accessible focus state. Keep error explanations next to the affected input. Never rely on color alone.

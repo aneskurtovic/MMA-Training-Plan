@@ -50,6 +50,8 @@ Enforce at most one active plan and non-overlapping approved ranges across the a
 
 Compute progress and summaries deterministically from stored dates, dispositions and actual logs. A late correction updates derived reports without rewriting a previously shared prompt. Keep weekly feedback optional and separate from actual attendance.
 
+Persist the competition details, date status, optional camp reflection and lifecycle changes with the account plan. Recheck the current camp version on cancellation and postponement. Apply the approved transition and update the affected obligations, reminders and scheduled cutover together. Ignore obsolete reminder jobs and prevent stale drafts or offline retries from reactivating a cancelled camp. Retain actual logs from the athlete's device for reconciliation.
+
 ## Calendar storage and reminders
 
 Migrate existing timed bookings as exact. Represent window, day and week placements explicitly through all reads, writes, validation, backup and sync. Keep timetable options separate from selected occurrences. Stable links between a weekly target, an occurrence and its log prevent double counting. Store recurring rules and expand the requested date range on demand so the current 364-day materialization limit does not restrict advance planning.

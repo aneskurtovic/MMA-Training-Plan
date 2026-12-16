@@ -8,7 +8,7 @@
 | --- | --- |
 | `format`, `version` | Exact values `sylar-plan-draft` and integer `2`. Reject unknown versions clearly. |
 | `request` | Copy the reference from the prompt when present. Required for revisions. A standalone create may omit it. It grants no access. |
-| `kind` | Either `create` or `revise`. Must match any supplied request. Camp creation uses the create flow with an event date. |
+| `kind` | Either `create` or `revise`. Must match any supplied request. Camp creation uses the create flow with a competition object. |
 
 SYLAR owns the athlete, scope, current revision, permitted changes, local time zone and mapping of short aliases to real records. The AI cannot assign database IDs, change ownership, record completed work or mark its own reply approved.
 
@@ -84,13 +84,31 @@ For this fixture the saved request allows April 5–18, 2027 inclusive in Europe
 }
 ```
 
-- Require title, goal, inclusive bounds and arrays for commitment references, workouts and schedule. Arrays may be empty for a plan built entirely from weekly targets. Allow optional phases and an optional event date within the plan. Use explicit local dates so a partial first week is unambiguous. If present, phases are ordered, named, in range and non-overlapping.
+- Require title, goal, inclusive bounds and arrays for commitment references, workouts and schedule. Arrays may be empty for a plan built entirely from weekly targets. Allow optional phases and a competition object for a camp. Use explicit local dates so a partial first week is unambiguous. If present, phases are ordered, named, in range and non-overlapping.
 - For full AI programs, request a handbook and weekly guidance across the whole date range. Manual plans can begin with only a name, goal and dates. The proposed handbook uses plain text and an equipment list. Benchmarks and sources are optional. Never require nutrition content.
 - Proposed weekly boundaries are Monday–Sunday clipped to the plan dates. Weekly entries have a focus and priorities. Ensure coverage with no gaps or overlaps. Compute totals from expanded bookings, including confirmed commitments once. Ask for correction if output stops early. Do not require an activity every day.
 - Optional dated variations append a plain-text instruction to exactly one workout occurrence. If the reference is missing or ambiguous, request a distinct workout key. Use a separate workout for materially different sessions. Repeated occurrences cannot depend on live AI calculations or executable formulas.
 - A commitment reference points to an existing series or occurrence. Reuse actual dates with their exceptions. For unconfirmed bookings, supply pending aliases in the prompt. The proposed optional `plan.classSuggestions` array lets the AI return a time learned during the interview. An example entry is `{"alias":"class-tue","weekday":"tuesday","time":"19:00","minutes":75}`. Each entry must match exactly one pending alias in `commitments`. The athlete confirms the selection and whether it continues beyond the plan. Time is optional. Location is optional. For a one-off selection use a specific local date instead of a weekday. If the suggestion is missing, resolve the alias manually before approval. Check the expanded schedule again. Never guess a continuing recurrence.
 - Each workout key is unique inside the draft. Resolve every schedule entry to one workout and one permitted place when specified. Allow a null place when no location is needed. Expand each listed date once. Use the proposed categories below. Coach-led sessions can use quick logging.
 - A program may consist entirely of weekly targets. An individually empty week can be intentional rest. A summary without any workouts, commitments, weekly targets or planned rest needs clarification.
+
+## Camp details
+
+Proposed fragment inside `plan`. Omit `competition` for ordinary training.
+
+```json
+{
+  "competition": {
+    "discipline": "MMA",
+    "date": "2027-04-18",
+    "dateStatus": "estimated"
+  }
+}
+```
+
+Require a nonblank discipline, a local date within the plan and a status of `estimated` or `confirmed` for a camp. Optional text fields are `name`, `weightCategory`, `format`, `objectives` and `notes`. Allow an optional local `weighInDate` and positive integer `rounds`. Keep private details omitted from the prompt intact in SYLAR. Phase suggestions use the existing `phases` array.
+
+Use a scoped structural revision for postponement (`kind: revise`, saved request and proposed `plan`). Keep the same camp identity. Match the new date and its status to the athlete's request. Limit edits to the authorized remainder and explicitly review displaced work. A single-session edit cannot change the event. Reject attempts to confirm an estimate without authorization, cancel a camp or write a competition result. A revision for a cancelled camp cannot be applied.
 
 ## Session content for both draft kinds
 
@@ -183,7 +201,7 @@ An addition uses a unique draft-local key and the same placement rules as a sess
 
 ## Structural proposal versus single-session edit
 
-For a broad change, the proposed v2 design reuses a complete program payload with an existing-plan reference in the saved request. The assistant describes the new goal, dates, phases and future work. The request records the original plan, version and authorized future boundary. The athlete chooses the effect in SYLAR after seeing the comparison.
+For a broad change, the proposed v2 design reuses a complete program payload with an existing-plan reference in the saved request. The assistant describes the new goal, dates, phases and future work. The request records the original plan, version and authorized future boundary. The athlete chooses the effect in SYLAR after seeing the comparison. An explicit postponement already selects revision of the same camp. Starting a different plan is a separate action.
 
 - **Revise current plan** retains the existing identity. Preserve previous versions, elapsed weeks and logs. Apply only reviewed future changes. Explicitly show any sessions that would end or move.
 - **Start a new plan** previews a distinct identity and handover date. Archive the outgoing plan at cutover. Preserve independent commitments and all prior history.

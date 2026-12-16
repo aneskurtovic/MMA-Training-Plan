@@ -131,6 +131,20 @@ See [AI planning](AI-INTEGRATION.md) for the workflow and [exchange design](AI-E
 
 Save detailed charts, period comparisons, records, streaks, awards and automated coaching insights for later. No additional questionnaire or usage tracking is needed for progress.
 
+## Batch 10 · Fight camp
+
+A camp is a dated training plan for a competition. It shares Today, Week, Plan and workout logging with regular training.
+
+| Decision | Launch behavior |
+| --- | --- |
+| Setup | Require discipline and a confirmed or estimated competition date. Let the athlete add the competition name, weight category, weigh-in date, format, rounds, personal objectives and context. Leave deeper questions to the external AI. |
+| During camp | Give the active camp a distinct visual theme. Surface the countdown, current phase and weekly focus alongside today's training. Label estimates clearly. |
+| Phases | SYLAR suggests a starting structure. The athlete or their AI can customize the names, dates and number of phases. The athlete approves the plan. |
+| Cancelled competition | End the camp as cancelled. Offer a new plan. Keep independent training available and leave the prior plan archived. |
+| Postponed competition | Revisit the remaining camp for the new date. Review and approve the revised schedule before applying it. |
+| After competition | Offer an optional result, personal reflection and lessons learned on the camp summary. Skipping them never blocks finishing the plan. |
+| Out of scope | No fight-week logistics checklist or separate competition record in the MVP. |
+
 ## Decisions across batches 01–07
 
 | Situation | Athlete experience |
@@ -180,4 +194,4 @@ Make SYLAR an installable progressive web app (PWA). Keep normal browser access.
 
 ## Discovery sequence
 
-Batches 01–09 cover training, external AI planning, draft review and progress essentials. Batch 10 focuses on fight camp. The [implementation handoff](IMPLEMENTATION-PLAN.md) records proposed defaults, outstanding questions, milestones and acceptance scenarios. A proposal in these documents is not evidence that the feature exists.
+Batches 01–10 cover training, external AI planning, draft review, progress essentials and fight camp. The next discussion concerns account access and offline use. The [implementation handoff](IMPLEMENTATION-PLAN.md) records proposed defaults, outstanding questions, milestones and acceptance scenarios. A proposal in these documents is not evidence that the feature exists.

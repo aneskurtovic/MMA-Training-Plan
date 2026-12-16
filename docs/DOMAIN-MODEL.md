@@ -150,6 +150,18 @@ For each automatic miss create a visible, actionable in-app notice at the schedu
 
 **Timing assumption for review.** Use Monday 00:00 local time to close the preceding Monday–Sunday week. Group simultaneous misses in one notice listing each affected session. At a session's scheduled time, an optional reminder is separate from an automatic miss. For an offline device show pending notices on return. Never invent a workout time for flexible work.
 
+## Fight camp lifecycle
+
+Keep competition details on the camp version. Compute the countdown from the local calendar date. The estimate flag describes the event date, independent of whether the athlete approved the plan. Confirming an unchanged date updates its label without rescheduling. A different date requires review.
+
+| Athlete action | Effect |
+| --- | --- |
+| Cancel the competition | Preview the affected sessions and confirm. Archive the camp as cancelled, withdraw remaining camp-only obligations and reminders, and release any future activation. Preserve logs, past outcomes and independent bookings. Withdrawn work cannot become a miss. Offer a fresh AI or manual plan. |
+| Postpone the competition | Keep the camp identity and completed history. Review the new date, phase boundaries, upcoming sessions, end date and conflicts with any next plan. Accept a revision together or leave it pending. Never shift bookings by a fixed offset automatically. |
+| Finish camp | Use the plan report. Save optional result and reflections with this camp, separate from training attendance and consistency. Reaching the date alone says nothing about participation or outcome. |
+
+**Proposed default while postponed.** Once the athlete explicitly marks the event postponed, suspend outstanding camp-only expectations and their reminders from that point. If the new date is unknown, show “Awaiting date” and hide the old countdown. A known new date can be confirmed or estimated. Keep the old plan available for comparison until the athlete approves the revised remainder. Dismissing a draft leaves the hold in place. If the original end date passes, retain the postponed status without claiming a result or extending the camp into another plan. Allow independent logging throughout. Opening the revision editor alone never suspends training.
+
 ## Consistency and priority
 
 For each counted obligation give one point for completion, half for partial completion and zero for a skip or miss. Divide earned points by the number of counted obligations and multiply by 100. Round only the displayed result. Keep session counts, training minutes and activity type separate from the score. Before week close distinguish pending work from misses.

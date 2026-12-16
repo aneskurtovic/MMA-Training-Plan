@@ -38,7 +38,7 @@ A gym-only athlete saves a basic profile and skips AI setup, records a completed
 
 ## F03 · Replace an active plan with a camp
 
-The athlete receives a fight date during week three of an existing plan. They start a camp draft, choose which history to share and review the proposed transition. Inspect any future sessions that would be replaced. Rejecting the draft leaves the original plan intact. Accepting an immediate switch archives the original plan and activates the camp together. The athlete keeps their logs and independent commitments.
+During week three of an existing plan the athlete gets an estimated MMA competition date. They start a camp draft, select history to share and customize the suggested phases with their AI. They review the proposed transition. Inspect any future sessions that would be replaced. Rejecting the draft leaves the original plan intact. Accepting an immediate switch archives the original plan and activates the camp together. The athlete keeps their logs and independent commitments. Today adopts the camp theme and shows the estimated countdown, current phase and weekly focus. Confirming the same date removes the estimate label.
 
 For a future camp, preview the cutover and list displaced unlogged plan sessions. Preserve commitments in the gap. Leave an unapproved camp in drafts. After camp the athlete can use the archived program and actual history to prepare a new continuation.
 
@@ -192,3 +192,15 @@ A draft has a missing workout, a Friday overlap and a weekly time increase. The 
 ## F39 · Explore alternatives privately
 
 The athlete renames a draft, duplicates it and edits the copy. The original is intact. They explicitly save a workout from the copy, then delete the copy. The saved workout, original draft and live calendar remain. No export or comparison screen is involved.
+
+## F40 · Competition cancelled
+
+On Wednesday the athlete selects **Cancel camp**. The preview shows that Friday's camp workout will be withdrawn and Thursday's independent club booking will stay. They confirm. Monday's log remains visible, Friday creates no reminder or miss, and the camp is archived as cancelled. SYLAR offers **Create a new plan** with AI or manually. The athlete can log Thursday's session before deciding.
+
+## F41 · Competition postponed
+
+The event moves from May 23 to June 13. The athlete selects **Postponed**, enters the new date and reviews the remaining camp manually or with their AI. A plan due to start June 1 now conflicts. SYLAR shows both dates, changed phases and affected sessions. The athlete resolves the overlap and approves a new version of the same camp. Completed work and regular classes stay intact. If the organizer has no new date yet, use the [proposed waiting behavior](DOMAIN-MODEL.md#fight-camp-lifecycle).
+
+## F42 · Reflect after competition
+
+From the camp summary the athlete records a result and a lesson, leaves the reflection empty and finishes. They can return to the archived camp to edit the note. Skipping every field also works. The next plan starts with no result attached. Only notes the athlete selects can enter its AI prompt.

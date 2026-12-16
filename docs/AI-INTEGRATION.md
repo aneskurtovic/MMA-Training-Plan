@@ -9,13 +9,19 @@ The athlete moves text between SYLAR and their own assistant. Google AI Studio a
 | Athlete intent | Prepare automatically | Expected proposal |
 | --- | --- | --- |
 | Create a plan | Current priorities, availability, equipment and commitments | Complete new plan with a weekly strategy |
-| Prepare for competition | Relevant sport, event date if known, commitments, current plan and selected history | Dated camp with a replacement preview where needed |
+| Prepare for competition | Discipline, confirmed or estimated date, commitments, current plan and selected history | Dated camp with a replacement preview where needed |
 | Revise remaining training | Active plan, completed work summary, remaining targets and changed constraints | Changes limited to the authorized future period |
 | Plan next week | Weekly targets, selected classes, timetable options and other bookings | A week of proposed choices and sessions respecting the broader plan |
 | Continue a previous program | Chosen archived plan and actual outcomes, current profile and availability | Fresh draft with new dates and no copied completion records |
 | Replace one workout | Original session, relevant equipment, available time and nearby commitments | One targeted replacement |
 
 These are intents visible to the athlete. The exchange format still needs to define how week planning fills an empty week and how wider revisions can add or remove work. Never turn an omitted session into an implicit deletion.
+
+## Competition context
+
+Ask the athlete for the discipline and a confirmed or estimated date before generating a camp. Include only the optional event details they choose to share. Offer a phase outline and ask the assistant to discuss changes with the athlete during the interview. Keep estimates explicit. Do not invent event details or add a logistics checklist.
+
+For postponement, use **Revise remaining training** with the original and new event dates, the allowed future period, completed work summary and independent commitments. Request a revised phase outline and weekly schedule for the same camp. If no date is available, wait for an estimate. For cancellation, close the camp in SYLAR and offer **Create a plan**. For a finished camp, leave results and reflections out of future prompts unless the athlete selects them.
 
 ## Bring an existing plan into SYLAR
 
@@ -81,7 +87,7 @@ Present a separate list of optional profile, commitment and temporary suggestion
 
 For a new block, SYLAR computes a concise summary from the selected periods. Include objectives, completion counts, planned versus actual time, distinct training days, average recorded effort, common missed slots, available exercise results and selected check-ins. Use only measured set results for exercise history. Distinguish explicit skips from unreported sets. Never infer that a completed session achieved its prescribed weights or reps. Use recorded effort only where supplied. Show sample size and dates. A missing log is not evidence of zero effort. Use a cancellation reason only if supplied. Never require one.
 
-For an interrupted plan, show what was actually completed and the remaining goal. Ask the assistant to confirm what has changed since the break. For a weekly revision, restrict changes to the allowed future targets. Keep changes to goal, dates or phases outside a session-only request. A structural planning request may propose new goals, length and phases. Show both revision and replacement choices to the athlete at import. A new camp goes through a complete transition preview.
+For an interrupted plan, show what was actually completed and the remaining goal. Ask the assistant to confirm what has changed since the break. For a weekly revision, restrict changes to the allowed future targets. Keep changes to goal, dates or phases outside a session-only request. A structural planning request may propose new goals, length and phases. Show both revision and replacement choices to the athlete at import unless the request is specifically to revise a postponed camp. A new camp goes through a complete transition preview.
 
 The athlete previews and deselects information before copying. Weight trends and individual notes require explicit inclusion. Keep raw history out by default. The external assistant has no automatic access to earlier conversations. An expired travel restriction should never be described as current.
 
