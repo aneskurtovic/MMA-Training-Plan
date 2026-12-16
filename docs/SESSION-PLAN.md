@@ -15,17 +15,27 @@ Update this section in place at each handoff. Only record changes that exist in 
 | Field | Current checkpoint |
 | --- | --- |
 | Integration branch | `dev/sylar-accounts` |
-| Starting point | Phase 4 fetched `origin/dev/sylar-accounts` and confirmed the local Phase 3 handoff `93211688d72f68d0e0ba8cbb720408bcac7f3c89` was HEAD. Sessions 08 and 09 started from `f0dfccc55b93c56b3b206f6de1e1c42833e78e71` in separate worktrees. |
-| Integrated session IDs | 01 `d274f38`, 02 `1c98f6b`, 03 `f49eca0`, 04 `1cdcce8`, 05 `88db456`, 06 `c1f9f0c`, 07 `378e651`, 08 `d2404ec`, 09 `45fcdab` with `2a6311f`, and 10 `16aafd2`. Phase 4 worker merges are `3348053` and `5edce99`. |
+| Starting point | Session 11 started from `b1b7420b1a493197ded83f6ca6fc3ca7b1c066cc` in `.sylar-worktrees/session-11` on `work/sylar-11`. The development branch and its remote matched at the start. |
+| Integrated session IDs | 01 `d274f38`, 02 `1c98f6b`, 03 `f49eca0`, 04 `1cdcce8`, 05 `88db456`, 06 `c1f9f0c`, 07 `378e651`, 08 `d2404ec`, 09 `45fcdab` with `2a6311f`, 10 `16aafd2`, and 11 `dfa0025`. Phase 4 worker merges are `3348053` and `5edce99`. |
 | Phase 1 checkpoint | `73d23b723dabdab6f7ec065f3f707c3ed5441142` includes the integrated foundations and verification record. |
 | Phase 2 checkpoint | `e33b34fd760f146cedc6b059ecb6d2629db83621` integrates the profile, Today, Week links and shared storage validation. The board and code are available locally on `dev/sylar-accounts`. |
 | Phase 3 checkpoint | `376199d6bc4bbd792d91dd88e24b407e36a7ba6a` includes the signed-in two-week workflow, saved review, online approval and Today handoff. This board and the code are committed locally on `dev/sylar-accounts`. |
 | Phase 4 checkpoint | `16aafd218596ce95c34c770338ca414296e3efab` integrates Week, guided training and weekly review on account storage v3. The code and this board are local on `dev/sylar-accounts`. |
-| In progress | None. See Phase 4 verification and remaining gaps below. |
-| Next | Start [Phase 5](#phase-5--adapt-plans-and-support-fight-camp) from the local `dev/sylar-accounts` commit containing this board. Session 11 owns manual planning and plan lifecycle. Session 12 owns the AI draft workspace and can start in parallel after agreeing on ownership and any shared fields. Session 13 starts after 10–12. |
+| Phase 5 checkpoint | Session 11 was merged as `ea86a1aa6f031ad4618e0d4c70c4b4878d26e494`. This board and code are integrated locally on `dev/sylar-accounts`. |
+| In progress | None. Session 11 is complete. |
+| Next | Session 12 owns the [AI draft workspace](#phase-5--adapt-plans-and-support-fight-camp). Start from the commit containing this board. Session 13 starts after 10–12. |
 | Shared decisions | Existing stack, Studio + Signal, English and Bosnian, copy/paste AI exchange, no test implementation before MVP. |
 | External dependencies | The development `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` were absent. For the verified local origin, authorize `http://localhost:5173/api/auth/callback/google` on the development web client and allow the test Google account in the consent screen. The isolated development run supplied `ORIGIN`, `DATABASE_URL` and `BETTER_AUTH_SECRET`. See [development accounts](DEVELOPMENT-ACCOUNTS.md). |
-| Next handoff | Reuse storage v3, recurrence IDs and the weekly summary rules. Session 11 should publish a transition and suspension interface for Session 13 and have weekly closing consume it. Keep plan lifecycle changes separate from club commitments and logged results. Session 12 should preserve the approved two-week flow when adding exchange intents. Defer test implementation until MVP. |
+| Next handoff | Preserve the approved two-week flow and the manual draft discriminator when expanding requests and drafts. Use the [Phase 5 storage contract](PLANNER-STORAGE.md#phase-5-plan-lifecycle) to hand reviewed proposals to Session 13. Keep lifecycle transitions separate from club commitments and actual logs. Defer test implementation until MVP. |
+
+## Session 11 verification
+
+- **Build.** Node 24.19.0 passed `npm run check` with zero errors and warnings, followed by `npm run build` on the integrated development branch. The checkpoint is local. The remote still points to `b1b7420`.
+- **Phone and desktop.** Chromium at 390 × 844 and 1440 × 900 exercised plan creation, phase and weekly focus, a structured workout and template, week copy with existing class references, draft reload, activation and revision. A fresh desktop browser loaded the active and queued plans from PostgreSQL. Pause hid affected plan work and kept the independent recurrence visible in Week. Continuing the original calendar restored the future workout. Archival, repeat, continuation and the Bosnian Plan library were exercised.
+- **Transitions and weekly close.** In an isolated PostgreSQL account, a closed week reported its independent miss and excluded the suspended plan obligation. A changed calendar held an approved handover for review. Explicit approval replaced the incumbent and preserved its original end. A clean queue activated once and completed on its last date with a provisional report. An overlapping proposal remained a draft until the athlete reviewed an explicit handover. Shift remainder retained the original suspended row and prescription, reissued its workout and moved future work. When a shift overlapped a reserved plan, the preview showed the collision and the athlete resumed the original dates.
+- **Historical records.** The existing club recurrence, independently measured log and newly logged plan workout retained their IDs and actuals. The future workout edit retained its original prescription under the same occurrence ID.
+- **Compatibility.** The existing two-week AI flow accepted the copied prompt's sample reply, preserved the class and actuals and opened a guided workout with imported sets. The v2 IndexedDB account upgraded to v3 with checklist progress intact. An authenticated API check revised a camp-shaped plan and released its postponement hold in one revision. Session 13 owns the camp UI and its browser acceptance.
+- **Remaining verification.** Local browsers used seeded Better Auth sessions. Live Google OAuth, a live external AI chat, physical-phone behavior and Woodpecker for this checkpoint remain unverified.
 
 ## Phase 4 verification
 
