@@ -26,3 +26,7 @@ The application runs as a Node.js container behind the platform Caddy proxy. Its
 6. Sign in with a test account, save a session, and verify a second browser can load it. For a user migrating from GitHub Pages, export a backup there and restore it into their signed-in planner on the new domain.
 
 The database volume is shared across release directories. A failed application health check restarts the previous app image when one exists. Migrations are applied before the application switches, so future schema changes must allow the previous app to run during rollback. Back up the `sylar` database using the platform’s tenant backup process.
+
+## Verify a production release
+
+After Woodpecker passes on `main`, Hetzner picks up the revision on the next timer run, normally within a few minutes. Compare the revision from `https://sylar.aneskurtovic.com/api/health` with the passing commit in Woodpecker. On Hetzner, `systemctl list-timers sylar-deploy.timer` shows the next check and `journalctl -u sylar-deploy.service -n 80` shows the deployment result. In Grafana, query `{stack="sylar-mma"}` for the app and PostgreSQL logs.
