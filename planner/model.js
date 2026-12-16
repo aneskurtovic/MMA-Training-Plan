@@ -32,8 +32,13 @@ export function inRange(date, start, end) {
   return date >= start && date <= end;
 }
 
-export function newState() {
-  return {version: 1, revision: 0, periods: [], locations: [], series: [], sessions: [], logs: [], applied: []};
+export const accountStateVersion = 2;
+
+const emptyAccountFields = () => ({profile: null, commitments: [], plans: [], occurrences: [], progress: [], requests: [], drafts: []});
+
+export function newState(account = false) {
+  const legacy = {version: 1, revision: 0, periods: [], locations: [], series: [], sessions: [], logs: [], applied: []};
+  return account ? {...legacy, ...emptyAccountFields(), version: accountStateVersion} : legacy;
 }
 
 const guestStore = 'sylar-mma';
@@ -51,14 +56,18 @@ export function useAccountStorage(id) {
 
 function openDatabase(name) {
   return new Promise((resolve, reject) => {
-    const request = indexedDB.open(name, 1);
-    request.onupgradeneeded = () => request.result.createObjectStore('data');
+    // Old account tabs must close before this upgrade. Once upgraded they cannot reopen with version 1.
+    const request = indexedDB.open(name, name === guestStore ? 1 : 2);
+    request.onupgradeneeded = event => {
+      if (event.oldVersion === 0) request.result.createObjectStore('data');
+    };
     request.onsuccess = () => resolve(request.result);
     request.onerror = () => reject(request.error);
   });
 }
 
-function database() {
+function database(accountId) {
+  if (accountId !== undefined && storageName !== guestStore + ':' + accountId) throw new Error('accountChanged');
   connection ??= openDatabase(storageName).then(db => {
     db.onversionchange = () => {
       db.close();
@@ -72,16 +81,34 @@ function database() {
   return connection;
 }
 
+function decodedLocalState(db, state) {
+  const account = db.name !== guestStore;
+  if (state === undefined) return newState(account);
+  if (!object(state) || !Number.isSafeInteger(state.revision) || state.revision < 0) throw new Error('invalidBackup');
+  if (!account && state.version === 1) return state;
+  if (account) {
+    const data = upgradePlannerData(state);
+    return {...state, ...data};
+  }
+  throw new Error('invalidBackup');
+}
+
 function readState(db) {
   return new Promise((resolve, reject) => {
     const request = db.transaction('data').objectStore('data').get('state');
-    request.onsuccess = () => resolve(request.result ?? newState());
+    request.onsuccess = () => {
+      try {
+        resolve(decodedLocalState(db, request.result));
+      } catch (error) {
+        reject(error);
+      }
+    };
     request.onerror = () => reject(request.error);
   });
 }
 
-export async function load() {
-  return readState(await database());
+export async function load(accountId) {
+  return readState(await database(accountId));
 }
 
 export async function loadGuest() {
@@ -95,11 +122,16 @@ export async function loadGuest() {
 
 export function backupData(state) {
   const {version, periods, locations, series, sessions, logs, applied} = state;
-  return {version, periods, locations, series, sessions, logs, applied};
+  const legacy = {version, periods, locations, series, sessions, logs, applied};
+  if (version === 1) return legacy;
+  if (version !== accountStateVersion) throw new Error('invalidBackup');
+  const {profile, commitments, plans, occurrences, progress, requests, drafts} = state;
+  return {...legacy, profile, commitments, plans, occurrences, progress, requests, drafts};
 }
 
 export function hasTrainingData(state) {
-  return Boolean(state.periods.length || state.locations.length || state.sessions.length || state.logs.length);
+  return Boolean(state.periods.length || state.locations.length || state.series.length || state.sessions.length
+    || state.logs.length || state.commitments?.length || state.plans?.length || state.occurrences?.length || state.progress?.length);
 }
 
 function writeState(db, update) {
@@ -111,7 +143,7 @@ function writeState(db, update) {
     let failure;
     request.onsuccess = () => {
       try {
-        result = update(request.result ?? newState());
+        result = update(decodedLocalState(db, request.result));
         if (result) store.put(result, 'state');
       } catch (error) {
         failure = error;
@@ -124,26 +156,32 @@ function writeState(db, update) {
 }
 
 // The revision check and write share one transaction so stale tabs cannot overwrite newer logs.
-export async function commit(next, expectedRevision) {
-  return writeState(await database(), current => {
+export async function commit(next, expectedRevision, accountId) {
+  const db = await database(accountId);
+  return writeState(db, current => {
     if (current.revision !== expectedRevision) throw new Error('stale');
-    const updated = {...backupData(next), revision: expectedRevision + 1};
-    if (storageName !== guestStore) {
+    if (next.version !== current.version) throw new Error('invalidBackup');
+    const data = db.name === guestStore ? backupData(next) : validatePlannerData(next);
+    const updated = {...data, revision: expectedRevision + 1};
+    if (db.name !== guestStore) {
       updated.sync = {base: current.sync?.base ?? 0, writeId: uid()};
     }
     return updated;
   });
 }
 
-export async function acceptRemote(expectedRevision, serverRevision, state, replaceLocal = false) {
-  return writeState(await database(), current => {
+export async function acceptRemote(expectedRevision, serverRevision, state, replaceLocal = false, accountId) {
+  const db = await database(accountId);
+  if (db.name === guestStore) throw new Error('invalidBackup');
+  const data = upgradePlannerData(state);
+  return writeState(db, current => {
     if (current.revision !== expectedRevision || (!replaceLocal && current.sync?.writeId)) return;
-    return {...backupData(state), revision: current.revision + 1, sync: {base: serverRevision}};
+    return {...data, revision: current.revision + 1, sync: {base: serverRevision}};
   });
 }
 
-export async function markSynced(base, writeId, serverRevision) {
-  return writeState(await database(), current => {
+export async function markSynced(base, writeId, serverRevision, accountId) {
+  return writeState(await database(accountId), current => {
     if (current.sync?.base !== base) return;
     const sync = current.sync.writeId === writeId
       ? {base: serverRevision} : {...current.sync, base: serverRevision};
@@ -196,8 +234,27 @@ function validPlan(plan) {
 }
 
 export function validateBackup(file) {
-  const state = file?.data;
-  if (file?.format !== 'sylar-mma-backup' || file.version !== 1 || !object(state) || state.version !== 1
+  if (file?.format !== 'sylar-mma-backup' || file.version !== 1) throw new Error('invalidBackup');
+  return validatePlannerData(file.data);
+}
+
+export function restorePlannerBackup(current, backup) {
+  if (current.version === backup.version) return {...current, ...backup};
+  if (current.version !== accountStateVersion || backup.version !== 1) throw new Error('invalidBackup');
+  const {version: _legacyVersion, logs, ...legacy} = backup;
+  const accountLogs = current.logs.filter(log => log.outcome !== undefined || log.category !== undefined);
+  const accountLogIds = new Set(accountLogs.map(log => log.id));
+  return {...current, ...legacy, logs: [...logs.filter(log => !accountLogIds.has(log.id)), ...accountLogs]};
+}
+
+export function upgradePlannerData(input) {
+  const data = validatePlannerData(input);
+  return data.version === 1 ? {...data, ...emptyAccountFields(), version: accountStateVersion} : data;
+}
+
+export function validatePlannerData(state) {
+  const account = state?.version === accountStateVersion;
+  if (!object(state) || (!account && state.version !== 1)
     || !records(state.periods, item => named(item.name, 120) && isString(item.goal, 4000)
       && isDate(item.start) && isDate(item.end) && item.start <= item.end && (item.competition === null || isDate(item.competition)))
     || !records(state.locations, item => named(item.name, 120) && list(item.equipment, key => equipment.includes(key), equipment.length)
@@ -206,13 +263,15 @@ export function validateBackup(file) {
       && isDate(item.until) && inRange(item.until, item.first.date, shift(item.first.date, 364)))
     || !records(state.sessions, item => validPlan(item.original) && validPlan(item.planned)
       && maybeId(item.seriesId) && ['planned', 'skipped', 'removed'].includes(item.status))
-    || !records(state.logs, item => validLog(item) && maybeId(item.sessionId))
+    || !records(state.logs, item => validLog(item, account) && maybeId(item.sessionId))
     || !list(state.applied, value => typeof value === 'string' && /^[0-9a-f]{64}$/.test(value))
-    || !unique(state.applied)) throw new Error('invalidBackup');
+    || !unique(state.applied) || (account && !validAccountFields(state))) throw new Error('invalidBackup');
 
   const locations = new Set(state.locations.map(item => item.id));
   const periods = new Set(state.periods.map(item => item.id));
-  const sessions = new Set(state.sessions.map(item => item.id));
+  const sessionIds = state.sessions.map(item => item.id);
+  if (account) sessionIds.push(...state.occurrences.map(item => item.id));
+  const sessions = new Set(sessionIds);
   const series = new Map(state.series.map(item => [item.id, item]));
   const linked = state.logs.flatMap(log => log.sessionId === null ? [] : [log.sessionId]);
   const validReferences = plan => (plan.locationId === null || locations.has(plan.locationId))
@@ -221,16 +280,81 @@ export function validateBackup(file) {
     || !state.sessions.every(item => validReferences(item.original) && validReferences(item.planned)
       && (item.seriesId === null || (series.has(item.seriesId) && item.id === item.seriesId + ':' + item.original.date
         && inRange(item.original.date, series.get(item.seriesId).first.date, series.get(item.seriesId).until))))
-    || !state.logs.every(validReferences) || !linked.every(id => sessions.has(id)) || !unique(linked)) {
+    || !state.logs.every(validReferences) || sessions.size !== sessionIds.length
+    || !linked.every(id => sessions.has(id)) || !unique(linked)
+    || (account && !state.progress.every(({id}) => sessions.has(id)))) {
     throw new Error('invalidBackup');
   }
-  return state;
+  return backupData(state);
 }
 
-function validLog(log) {
+export const outcomes = ['completed', 'partial', 'stopped-early', 'skipped', 'missed'];
+export const categories = ['combat-sports', 'strength', 'conditioning', 'endurance', 'mobility', 'recovery', 'sport-recreation', 'other'];
+const exactTime = value => typeof value === 'string' && /^(?:[01]\d|2[0-3]):[0-5]\d$/.test(value);
+const dateRange = item => isDate(item.start) && isDate(item.end) && item.start <= item.end;
+const containsId = (items, id) => id === null || items.has(id);
+
+function validProfile(profile) {
+  return profile === null || (object(profile)
+    && (profile.setupPath === null || ['ai', 'manual', 'tracking'].includes(profile.setupPath))
+    && (profile.currentTraining === null || list(profile.currentTraining, label => named(label, 120), 100))
+    && (profile.experience === null || named(profile.experience, 120))
+    && zone(profile.timezone) && ['metric', 'imperial'].includes(profile.units)
+    && records(profile.memberships, item => named(item.name, 120))
+    && records(profile.weights, item => isDate(item.date) && Number.isFinite(item.value) && item.value > 0
+      && ['kg', 'lb'].includes(item.unit)));
+}
+
+function validPrescription(item) {
+  return object(item) && named(item.title, 120) && named(item.activity, 120) && categories.includes(item.category)
+    && zone(item.timezone) && isString(item.notes, 4000)
+    && (item.duration === null || integer(item.duration, 1, 1440))
+    && object(item.placement) && isDate(item.placement.date)
+    && (item.placement.kind === 'day' || (item.placement.kind === 'exact' && exactTime(item.placement.time)));
+}
+
+function validAccountFields(state) {
+  if (!validProfile(state.profile)
+    || !records(state.commitments, item => named(item.title, 120) && maybeId(item.membershipId))
+    || !records(state.plans, item => named(item.title, 120) && dateRange(item)
+      && ['active', 'upcoming', 'archived'].includes(item.status))
+    || !records(state.occurrences, item => validPrescription(item.original) && validPrescription(item.planned)
+      && maybeId(item.commitmentId) && maybeId(item.planId) && !(item.commitmentId && item.planId)
+      && ['planned', 'skipped', 'removed'].includes(item.status))
+    || !records(state.progress, item => maybeId(item.stepId)
+      && records(item.steps, step => ['done', 'skipped'].includes(step.status)))
+    || !records(state.requests, dateRange)
+    || !records(state.drafts, item => named(item.title, 120) && maybeId(item.requestId) && object(item.proposal))) {
+    return false;
+  }
+
+  const membershipIds = new Set(state.profile?.memberships.map(item => item.id));
+  const commitmentIds = new Set(state.commitments.map(item => item.id));
+  const planIds = new Set(state.plans.map(item => item.id));
+  const requestIds = new Set(state.requests.map(item => item.id));
+  const approved = state.plans.filter(item => item.status !== 'archived').sort((a, b) => a.start.localeCompare(b.start));
+  return state.plans.filter(item => item.status === 'active').length <= 1
+    && approved.every((item, index) => index === 0 || approved[index - 1].end < item.start)
+    && state.commitments.every(item => containsId(membershipIds, item.membershipId))
+    && state.occurrences.every(item => containsId(planIds, item.planId) && containsId(commitmentIds, item.commitmentId))
+    && state.drafts.every(item => containsId(requestIds, item.requestId));
+}
+
+function validLog(log, account) {
+  const quick = account && outcomes.includes(log.outcome);
   return named(log.title, 120) && isDate(log.date) && zone(log.timezone) && activities.includes(log.activity)
-    && integer(log.duration, 1, 1440) && integer(log.effort, 1, 10) && isString(log.notes, 4000)
+    && (log.outcome === undefined || quick) && (log.category === undefined || (account && categories.includes(log.category)))
+    && (integer(log.duration, 1, 1440) || (quick && log.duration === null))
+    && (integer(log.effort, 1, 10) || (quick && log.effort === null)) && isString(log.notes, 4000)
     && maybeId(log.locationId) && maybeId(log.periodId) && list(log.exercises, id => exerciseById.has(id), 100);
+}
+
+export function readOccurrences(state) {
+  const prescription = item => ({...item, placement: {kind: 'exact', date: item.date, time: item.time},
+    category: categories.includes(item.activity) ? item.activity : null});
+  const legacy = state.sessions.map(item => ({...item, legacy: true, planId: null, commitmentId: null,
+    original: prescription(item.original), planned: prescription(item.planned)}));
+  return [...legacy, ...(state.occurrences ?? [])];
 }
 
 // Project known fields in a fixed key order for portable comparisons and revision IDs.

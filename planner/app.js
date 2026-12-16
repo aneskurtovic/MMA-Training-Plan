@@ -2,7 +2,8 @@ import {exercises, templates} from './catalog.js';
 import {translate} from './strings.js';
 import {
   activities, equipment, exerciseById, timezone, uid, today, shift, monday, inRange,
-  load, commit, schedule, exportPlan, inspectRevision, applyRevision, validateBackup, samePlan, isDate, backupData,
+  load, commit, schedule, exportPlan, inspectRevision, applyRevision, validateBackup, restorePlannerBackup,
+  samePlan, isDate, backupData,
 } from './model.js';
 
 const page = document.querySelector('#page');
@@ -49,8 +50,14 @@ const periodName = id => itemById(state.periods, id)?.name ?? t('noPeriod');
 const exerciseName = id => exerciseById.get(id)?.[locale] ?? id;
 const inWeek = date => inRange(date, week, weekEnd());
 const logFor = session => state.logs.find(log => log.sessionId === session.id);
-const sessionStatus = session => logFor(session) ? 'completed' : session.status;
-const durationSum = rows => rows.reduce((total, row) => total + row.duration, 0);
+const logStatus = log => log.outcome ?? 'completed';
+const sessionStatus = session => {
+  const log = logFor(session);
+  return log ? logStatus(log) : session.status;
+};
+const trained = log => !['skipped', 'missed'].includes(logStatus(log));
+const durationSum = rows => rows.reduce((total, row) => total + (row.duration ?? 0), 0);
+const actualTime = rows => rows.some(row => row.duration !== null) ? minutes(durationSum(rows)) : t('timeNotRecorded');
 
 function button(label, action, args = {}) {
   const {id, date, variant = '', text = t(label), icon = false} = args;
@@ -129,15 +136,16 @@ function weekButtons() {
 function eventButton(item, id, statusKey, dateText, log = false) {
   return `<button type="button" class="event" data-action="${log ? 'open-log' : 'open-session'}" data-id="${esc(id)}" data-activity="${esc(item.activity)}">
     <span class="event-date">${esc(dateText)}</span>
-    <span class="event-title">${esc(item.title)}<span class="event-meta">${t(item.activity)} · ${esc(locationName(item.locationId))} · ${minutes(item.duration)}</span></span>
+    <span class="event-title">${esc(item.title)}<span class="event-meta">${t(item.activity)} · ${esc(locationName(item.locationId))} · ${item.duration === null ? t('timeNotRecorded') : minutes(item.duration)}</span></span>
     <span class="chip ${statusKey}">${t(statusKey)}</span>
   </button>`;
 }
 
 function renderCalendar() {
   const planned = state.sessions.filter(item => item.status !== 'removed' && inWeek(item.planned.date));
-  const completed = state.logs.filter(item => inWeek(item.date));
-  const floating = completed.filter(item => !item.sessionId || !planned.some(session =>
+  const logs = state.logs.filter(item => inWeek(item.date));
+  const completed = logs.filter(trained);
+  const floating = logs.filter(item => !item.sessionId || !planned.some(session =>
     session.id === item.sessionId && session.planned.date === item.date));
   const days = Array.from({length: 7}, (_, index) => {
     const date = shift(week, index);
@@ -148,7 +156,7 @@ function renderCalendar() {
       <div class="day-label"><strong>${formatDate(date, {day: 'numeric'})}</strong><span>${formatDate(date, {weekday: 'long'})}</span></div>
       <div class="day-events">
         ${events.map(item => eventButton(item.planned, item.id, sessionStatus(item), item.planned.time)).join('')}
-        ${extras.map(item => eventButton(item, item.id, item.sessionId ? 'completed' : 'unplanned', '✓', true)).join('')}
+        ${extras.map(item => eventButton(item, item.id, item.outcome ?? (item.sessionId ? 'completed' : 'unplanned'), trained(item) ? '✓' : '–', true)).join('')}
         <div class="empty-day"><span>${events.length || extras.length ? '' : t('noSessions')}</span>
           ${button('addSession', 'add-session', {date, variant: 'add-day', text: '+', icon: true})}</div>
       </div>
@@ -162,7 +170,7 @@ function renderCalendar() {
         <section class="panel"><h2>${t('weekAtGlance')}</h2><div class="stat-list">
           ${stat('sessionCount', planned.length)}
           ${stat('completedCount', completed.length)}
-          ${stat('actualTime', minutes(durationSum(completed)))}
+          ${stat('actualTime', completed.length ? actualTime(completed) : minutes(0))}
         </div></section>
         <a class="button" href="#review">${t('review')} →</a>
       </aside>
@@ -179,15 +187,19 @@ function renderReview() {
   const relevant = state.sessions.filter(session => inWeek(session.original.date) || inWeek(session.planned.date)
     || logged.some(log => log.sessionId === session.id));
   const extra = logged.filter(log => !log.sessionId);
-  const totals = activities.map(activity => ({activity,
-    planned: durationSum(planned.filter(session => session.original.activity === activity).map(session => session.original)),
-    logged: durationSum(logged.filter(log => log.activity === activity)),
-  }));
+  const totals = activities.map(activity => {
+    const actuals = logged.filter(log => log.activity === activity && trained(log));
+    return {activity,
+      planned: durationSum(planned.filter(session => session.original.activity === activity).map(session => session.original)),
+      logged: durationSum(actuals),
+      actual: actuals.length ? actualTime(actuals) : minutes(0),
+    };
+  });
   const max = Math.max(1, ...totals.flatMap(row => [row.planned, row.logged]));
   return sectionTitle('review', weekLabel(), weekButtons()) + `<div class="stack">
     <section class="panel stack"><h2>${t('activityTotals')}</h2>
       <div class="table-scroll"><table><thead><tr><th scope="col">${t('activity')}</th><th scope="col">${t('plannedTime')}</th><th scope="col">${t('actualTime')}</th><th scope="col"><span class="sr-only">${t('activityTotals')}</span></th></tr></thead>
-      <tbody>${totals.map(row => `<tr><th scope="row">${t(row.activity)}</th><td>${minutes(row.planned)}</td><td>${minutes(row.logged)}</td>
+      <tbody>${totals.map(row => `<tr><th scope="row">${t(row.activity)}</th><td>${minutes(row.planned)}</td><td>${row.actual}</td>
         <td style="width:28%"><div class="activity-bars" aria-hidden="true">
         <span style="width:${row.planned / max * 100}%"></span><span style="width:${row.logged / max * 100}%"></span></div></td></tr>`).join('')}</tbody></table></div>
     </section>
@@ -395,12 +407,12 @@ function defaultDetails(date) {
   return {title: '', date, activity: 'club', duration: 60, locationId: null, periodId: null, notes: '', exercises: [], timezone};
 }
 
-function sharedFields(plan, includeTime) {
+function sharedFields(plan, includeTime, requireDuration = true) {
   return field('title', input('title', plan.title, 'text', 'maxlength="120" required autofocus'), true)
     + field('date', input('date', plan.date, 'date', 'required'))
     + (includeTime ? field('time', input('time', plan.time, 'time', 'required')) : '')
     + field('activity', select('activity', activityList(), plan.activity))
-    + field('duration', input('duration', plan.duration, 'number', 'min="1" max="1440" required'))
+    + field('duration', input('duration', plan.duration, 'number', `min="1" max="1440"${requireDuration ? ' required' : ''}`))
     + field('location', select('locationId', locationList(), plan.locationId ?? ''))
     + field('period', select('periodId', periodList(), plan.periodId ?? ''));
 }
@@ -437,11 +449,14 @@ function openSessionForm(session, date, copy = false) {
 function openLogForm(log, session) {
   const plan = session?.planned;
   const initial = log ?? (plan ? {...plan, notes: '', effort: 6} : {...defaultDetails(defaultDate()), effort: 6});
-  formModal(log || session ? 'logSession' : 'unplannedLog', sharedFields(initial, false)
-    + field('effort', input('effort', initial.effort, 'number', 'min="1" max="10" required'))
+  const required = log?.outcome === undefined;
+  formModal(log || session ? 'logSession' : 'unplannedLog', sharedFields(initial, false, required)
+    + field('effort', input('effort', initial.effort, 'number', `min="1" max="10"${required ? ' required' : ''}`))
     + exerciseFields(initial.exercises) + field('notes', notes('notes', initial.notes), true),
   async data => {
-    const record = {...detailsFrom(data, log?.timezone ?? timezone), effort: Number(data.get('effort')),
+    const record = {...log, ...detailsFrom(data, log?.timezone ?? timezone),
+      duration: data.get('duration') === '' ? null : Number(data.get('duration')),
+      effort: data.get('effort') === '' ? null : Number(data.get('effort')),
       sessionId: log?.sessionId ?? session?.id ?? null, id: log?.id ?? uid()};
     await save(next => {
       if (log) next.logs[next.logs.findIndex(item => item.id === log.id)] = record;
@@ -456,7 +471,8 @@ function planLine(plan) {
 }
 
 function logLine(log) {
-  return [formatDate(log.date), minutes(log.duration), t('effortShort') + ' ' + log.effort + '/10', t(log.activity), locationName(log.locationId)].join(' · ');
+  return [formatDate(log.date), actualTime([log]), log.effort === null ? '' : t('effortShort') + ' ' + log.effort + '/10',
+    t(log.activity), locationName(log.locationId)].filter(Boolean).join(' · ');
 }
 
 function sectionDetails(label, data, line) {
@@ -772,7 +788,7 @@ document.addEventListener('change', async event => {
       } else {
         const backup = validateBackup(file);
         confirmAction('restoreBackup', 'replaceConfirm', () => save(next => {
-          Object.assign(next, backup);
+          Object.assign(next, restorePlannerBackup(next, backup));
           planFile = null;
         }, 'restored'));
       }
