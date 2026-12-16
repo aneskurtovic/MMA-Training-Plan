@@ -46,6 +46,11 @@ These are requirements for the proposed product. They do not describe the test c
 | P38 | Elapsed app time, phone locking and timers never change results. | An overnight gap creates neither a completed log nor training minutes. |
 | P39 | Undo reverses a quick completion without losing previous entries. | F28 restores the original marks and removes duplicate credit on retry. |
 | P40 | Training load uses actual duration and recorded effort only. | F29 keeps attendance when effort is cleared. Coverage and load change. |
+| P41 | Initial planning prompts request explicit agreement on strategy before JSON. | F30 discusses a revised weekly pattern. Only approval in SYLAR changes the live plan. |
+| P42 | Changing the content language preserves the exchange contract. | Descriptions can be in another language while references and machine-readable codes remain stable. |
+| P43 | An incomplete multipart response has no effect on training records. | F31 resumes with missing parts and applies the final assembled draft only once. |
+| P44 | Formatting cleanup cannot change training meaning. | A code fence is safe to unwrap. A missing week requires correction. |
+| P45 | Athlete edits are reviewed against current data and preserve the original proposal. | F32 keeps the Friday proposal distinct from the approved Saturday workout and actual results. |
 
 ## Proposed safeguards to verify during design
 

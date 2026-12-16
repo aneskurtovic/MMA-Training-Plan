@@ -74,3 +74,9 @@ Use the athlete and stable occurrence ID for progress. Two instances of a saved 
 Commit the outcome and its log together. Preserve the pre-completion state for undo. Make finish, undo and sync retries safe to repeat. If another device edited the same log after completion, recheck its revision before undoing. Preserve pending progress through an offline restart in the correct local profile. A date change, crash or sign-out is never a completion event.
 
 The existing [rest timer](../planner/timer.js) can remain as an independent manual countdown. No automatic workout timing, wake lock, automatic set transitions, background countdown service or standalone timer suite is needed. Prescribed rests remain readable even without a timer.
+
+## Planning exchange implementation notes
+
+Version reusable prompt sections alongside the draft contract. Record the prompt library version and schema version on the request so corrections use matching instructions. Generate the relevant workflow and language guidance locally. Do not require provider access to assemble, validate or repair a brief. Test representative assembled prompts with synthetic profiles.
+
+Stage numbered parts against the current athlete, request and generation group. Keep staging separate from activated plans. Resuming an import must restore the received-part inventory without exposing another account's data. Validate aggregate limits before expansion. Approval should commit the accepted version, original structured program reference and receipt atomically. Never archive raw chat transcripts. Determine storage bounds and cleanup of abandoned drafts when finalizing the exchange design.

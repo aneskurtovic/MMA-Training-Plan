@@ -62,6 +62,12 @@ Use Monday April 12 through Sunday April 18, 2027 in Europe/Sarajevo. The athlet
 | T50 | Quick-complete without duration or effort. Undo, then complete again and retry sync. | Attendance changes once per action. Restore earlier progress on undo. Planned minutes never appear as actual. F28, P36, P39. |
 | T51 | Open the finish sheet with unchecked exercises. Select partial, enter 40 minutes and save without effort or notes. | One partial log, 40 recorded minutes and unknown load. No required questionnaire or AI exchange. P33, P40. |
 | T52 | Record 60 minutes at effort 7 and 90 at 8 plus one log without effort. Correct the class to 75 minutes. Clear both effort values. | First 1,140 units with coverage 2 of 3, then 1,020 with coverage 2 of 3, then no measured load. Attendance remains three. P40. |
+| T53 | Generate briefs for all six intents. Use a gym-only beginner and an experienced amateur. | Each brief includes only relevant context and instructions. Initial plans request an adaptive interview, proposed strategy and explicit agreement. P41. |
+| T54 | Choose a content language other than the UI language. Toggle research with a browsing-free assistant. | Interview and descriptions use the requested language. JSON keys and codes remain stable. No browsing dependency or fabricated citation requirement. P42. |
+| T55 | Paste parts 3 and 1, reopen, repeat part 1, then add part 2. Compare with an equivalent single draft. | Missing parts are visible. Nothing applies early. One validated preview, one receipt and equivalent calendar effects. P43. |
+| T56 | Mix groups, accounts or totals. Try a conflicting duplicate and an oversized combined draft. | No silent mixing or overwriting. Explain the issue, retain valid staged work and keep the calendar unchanged. P43. |
+| T57 | Paste a fenced draft, then one missing a week. Fix an error manually and change a training day in preview. | Clean only the wrapper. Revalidate corrections and recalculate warnings before applying. P44, P45. |
+| T58 | Compare original, approved and later revised sessions after logging actual work. Decline a profile update. | Versions remain distinguishable. No chat transcript, declined personal suggestion or fabricated result enters future context. P45. |
 
 ## Verification layers
 

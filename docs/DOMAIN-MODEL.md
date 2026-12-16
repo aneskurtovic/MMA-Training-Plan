@@ -137,3 +137,7 @@ A plan running through May 31 can be followed by a plan starting June 1. Startin
 ## Counting example
 
 Tuesday contains a 45-minute gym workout and a 75-minute class. The athlete logs 32 minutes at the gym and attends the full class. If the athlete marks both completed, show **one training day, two completed sessions, 120 minutes planned and 107 minutes actual**. Referencing the class from a camp does not create a third session. An optional extra walk can increase actual time without increasing the required target. Keep original and revised expectations available so a late edit cannot rewrite the week's history.
+
+## Proposal and plan history
+
+Keep the original validated program proposal separate from the athlete's editable draft. On approval, record the accepted version and preserve subsequent meaningful revisions, including their effective dates. A plan edit can change future expectations without rewriting earlier training. Actual logs remain independent and correctable. Preserve the program content needed for comparison without archiving private chats, raw correction messages or declined personal profile suggestions. Draft edits need no separate historical version for every keystroke.

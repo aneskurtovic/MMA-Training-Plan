@@ -172,4 +172,18 @@ Support selective profile enrichment from the first release. The proposed envelo
 4. Reject protected edits, invalid references and repeated identifiers. For distinct sessions that look duplicated, overlap, or conflict with preferences, show a warning with old and proposed values, the reason and an explicit override. Show unknown times as flexible. The AI cannot grant its own override. Summarize dated days, flexible work, sessions, phases and changed commitments.
 5. Compare current state again on approval. A material difference requires a new preview. Apply the complete accepted change once, preserving original values and logs. Rejecting a draft leaves all training records unchanged.
 
-For long plans, test repeat references first. If a chatbot still truncates results, design a staged multi-part review before supporting it. Never activate an incomplete plan silently.
+## Numbered fallback for large replies
+
+Support one compact reply by default. A large program can instead arrive as independently valid numbered JSON objects belonging to a single draft. The exact field names and limits below are design candidates for Batch 08.
+
+- Each part repeats the format, version, request reference, draft kind, group reference, part number and total. Use one group per generation attempt. No account or auth credentials belong in the reply.
+- Divide content at logical boundaries such as the plan overview, workouts and weekly schedule. Keep each entry intact. Avoid splitting raw JSON text mid-object. Include plan metadata once. Combine ordered collections by part number and reject conflicting definitions.
+- Check the envelope and size of each part before staging. Reject mismatched scope, group, version or total. Re-pasting an identical part is harmless. If the same number contains different content, show the difference and require a replacement decision. Revalidate previously reviewed data.
+- Show received and missing parts. Allow out-of-order paste, resume and explicit discard. Do not apply suggestions, create sessions or activate any fraction of the draft.
+- Check cumulative size, reference resolution, date coverage and expanded session counts against the complete assembled proposal. Run the ordinary review and atomic approval path exactly once.
+
+## Corrections and scope
+
+Trimming whitespace or unwrapping a single Markdown code fence is safe. Never guess missing sessions, dates, weights, units or IDs. Link errors to the affected part and field where possible. Offer a correction request or manual fix. Preserve the valid original proposal before athlete edits and validate the edited copy again.
+
+The sample replacement operation is only one revision case. Week planning needs explicit operations for new sessions and class selection, including an empty week. Changes to duration, goals or phases are pending a separate scope decision. Omission remains a no-op for existing records.

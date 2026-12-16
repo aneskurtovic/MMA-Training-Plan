@@ -150,3 +150,15 @@ After training, the athlete taps **Done** on a 90-minute class. Attendance updat
 ## F29 · Review effort without interrupting training
 
 After saving F28 with both measurements, Progress includes 560 units of session load. Correcting the duration to 75 minutes changes that contribution to 525. Removing effort leaves attendance and the 75 minutes intact, removes that contribution and updates coverage. No prompt opens, and tomorrow's plan stays unchanged.
+
+## F30 · Agree on strategy before generating a program
+
+An athlete asks for a sustainable routine with two club nights. They leave duration open. The assistant verifies recent workload and time constraints, suggests eight weeks and explains how the gym work fits. The athlete asks for shorter mornings. The assistant revises its proposal and waits for agreement. After agreement the athlete copies the JSON back into SYLAR. No external agreement writes to the live calendar.
+
+## F31 · Recover a long response
+
+A twelve-week camp is truncated. SYLAR offers a correction message requesting numbered parts. The athlete pastes two parts, leaves the app and returns to see which part is missing. Pasting a duplicate causes no changes. Only when all parts pass validation does SYLAR show a single editable preview. Discarding it leaves the existing plan active.
+
+## F32 · Edit a draft and retain its origin
+
+The assistant proposes gym on Friday. The athlete moves it to Saturday in review. SYLAR recomputes totals and warnings. The athlete separately declines a proposed profile change and approves the plan. Later, they can compare the original Friday suggestion, the approved Saturday session and the actual workout. The declined profile value stays out of saved profile data and future prompts.

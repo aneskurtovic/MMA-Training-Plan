@@ -111,3 +111,11 @@ Use the same session screen for classes and workouts. Let the content determine 
 **Finishing.** One short sheet shows status, editable actual minutes, optional effort and notes. Only show exercise and set comparisons when useful. Keep **Save workout** immediately accessible. On the session card, **Done** bypasses the sheet. Show a brief “Workout saved” message with **Undo** and **Edit details**. Keep editing available after the message disappears.
 
 **Progress.** Show training load and how many sessions contributed. The athlete does not need to see calculations during a workout or answer follow-up questions to unlock the next session.
+
+## Planning with AI
+
+- **Start.** Choose one of the [six planning tasks](AI-INTEGRATION.md). Show optional dates or duration and one field for additional instructions. Keep language, research and context controls accessible without a configuration wizard.
+- **Copy.** Offer a preview of the personalized prompt with editable sharing choices. Explain that the assistant should discuss strategy first and return JSON after agreement. Keep the paste action accessible when the athlete returns.
+- **Import.** Accept an ordinary JSON response or numbered parts. Show progress such as “3 of 4 parts received · missing part 2”. Keep partial work separate from the active program. For invalid data offer **Copy correction request** and **Edit response**.
+- **Review.** Summarize the objective, dates, phases, weekly workload, distribution by activity, flexible work and existing plan impact. Open any week or workout to edit it. Show changes to commitments, profile suggestions and warnings separately. Recheck changed values before the athlete approves.
+- **History.** Let the athlete distinguish the AI proposal, the version they accepted, later changes and actual results. Avoid saving the surrounding chat.
