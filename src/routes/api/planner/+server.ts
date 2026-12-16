@@ -2,7 +2,7 @@ import {error, json} from '@sveltejs/kit';
 import {and, eq, sql} from 'drizzle-orm';
 import {getAuth, getDatabase} from '../../../lib/server/runtime';
 import {planner} from '../../../lib/server/schema';
-import {validateBackup} from '../../../../planner/model.js';
+import {accountStateVersion, validatePlannerData} from '../../../../planner/model.js';
 import type {RequestEvent, RequestHandler} from './$types';
 
 async function account(event: RequestEvent) {
@@ -21,9 +21,22 @@ async function snapshot(db: NonNullable<ReturnType<typeof getDatabase>>, userId:
   return row ? {revision: row.revision, state: row.state, writeId: row.writeId} : {revision: 0, state: null, writeId: null};
 }
 
+function supportsAccountState(request: Request) {
+  return request.headers.get('x-sylar-planner-version') === String(accountStateVersion);
+}
+
+function readableSnapshot(live: Awaited<ReturnType<typeof snapshot>>, request: Request) {
+  if (live.revision === 0) return live;
+  const version = (live.state as {version?: number} | null)?.version;
+  if (version !== 1 && !(version === accountStateVersion && supportsAccountState(request))) {
+    error(406, 'Planner version unavailable');
+  }
+  return live;
+}
+
 export const GET: RequestHandler = async event => {
   const {db, userId} = await account(event);
-  return json(await snapshot(db, userId));
+  return json(readableSnapshot(await snapshot(db, userId), event.request));
 };
 
 export const PUT: RequestHandler = async event => {
@@ -38,22 +51,25 @@ export const PUT: RequestHandler = async event => {
   }
   let state;
   try {
-    state = validateBackup({format: 'sylar-mma-backup', version: 1, data: body.state});
+    state = validatePlannerData(body.state);
   } catch {
     error(400, 'Invalid planner data');
   }
-  // Store only planner fields. Session and sync metadata never come from the client payload.
-  const {version, periods, locations, series, sessions, logs, applied} = state;
-  const values = {state: {version, periods, locations, series, sessions, logs, applied}, writeId: body.writeId};
+  if (state.version === accountStateVersion && !supportsAccountState(event.request)) error(406, 'Planner version unavailable');
+  // The shared projection excludes local metadata. A cached v1 writer cannot replace an upgraded row.
+  const values = {state, writeId: body.writeId};
+  const compatibleVersion = state.version === 1
+    ? sql`${planner.state}->>'version' = '1'`
+    : sql`${planner.state}->>'version' IN ('1', ${String(accountStateVersion)})`;
   const rows = body.revision === 0
     ? await db.insert(planner).values({...values, userId, revision: 1}).onConflictDoNothing().returning()
     : await db.update(planner).set({...values, revision: sql`${planner.revision} + 1`})
-      .where(and(eq(planner.userId, userId), eq(planner.revision, body.revision))).returning();
+      .where(and(eq(planner.userId, userId), eq(planner.revision, body.revision), compatibleVersion)).returning();
   if (rows[0]) return json({revision: rows[0].revision, writeId: rows[0].writeId});
 
   const live = await snapshot(db, userId);
   if (live.writeId === body.writeId && live.revision === body.revision + 1) {
     return json({revision: live.revision, writeId: live.writeId});
   }
-  return json(live, {status: 409});
+  return json(readableSnapshot(live, event.request), {status: 409});
 };
