@@ -1,54 +1,34 @@
 <script lang="ts">
-  import {onMount} from 'svelte';
+  import {onMount, tick} from 'svelte';
   import {createAuthClient} from 'better-auth/svelte';
+  import {copy, destinations, featureFor, icons, type Feature, type Locale} from '../lib/shell';
+  import '../lib/shell.css';
+  import strengthArt from '../../docs/strength.webp';
 
   type User = {id: string; name: string};
   type Sync = ReturnType<typeof import('../../planner/account-sync.js').accountSync>;
+  type SyncStatus = 'loading' | 'syncing' | 'synced' | 'offline' | 'conflict' | 'retry' | 'signed-out';
   let user = $state<User | null>(null);
   let googleReady = $state(false);
-  let locale = $state<'en' | 'bs'>('en');
-  let syncState = $state('loading');
+  let locale = $state<Locale>('en');
+  let hash = $state('');
+  let accountState = $state<'loading' | 'ready' | 'failed'>('loading');
+  let plannerState = $state<'loading' | 'ready' | 'failed'>('loading');
+  let syncState = $state<SyncStatus>('loading');
   let remoteRevision = $state<number | null>(null);
   let canCopy = $state(false);
   let busy = $state(false);
   let failure = $state(false);
-  let started = $state(false);
+  let authInterrupted = $state(false);
+  let active = false;
   let sync: Sync | undefined;
   let model: typeof import('../../planner/model.js') | undefined;
   const auth = createAuthClient();
   const sessionKey = 'sylar-tab-account';
-
-  const copy = {
-    en: {
-      signIn: 'Sign in with Google', signOut: 'Sign out', unavailable: 'Google sign-in setup pending',
-      error: 'The account action failed. Try again while online.', offline: 'Offline. Changes stay on this device.',
-      syncing: 'Syncing…', synced: 'Account synced', retry: 'Sync unavailable. Changes stay on this device.',
-      'signed-out': 'Sign in to resume sync.', loading: 'Checking account…',
-      conflict: 'Another device changed your plan. This device’s changes are saved locally.',
-      accountCopy: 'Use account copy', keepBackup: 'Download this device’s backup',
-      copyGuest: 'Copy guest training into this account',
-      confirmGuest: 'Copy this browser’s guest plans and logs into your account?',
-      confirmCloud: 'Replace the plans and logs on this device with the account copy?',
-      confirmSignOut: 'This device has unsynced changes. Sign in again on this device to sync them.',
-      syncNow: 'Sync now',
-    },
-    bs: {
-      signIn: 'Prijavi se putem Googlea', signOut: 'Odjavi se', unavailable: 'Google prijava čeka postavke',
-      error: 'Radnja nije uspjela. Pokušaj ponovo uz internetsku vezu.',
-      offline: 'Izvan mreže. Izmjene ostaju na ovom uređaju.',
-      syncing: 'Sinhronizacija…', synced: 'Račun je sinhronizovan',
-      retry: 'Sinhronizacija nije dostupna. Izmjene ostaju na ovom uređaju.',
-      'signed-out': 'Prijavi se za nastavak sinhronizacije.', loading: 'Provjera računa…',
-      conflict: 'Plan je izmijenjen na drugom uređaju. Izmjene s ovog uređaja sačuvane su lokalno.',
-      accountCopy: 'Koristi kopiju s računa', keepBackup: 'Preuzmi kopiju s ovog uređaja',
-      copyGuest: 'Kopiraj treninge gosta u ovaj račun',
-      confirmGuest: 'Kopirati planove i zapise gosta iz ovog preglednika u tvoj račun?',
-      confirmCloud: 'Zamijeniti planove i zapise na ovom uređaju kopijom s računa?',
-      confirmSignOut: 'Ovaj uređaj ima nesinhronizovane izmjene. Prijavi se ponovo na njemu da ih sinhronizuješ.',
-      syncNow: 'Sinhronizuj sada',
-    },
-  };
   const messages = $derived(copy[locale]);
+  const feature = $derived(featureFor(hash));
+  const legacyVisible = $derived(feature === 'week' || feature === 'plan' || hash === '#locations' || hash === '#data');
+  const profileVisible = $derived(feature === 'profile' && !legacyVisible);
 
   function storedUser(): User | null {
     try {
@@ -67,62 +47,101 @@
     }
   }
 
-  onMount(() => {
-    document.documentElement.dataset.sylarServer = '';
-    const observer = new MutationObserver(() => {
-      locale = document.documentElement.lang === 'bs' ? 'bs' : 'en';
-    });
-    observer.observe(document.documentElement, {attributes: true, attributeFilter: ['lang']});
-
-    async function initialize() {
-      try {
-        const response = await fetch('/api/account', {cache: 'no-store', signal: AbortSignal.timeout(5000)});
-        if (!response.ok) throw new Error('Account unavailable');
-        const account = await response.json();
-        user = account.user;
-        googleReady = account.googleReady;
-        recordUser(user);
-      } catch {
-        user = storedUser();
-        googleReady = Boolean(user);
-        failure = navigator.onLine;
-      }
-
-      const modelUrl = '/planner/model.js';
-      const syncUrl = '/planner/account-sync.js';
-      const illustrationsUrl = '/planner/illustrations.js';
-      const timerUrl = '/planner/timer.js';
-      const appUrl = '/planner/app.js';
-      model = await import(/* @vite-ignore */ modelUrl);
-      if (user) {
-        model!.useAccountStorage(user.id);
-        const {accountSync} = await import(/* @vite-ignore */ syncUrl);
-        sync = accountSync(user.id, (status: string, remote: {revision: number} | null, guest: boolean) => {
-          syncState = status;
-          remoteRevision = remote?.revision ?? null;
-          canCopy = Boolean(guest);
-          if (status === 'signed-out') {
-            recordUser(null);
-            if (navigator.onLine) window.location.reload();
-          }
-        });
-      }
-      await Promise.all([import(/* @vite-ignore */ illustrationsUrl), import(/* @vite-ignore */ timerUrl)]);
-      await import(/* @vite-ignore */ appUrl);
-      started = true;
-      void sync?.sync();
+  function setLocale(value: Locale) {
+    locale = value;
+    document.documentElement.lang = value;
+    try {
+      localStorage.setItem('mma-lang', value === 'bs' ? 'bos' : 'en');
+    } catch {
+      // The current page can still change language without local storage.
     }
+  }
+
+  async function mountPlanner(account: User) {
+    await tick();
+    const modelUrl = '/planner/model.js';
+    const syncUrl = '/planner/account-sync.js';
+    const illustrationsUrl = '/planner/illustrations.js';
+    const timerUrl = '/planner/timer.js';
+    const appUrl = '/planner/app.js';
+    try {
+      const [planner, {accountSync}] = await Promise.all([
+        import(/* @vite-ignore */ modelUrl),
+        import(/* @vite-ignore */ syncUrl),
+        import(/* @vite-ignore */ illustrationsUrl),
+        import(/* @vite-ignore */ timerUrl),
+      ]);
+      if (!active) return;
+      model = planner;
+      planner.useAccountStorage(account.id);
+      sync = accountSync(account.id, (status: SyncStatus, remote: {revision: number} | null, guest: boolean) => {
+        syncState = status;
+        remoteRevision = remote?.revision ?? null;
+        canCopy = Boolean(guest);
+        if (status === 'signed-out') {
+          recordUser(null);
+          window.location.reload();
+        }
+      });
+      await import(/* @vite-ignore */ appUrl);
+      if (!active) return;
+      plannerState = 'ready';
+      void sync?.sync();
+    } catch {
+      sync?.stop();
+      if (active) plannerState = 'failed';
+    }
+  }
+
+  async function initializeAccount() {
+    accountState = 'loading';
+    let account: User | null;
+    try {
+      const response = await fetch('/api/account', {cache: 'no-store', signal: AbortSignal.timeout(5000)});
+      if (!response.ok) throw new Error('Account unavailable');
+      const result = await response.json();
+      if (!active) return;
+      account = result.user;
+      googleReady = result.googleReady;
+      recordUser(account);
+    } catch {
+      if (!active) return;
+      // Preserve the existing tab-only offline resume until trusted-device access is implemented.
+      account = navigator.onLine ? null : storedUser();
+      if (!account) {
+        accountState = 'failed';
+        return;
+      }
+    }
+    user = account;
+    accountState = 'ready';
+    if (account) await mountPlanner(account);
+  }
+
+  onMount(() => {
+    active = true;
+    document.documentElement.dataset.sylarServer = '';
+    try {
+      setLocale(localStorage.getItem('mma-lang') === 'bos' ? 'bs' : 'en');
+    } catch {
+      setLocale('en');
+    }
+    const updateRoute = () => { hash = window.location.hash; };
+    updateRoute();
+    window.addEventListener('hashchange', updateRoute);
+    authInterrupted = new URL(window.location.href).searchParams.has('signin');
 
     const refresh = () => {
-      if (document.visibilityState === 'visible') void sync?.sync();
+      if (plannerState === 'ready' && document.visibilityState === 'visible') void sync?.sync();
     };
     for (const name of ['online', 'offline', 'sylar:local-change']) window.addEventListener(name, refresh);
     document.addEventListener('visibilitychange', refresh);
     const poll = setInterval(refresh, 30000);
-    void initialize().catch(() => { failure = true; });
+    void initializeAccount();
     return () => {
+      active = false;
       clearInterval(poll);
-      observer.disconnect();
+      window.removeEventListener('hashchange', updateRoute);
       for (const name of ['online', 'offline', 'sylar:local-change']) window.removeEventListener(name, refresh);
       document.removeEventListener('visibilitychange', refresh);
       sync?.stop();
@@ -142,17 +161,29 @@
   }
 
   function signIn() {
+    authInterrupted = false;
     void action(async () => {
-      const result = await auth.signIn.social({provider: 'google', callbackURL: window.location.href});
+      const root = new URL('/', window.location.origin);
+      const callback = new URL(root);
+      callback.hash = window.location.hash;
+      root.searchParams.set('signin', 'retry');
+      const result = await auth.signIn.social({
+        provider: 'google', callbackURL: callback.href, errorCallbackURL: root.href,
+      });
       if (result.error) throw result.error;
     });
   }
 
   function signOut() {
     void action(async () => {
-      await sync?.sync();
-      const local = await model?.load();
-      if (local?.sync?.writeId && !window.confirm(messages.confirmSignOut)) return;
+      let pending = true;
+      try {
+        await sync?.sync();
+        if (model) pending = Boolean((await model.load()).sync?.writeId);
+      } catch {
+        // Signing out must stay available when local storage is unreadable.
+      }
+      if (pending && !window.confirm(messages.confirmSignOut)) return;
       const result = await auth.signOut();
       if (result.error) throw result.error;
       recordUser(null);
@@ -172,76 +203,166 @@
       setTimeout(() => URL.revokeObjectURL(url), 1000);
     });
   }
+
+  function skipToContent(event: MouseEvent) {
+    event.preventDefault();
+    document.getElementById('app-content')?.focus();
+  }
 </script>
 
 <svelte:head>
-  <title>Sylar MMA</title>
-  <meta name="theme-color" content="#101a17" />
+  <title>SYLAR</title>
+  <meta name="description" content={messages.description} />
+  <meta name="theme-color" content="#0b0b0b" />
   <link rel="stylesheet" href="/planner/style.css" />
 </svelte:head>
 
-<div class="shell">
-  <aside class="sidebar">
-    <a class="brand" href="#calendar"><span class="brand-icon" aria-hidden="true">S</span><span>SYLAR <b>MMA</b></span></a>
-    <nav id="navigation"></nav>
-    <a id="reference" class="reference" href="/camp.html">Camp reference</a>
-  </aside>
-  <div class="workspace">
-    <header class="topbar">
-      <a class="brand mobile-brand" href="#calendar"><span class="brand-icon" aria-hidden="true">S</span><span>SYLAR <b>MMA</b></span></a>
-      <span id="breadcrumb"></span>
-      <div class="top-tools">
-        <span id="connection" class="connection"></span>
-        <label class="sr-only" id="language-label" for="language">Language</label>
-        <select id="language"><option value="en">EN</option><option value="bs">BS</option></select>
-        {#if started && user}
-          <details class="account">
-            <summary>{user.name}</summary>
-            <div class="account-menu">
-              <button type="button" disabled={busy || syncState === 'signed-out'} onclick={() => action(() => sync!.sync())}>{messages.syncNow}</button>
+{#snippet brand()}
+  <svg aria-hidden="true" viewBox="0 0 31 24" fill="currentColor"><path d="M9 1H31L26 7H5ZM4 9H24L27 15H7ZM5 17H26L21 23H0Z"/></svg>
+  <span>SYLAR</span>
+{/snippet}
+
+{#snippet icon(name: Feature)}
+  <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+    <path d={icons[name]} />
+  </svg>
+{/snippet}
+
+{#snippet language()}
+  <label class="sr-only" id="language-label" for="language">{messages.language}</label>
+  <select id="language" value={locale} onchange={(event) => setLocale(event.currentTarget.value === 'bs' ? 'bs' : 'en')}>
+    <option value="en" lang="en">English</option>
+    <option value="bs" lang="bs">Bosanski</option>
+  </select>
+{/snippet}
+
+<a class="studio-skip" href="#app-content" onclick={skipToContent}>{messages.skip}</a>
+{#if !user}
+  <div class="studio-landing">
+    <header class="studio-header">
+      <span class="studio-brand">{@render brand()}</span>
+      {@render language()}
+    </header>
+    <main class="studio-landing-main" id="app-content" tabindex="-1">
+      <section class="studio-entry">
+        <h1>{messages.headline}</h1>
+        <p>{messages.description}</p>
+        <div class="studio-entry-action">
+          <button class="studio-google" type="button" disabled={busy || accountState !== 'ready' || !googleReady} onclick={signIn}>
+            <svg aria-hidden="true" viewBox="0 0 48 48">
+              <path fill="#4285f4" d="M43.6 24.5c0-1.4-.1-2.7-.4-4H24v7.6h11c-.5 2.5-1.9 4.6-4 6v5h6.5c3.8-3.5 6.1-8.6 6.1-14.6Z"/>
+              <path fill="#34a853" d="M24 44c5.4 0 9.9-1.8 13.5-4.9l-6.5-5a12.3 12.3 0 0 1-18.4-6H6v5.1A20 20 0 0 0 24 44Z"/>
+              <path fill="#fbbc05" d="M12.6 28.1a12 12 0 0 1 0-8.2v-5.1H6a20 20 0 0 0 0 18.4l6.6-5.1Z"/>
+              <path fill="#ea4335" d="M24 11.9c2.9 0 5.5 1 7.6 3l5.7-5.7A19.1 19.1 0 0 0 24 4 20 20 0 0 0 6 14.8l6.6 5.1A12 12 0 0 1 24 11.9Z"/>
+            </svg>
+            {messages.signIn}
+          </button>
+          {#if accountState === 'loading'}
+            <p role="status">{messages.loading}</p>
+          {:else if accountState === 'failed'}
+            <p role="alert">{messages.checkFailed}</p>
+            <button type="button" onclick={initializeAccount}>{messages.tryAgain}</button>
+          {:else if !googleReady}
+            <p role="status">{messages.unavailable}</p>
+          {:else if authInterrupted || failure}
+            <p role="alert">{messages.signInFailed}</p>
+          {/if}
+        </div>
+      </section>
+      <div class="studio-landing-art" aria-hidden="true">
+        <img src={strengthArt} alt="" width="1100" height="850" fetchpriority="high" />
+      </div>
+    </main>
+  </div>
+{:else}
+  <div class="studio-app">
+    <aside class="studio-sidebar">
+      <a class="studio-brand" href="#today">{@render brand()}</a>
+      <nav class="studio-navigation" aria-label={messages.navigation}>
+        {#each destinations as destination}
+          <a href={'#' + destination} aria-current={feature === destination ? 'page' : undefined}>
+            {@render icon(destination)}
+            <span>{messages[destination]}</span>
+          </a>
+        {/each}
+      </nav>
+    </aside>
+    <div class="studio-workspace">
+      <header class="studio-header">
+        <a class="studio-brand studio-mobile-brand" href="#today">{@render brand()}</a>
+        <div class="studio-top-tools">
+          <a class="studio-icon-link" href="#weight" aria-label={messages.weight} aria-current={feature === 'weight' ? 'page' : undefined}>
+            {@render icon('weight')}
+            <span>{messages.weight}</span>
+          </a>
+          <a class="studio-icon-link" href="#profile" aria-label={messages.profile} aria-current={feature === 'profile' ? 'page' : undefined}>
+            {@render icon('profile')}
+            <span>{messages.profile}</span>
+          </a>
+        </div>
+      </header>
+
+      {#if plannerState === 'failed'}
+        <div class="studio-status" role="alert">
+          <span>{messages.plannerFailed}</span>
+          <button type="button" onclick={() => window.location.reload()}>{messages.tryAgain}</button>
+        </div>
+      {:else}
+        <div class="studio-status" role="status">
+          <span class="studio-sync-marker" class:synced={syncState === 'synced'} aria-hidden="true"></span>
+          <span>{failure ? messages.error : messages[syncState]}</span>
+          {#if syncState === 'conflict' && remoteRevision !== null}
+            <button type="button" disabled={busy} onclick={downloadBackup}>{messages.keepBackup}</button>
+            <button type="button" disabled={busy} onclick={() => window.confirm(messages.confirmCloud) && action(() => sync!.useAccountCopy(remoteRevision!))}>{messages.accountCopy}</button>
+          {/if}
+        </div>
+      {/if}
+
+      <main class="studio-content" id="app-content" tabindex="-1">
+        {#if feature === 'today'}
+          <section class="studio-feature" data-sylar-feature="today">
+            <h1>{messages.today}</h1>
+            <p>{messages.todayDescription}</p>
+            <a href="#week" class="studio-primary">{messages.openWeek}</a>
+          </section>
+        {:else if feature === 'ai'}
+          <section class="studio-feature" data-sylar-feature="ai">
+            <h1>{messages.ai}</h1>
+            <p>{messages.aiDescription}</p>
+          </section>
+        {:else if feature === 'weight'}
+          <section class="studio-feature" data-sylar-feature="weight">
+            <h1>{messages.weight}</h1>
+            <p>{messages.weightDescription}</p>
+          </section>
+        {/if}
+
+        <section class="studio-feature studio-profile" data-sylar-feature="profile" hidden={!profileVisible}>
+          <h1>{messages.profile}</h1>
+          <div class="studio-card">
+            <h2>{messages.account}</h2>
+            <p>{user.name}</p>
+            <div class="studio-account-actions">
+              <button type="button" disabled={busy || plannerState !== 'ready' || syncState === 'signed-out'} onclick={() => action(() => sync!.sync())}>{messages.syncNow}</button>
               {#if canCopy}
                 <button type="button" disabled={busy} onclick={() => window.confirm(messages.confirmGuest) && action(() => sync!.copyGuest())}>{messages.copyGuest}</button>
               {/if}
-              {#if syncState === 'signed-out'}
-                <button type="button" disabled={busy} onclick={signIn}>{messages.signIn}</button>
-              {:else}
-                <button type="button" disabled={busy} onclick={signOut}>{messages.signOut}</button>
-              {/if}
+              <button type="button" disabled={busy} onclick={signOut}>{messages.signOut}</button>
             </div>
+            {@render language()}
+          </div>
+          <details class="studio-card">
+            <summary>{messages.plannerTools}</summary>
+            <nav id="navigation" aria-label={messages.plannerTools}></nav>
+            <a id="reference" href={locale === 'bs' ? '/camp.html?lang=bos' : '/camp.html'}>{messages.campReference}</a>
           </details>
-        {:else if started}
-          <button type="button" disabled={busy || !googleReady} onclick={signIn}>{googleReady ? messages.signIn : messages.unavailable}</button>
-        {/if}
-      </div>
-    </header>
-    {#if user || failure}
-      <section class="account-status" aria-live="polite">
-        <span>{failure ? messages.error : messages[syncState as keyof typeof messages]}</span>
-        {#if syncState === 'conflict' && remoteRevision !== null}
-          <button type="button" disabled={busy} onclick={downloadBackup}>{messages.keepBackup}</button>
-          <button type="button" disabled={busy} onclick={() => window.confirm(messages.confirmCloud) && action(() => sync!.useAccountCopy(remoteRevision!))}>{messages.accountCopy}</button>
-        {/if}
-      </section>
-    {/if}
-    <main id="page" aria-live="off"><span id="calendar"></span></main>
-  </div>
-</div>
-<dialog id="dialog" aria-labelledby="dialog-title"></dialog>
-<p class="toast" id="status" role="status" hidden></p>
+        </section>
 
-<style>
-  .account {position: relative; max-width: min(160px, 35vw);}
-  .account summary {cursor: pointer; padding: .5rem; overflow-wrap: anywhere;}
-  .account-menu {
-    position: absolute; z-index: 3; top: 100%; right: 0; display: grid; gap: .35rem;
-    width: min(245px, 90vw); padding: .5rem; background: var(--panel); border: 1px solid var(--border); border-radius: 8px;
-  }
-  .account-status {
-    display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; padding: .55rem clamp(1rem, 3vw, 2.4rem);
-    font-size: .84rem; color: var(--muted); border-bottom: 1px solid var(--border);
-  }
-  @media (max-width: 740px) {
-    .account-status {width: 100%;}
-    :global(.topbar) {flex-wrap: wrap;}
-  }
-</style>
+        <!-- The legacy renderer owns these contents. Keep the element mounted when a shell feature opens. -->
+        <div id="page" data-sylar-feature={legacyVisible ? feature : undefined} hidden={!legacyVisible || plannerState !== 'ready'}></div>
+      </main>
+    </div>
+    <dialog id="dialog" aria-labelledby="dialog-title"></dialog>
+    <p class="toast" id="status" role="status" hidden></p>
+  </div>
+{/if}

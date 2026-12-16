@@ -9,6 +9,7 @@ const page = document.querySelector('#page');
 const dialog = document.querySelector('#dialog');
 const navigation = document.querySelector('#navigation');
 const status = document.querySelector('#status');
+const serverMode = document.documentElement.hasAttribute('data-sylar-server');
 const tabs = {calendar: '▦', periods: '◆', review: '▤', library: '◇', locations: '⌖', data: '⇄'};
 const readLanguage = () => {
   try {
@@ -24,6 +25,7 @@ try {
   if (isDate(storedWeek)) week = monday(storedWeek);
 } catch {}
 let state;
+let renderedView;
 let offlineReady = false;
 let noticeTimer;
 let planFile;
@@ -86,25 +88,34 @@ function sectionTitle(title, subtitle = '', actions = '') {
 
 function route() {
   const key = location.hash.slice(1);
-  return Object.hasOwn(tabs, key) ? key : 'calendar';
+  if (Object.hasOwn(tabs, key)) return key;
+  if (!serverMode) return 'calendar';
+  if (key === 'week') return 'calendar';
+  if (key === 'plan') return 'periods';
+  return null;
 }
 
 function render() {
+  const view = route();
   renderChrome();
-  if (!state) return;
+  renderedView = null;
+  if (!state || !view) return;
   const views = {calendar: renderCalendar, review: renderReview, periods: renderPeriods,
     library: renderLibrary, locations: renderLocations, data: renderData};
-  page.innerHTML = views[route()]();
-  if (route() === 'data') updateFeedback();
+  page.innerHTML = views[view]();
+  renderedView = view;
+  if (view === 'data') updateFeedback();
 }
 
 function renderChrome() {
   document.documentElement.lang = locale;
   document.querySelector('#language').value = locale;
+  const entries = serverMode ? Object.entries(tabs).filter(([id]) => id !== 'calendar' && id !== 'periods') : Object.entries(tabs);
+  navigation.innerHTML = entries.map(([id, icon]) =>
+    `<a href="#${id}"${route() === id ? ' aria-current="page"' : ''}><span class="nav-icon" aria-hidden="true">${icon}</span>${t(id)}</a>`).join('');
+  if (serverMode) return;
   document.querySelector('#language-label').textContent = t('language');
   navigation.setAttribute('aria-label', t('navigation'));
-  navigation.innerHTML = Object.entries(tabs).map(([id, icon]) =>
-    `<a href="#${id}"${route() === id ? ' aria-current="page"' : ''}><span class="nav-icon" aria-hidden="true">${icon}</span>${t(id)}</a>`).join('');
   document.querySelector('#breadcrumb').textContent = t(route());
   document.querySelector('#reference').href = referenceUrl();
   document.querySelector('#reference').innerHTML = `<span class="nav-icon" aria-hidden="true">↗</span>${t('reference')}`;
@@ -706,6 +717,7 @@ const actions = {
 document.addEventListener('click', async event => {
   const control = event.target.closest('[data-action]');
   if (!state || !control) return;
+  if (serverMode && !page.contains(control) && !dialog.contains(control)) return;
   const {action, id, date} = control.dataset;
   try {
     await actions[action]?.({control, id, date, session: id ? itemById(state.sessions, id) : null});
@@ -715,6 +727,7 @@ document.addEventListener('click', async event => {
 });
 
 document.addEventListener('input', event => {
+  if (serverMode && !page.contains(event.target) && !dialog.contains(event.target)) return;
   if (event.target.id === 'exercise-search') {
     document.querySelector('#exercise-results').innerHTML = libraryResults(event.target.value);
   }
@@ -723,6 +736,7 @@ document.addEventListener('input', event => {
 
 document.addEventListener('change', async event => {
   const target = event.target;
+  if (serverMode && target.id !== 'language' && !page.contains(target) && !dialog.contains(target)) return;
   const form = target.form;
   if (target.id === 'language') {
     const exportForm = document.querySelector('#export-form');
@@ -732,8 +746,8 @@ document.addEventListener('change', async event => {
     status.hidden = true;
     try { localStorage.setItem('mma-lang', locale === 'bs' ? 'bos' : 'en'); } catch {}
     render();
-    if (draft) {
-      const restored = document.querySelector('#export-form');
+    const restored = document.querySelector('#export-form');
+    if (draft && restored) {
       for (const [key, value] of draft) {
         if (key !== 'feedbackId') restored.elements[key].value = value;
       }
@@ -797,7 +811,9 @@ page.addEventListener('submit', event => {
 });
 
 addEventListener('hashchange', () => {
-  if (!redirectLegacyRoute()) render();
+  if (redirectLegacyRoute()) return;
+  if (!serverMode || (route() && route() !== renderedView)) render();
+  else renderChrome();
 });
 addEventListener('sylar:cloud-change', async () => {
   if (dialog.open) return;
@@ -811,8 +827,10 @@ dialog.addEventListener('close', async () => {
   state = latest;
   render();
 });
-addEventListener('online', showConnection);
-addEventListener('offline', showConnection);
+if (!serverMode) {
+  addEventListener('online', showConnection);
+  addEventListener('offline', showConnection);
+}
 
 function redirectLegacyRoute() {
   const hash = location.hash;
@@ -829,9 +847,8 @@ if (!redirectLegacyRoute()) {
   } catch {
     page.innerHTML = `<p class="panel error" role="alert">${t('loadError')}</p>`;
   }
-  if ('serviceWorker' in navigator) {
-    const registration = document.documentElement.hasAttribute('data-sylar-server')
-      ? Promise.resolve() : navigator.serviceWorker.register('./sw.js');
+  if (!serverMode && 'serviceWorker' in navigator) {
+    const registration = navigator.serviceWorker.register('./sw.js');
     registration.then(() => navigator.serviceWorker.ready).then(() => {
       offlineReady = true;
       showConnection();
