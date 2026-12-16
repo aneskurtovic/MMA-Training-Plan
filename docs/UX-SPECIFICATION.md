@@ -41,7 +41,7 @@ After one month, show a short summary of current sports, priorities and commitme
 | --- | --- | --- |
 | Welcome | Sign in with Google | Try the public interactive demo. After sign-in choose AI, manual or tracking. |
 | Today | Follow the next workout or log a class | Show later sessions, rest days and quick logging for extra activity. Without a plan, offer scheduling and a low-pressure invitation to create one. |
-| Week | See bookings and completion by day | Add, move or skip once. Distinguish optional, fixed, completed and missed using text as well as color. |
+| Week | See bookings and completion by day | Add, move or skip once. Label Essential, Recommended and Optional separately from booking and completion status. Use text as well as color. |
 | Plan | See the current week, phase, goal and remaining duration | Start a new draft, review upcoming changes or view past plans. Camp adds event countdown and phase emphasis. |
 | AI planning | Review and copy the prompt | Resume a pending request, paste the response or return to the app later. Keep text fields usable without clipboard permissions. |
 | Draft review | Accept after inspecting the full date range | Edit, reject or copy a correction request. Show additions, replacements, future cancellations, repeated commitments and conflicts. Offer overrides for scheduling warnings. Explain any invalid draft fields separately. |
@@ -62,7 +62,7 @@ After one month, show a short summary of current sports, priorities and commitme
 ## Plan screens and decisions
 
 - **Plan library** groups active, upcoming, draft and archived plans. Show dates and disposition, including completed, replaced or ended early. A draft can overlap another plan without crowding the calendar.
-- **Plan detail** opens at the current week. Show date range, elapsed weeks, phase if present, weekly focus, required work completed, scheduled minutes and actual minutes. Use separate labels for elapsed time and attendance. Make the full handbook and future weeks easy to browse.
+- **Plan detail** opens at the current week. Show date range, elapsed weeks, phase if present, weekly focus, completion by priority, scheduled minutes and actual minutes. Use separate labels for elapsed time and attendance. Make the full handbook and future weeks easy to browse.
 - **Manual builder** starts with three questions about name, objective and dates. Show optional event and phases on demand. Let the athlete select regular bookings, save a workout, repeat it, copy a week or start from a previous program.
 - **Edit preview** shows what changes, from when, and what remains untouched. Keep a single-session edit local by default. Surface overlaps and equipment issues beside the affected dates.
 - **Weekly review** invites a quick check-in with optional notes. Keep the next week accessible without a response.
@@ -74,7 +74,7 @@ After one month, show a short summary of current sports, priorities and commitme
 - **Week** shows seven days, weekly goals, flexible sessions and a way to choose from each club timetable. Let the athlete jump to any week and plan immediately. No Month screen or external calendar integration at launch.
 - **Add training** starts with **Start now**, **Schedule later** or **Log past training**. Reuse recent sessions, templates, club options and open targets. Keep the manual path fast and the AI prompt path optional.
 - **Move, copy or swap** uses tap-accessible actions. Show affected dates, current and proposed values and a warning for any conflicts. Support moving a day or copying a week with one preview. For repeated sessions, choose this occurrence, this and future occurrences, or the series. Preserve existing logs and one-off exceptions. Drag-and-drop is an enhancement.
-- **Skip or replace** works directly on one session. A reason is optional. Replacement can be a different activity already done. Retain the original and count actual work once.
+- **Skip or replace** works directly on one session. A reason is optional. Replacement can be a different activity already done. Show both activities, ask **Count toward the original session?** and explain the effect of either choice. The athlete may save the activity before deciding. Give no inferred credit. Retain the original and count actual work once.
 
 | Day state | Meaning |
 | --- | --- |
@@ -88,7 +88,17 @@ After one month, show a short summary of current sports, priorities and commitme
 
 Offer separate opt-ins for a morning briefing, upcoming sessions, unresolved logs, planning the coming week, weekly review, phase transitions, plan ending and weight logging. Let the athlete choose timing or turn each off. No exact-time alert for a flexible session unless the athlete chooses a reminder time.
 
-For weekly planning, suggest at most one reminder when the next week is unscheduled. Proposed interpretation is no dated sessions, confirmed classes or intentional rest or break plan. A flexible-only week may receive a nudge. A partly scheduled week receives none. Suppress stale reminders if the athlete has since planned the week. Dismissing a reminder, denying permission or leaving every day flexible never blocks use.
+For weekly planning, send at most one opt-in reminder when the coming week is completely empty. A single confirmed class, dated session, flexible workout, weekly target, planned rest or deliberate break suppresses it. Timetable options alone do not schedule the week. Suppress stale reminders if the athlete has since planned the week. Dismissing a reminder, denying permission or leaving every day flexible never blocks use.
+
+### Weekly close notices
+
+Always show an in-app notification when the system marks a session missed. A proposed grouped message is “Two sessions marked missed last week · Review”. Include each session's name and original scheduled time, window, day or week. Offer retrospective logging or correction directly from the notice. System push requires permission. Denying push leaves notices available inside SYLAR. No forced dismissal or weekly review.
+
+### Plan controls
+
+- **Pause plan** offers a date range and preview of sessions on hold. Returning athletes can continue on original dates, preview shifted remaining work or ask AI for a revision.
+- **Import a changed program** shows **Revise current plan** and **Start a new plan** side by side with the old and proposed dates, goals, phases, sessions and effect on history. Recalculate before approval. A simple single-workout patch needs no plan identity decision.
+- **Consistency** shows the counted priority and breakdown. For example, “75% · 4 complete, 1 partial, 1 missed · 6 total”. A partial earns half a point. Keep actual duration and attendance separate.
 
 ## Workout detail at launch
 

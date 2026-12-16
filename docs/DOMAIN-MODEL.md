@@ -46,7 +46,7 @@ All levels may coexist in one workout. Show only relevant details. Keep timing, 
 2. Distinguish done, explicitly skipped and unrecorded items. Quick completion leaves unreported sets unknown. A check mark by itself supplies no actual load, rep count or effort.
 3. If an athlete records a substitute, keep the intended movement visible and attribute set results to the performed movement. Proposed default is to change this occurrence only. Without a recorded swap, retain the completion mark and avoid inventing performance details.
 4. Show previous recorded performance for that athlete and exercise, including date, actual reps, load and units when present. A more recent check mark can indicate attendance without obscuring the last measured result. Recalculate history after corrections.
-5. A session with four recorded exercises and two skips can still be marked completed. Report the selected outcome and recorded detail side by side. The effect of partial and stopped sessions on adherence remains a progress decision.
+5. A session with four recorded exercises and two skips can still be marked completed. Report the selected outcome and recorded detail side by side. A partial earns half credit regardless of how many boxes are checked. Keep stopped early distinct.
 
 ## From checklist to training history
 
@@ -90,7 +90,7 @@ A club offers five classes. The athlete wants three and already attends a fixed 
 | Scheduled and still to do | 1 |
 | Flexible and still to place | 1 |
 
-The five options add zero sessions. The Monday class and log fulfil one slot together. If the athlete attends a different qualifying class on Saturday, let them link that log to the flexible slot. A fourth attendance adds training time without increasing the original target. Moving one booking changes placement only. Skipping one leaves its intended activity visible. Proposed scoring for a different replacement activity is to credit the actual activity and show the original target separately.
+The five options add zero sessions. The Monday class and log fulfil one slot together. If the athlete attends a different qualifying class on Saturday, let them link that log to the flexible slot. A fourth attendance adds training time without increasing the original target. Moving one booking changes placement only. Skipping one leaves its intended activity visible. For a different replacement, ask whether it should satisfy the original target. A credited run can satisfy the planned slot, but it remains a run in the activity breakdown. If declined, record the run independently and leave the slot open for completion or an explicit skip. Never count a replacement twice.
 
 ### Calendar warnings
 
@@ -118,6 +118,8 @@ Store a plan's handbook, optional phases and weekly focus separately from actual
 | --- | --- |
 | Prepare or revise a draft | Existing Today and weekly totals stay as they were. |
 | Approve an immediate start | Activate the new plan and archive any replaced plan in one operation. Show the outgoing future entries before confirmation. |
+| Accept a structural AI change | Choose a new version under the same plan identity, or archive the old one at cutover and create a distinct plan. Preview affected future work, preserve past results and keep independent bookings either way. |
+| Pause a plan | Record a date range and suspend plan-only expectations in that interval. Keep independent bookings, past work and the competition date intact. |
 | Schedule a future start | Reserve a non-overlapping range. Keep the current plan active through its own end or the agreed cutover. Any intervening days still show independent bookings. |
 | Reach the start date | Only a previously approved upcoming plan can start. Recheck the calendar. If a conflict changes what was approved, pause the transition for review. Never open two active plans. |
 | Skip a workout | Keep its original prescription for review. Do not compress the rest of the week automatically. |
@@ -127,16 +129,32 @@ Store a plan's handbook, optional phases and weekly focus separately from actual
 
 A plan running through May 31 can be followed by a plan starting June 1. Starting the second plan on May 31 would overlap. Require an explicit replacement preview or new dates. Keep the original end date and distinguish a replaced or stopped plan from a completed one in the archive. Repeat and continue create fresh drafts without copying logs or completion marks.
 
-## Proposed rules for unresolved cases
+## Weekly close and corrections
 
-- **Priority.** Start with required and optional. Extra work adds time. Completing the required work meets the target. Keep a third recommended tier open for discussion.
-- **Missed sessions.** Treat unlogged work as awaiting review after its day or flexible week ends. Offer to log retrospectively, leave missed, record a reason, reschedule or request a shorter alternative. A club cancellation can use the same quick skip or replacement action. No reason is required. Preserve the original date when moving a session.
-- **Pause.** Suspend upcoming plan-only work. Keep independent bookings visible. On return offer to follow the original calendar, shift eligible remaining dates after preview, revise with AI or stop early. Check collisions with upcoming plans. Never silently shift an event or its countdown.
-- **Completion.** Show the report after the last local day regardless of adherence. Present elapsed time separately from sessions completed. If no required sessions were due, show the counts without a percentage. Recompute when the athlete corrects history.
+A Tuesday session with no log stays open through the rest of the week. Passing its time does not mark it missed. At the weekly boundary evaluate unresolved dated sessions and remaining flexible slots once, using the athlete's local calendar. Keep original timing, checklist progress and any explicit outcome. Never turn a partial, skip, replacement already credited or paused obligation into a second miss. A flexible slot that became a dated booking is still one obligation.
+
+For each automatic miss create a visible, actionable in-app notice at the scheduled close. Link to the original occurrence or flexible week slot. The athlete may correct it retrospectively. Recalculate consistency, actual totals, session load where known and future summaries from the corrected record. Resolve the original notice. Preserve the original plan and avoid a second attendance entry.
+
+**Timing assumption for review.** Use Monday 00:00 local time to close the preceding Monday–Sunday week. Group simultaneous misses in one notice listing each affected session. At a session's scheduled time, an optional reminder is separate from an automatic miss. For an offline device show pending notices on return. Never invent a workout time for flexible work.
+
+## Consistency and priority
+
+For each counted obligation give one point for completion, half for partial completion and zero for a skip or miss. Divide earned points by the number of counted obligations and multiply by 100. Round only the displayed result. Keep session counts, training minutes and activity type separate from the score. Before week close distinguish pending work from misses.
+
+- **Essential** denotes core work. **Recommended** denotes desirable work when feasible. **Optional** adds opportunities to train. Preserve priorities across copies, revisions and AI imports.
+- **Proposed reporting defaults** use essential work as the headline score, show recommended work separately and treat optional work as extra. Do not generate automatic misses for optional extras. Treat stopped early as half credit for scoring, preserving its distinct outcome. These defaults need confirmation before finalizing progress calculations.
+- Six eligible sessions with four completed, one partial and one missed earn (4 + 0.5) / 6 = 75%. Correcting the miss to completed yields 5.5 / 6 = 91.7%. No eligible work means no percentage.
+- A replacement earns the selected completion credit against the original slot only when the athlete chooses that link. Record actual time and load once. A correction to that choice must not relabel the activity.
+
+## Pause and resume
+
+Pause is explicit and distinct from an isolated unavailable day. Show start and end dates and the affected plan-only sessions. Exclude suspended work from automatic misses and the score. Keep history, actual activity during the pause and independent club bookings intact. A week intentionally covered by a pause needs no planning nudge.
+
+At return, **Continue calendar** keeps the remaining original dates. **Shift remainder** previews moved sessions, phases, the proposed end date and affected upcoming plans. **Revise with AI** produces a draft. Never shift an event automatically or extend one primary plan into another without resolving the cutover. Keep stopping early available as a separate action. A plan ending before the weekly close can show a provisional report and refresh it after close.
 
 ## Counting example
 
-Tuesday contains a 45-minute gym workout and a 75-minute class. The athlete logs 32 minutes at the gym and attends the full class. If the athlete marks both completed, show **one training day, two completed sessions, 120 minutes planned and 107 minutes actual**. Referencing the class from a camp does not create a third session. An optional extra walk can increase actual time without increasing the required target. Keep original and revised expectations available so a late edit cannot rewrite the week's history.
+Tuesday contains a 45-minute gym workout and a 75-minute class. The athlete logs 32 minutes at the gym and attends the full class. If the athlete marks both completed, show **one training day, two completed sessions, 120 minutes planned and 107 minutes actual**. Referencing the class from a camp does not create a third session. An optional extra walk can increase actual time without increasing the essential target. Keep original and revised expectations available so a late edit cannot rewrite the week's history.
 
 ## Proposal and plan history
 

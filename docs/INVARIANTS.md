@@ -33,7 +33,7 @@ These are requirements for the proposed product. They do not describe the test c
 | P25 | Planning is never gated by a weekly confirmation, planning horizon or reminder permission. | F21 allows immediate logging even with no planned weeks. |
 | P26 | Skip and replace require no cancellation workflow. | F08 preserves the original session and credits the actual activity once. |
 | P27 | Planned rest, active recovery, empty days, unavailability and breaks are distinct. | Following a rest day is recognized without inflating workouts or time. |
-| P28 | The weekly planning nudge is opt-in and only applies to an unscheduled week ahead. | Scheduling ahead suppresses the corresponding reminder. |
+| P28 | The weekly planning nudge is opt-in and only applies to a completely empty week ahead. | Scheduling ahead suppresses the corresponding reminder. |
 | P29 | Simple, guided and structured sessions all support quick completion. | F22 records a class without opening an exercise or supplying optional details. |
 | P30 | A named custom exercise is valid even without a catalog match. | An unknown reference with a valid name survives import and backup. |
 | P31 | Completion never fabricates measured performance. | F23 records four set marks and exactly two measured results. |
@@ -51,6 +51,12 @@ These are requirements for the proposed product. They do not describe the test c
 | P43 | An incomplete multipart response has no effect on training records. | F31 resumes with missing parts and applies the final assembled draft only once. |
 | P44 | Formatting cleanup cannot change training meaning. | A code fence is safe to unwrap. A missing week requires correction. |
 | P45 | Athlete edits are reviewed against current data and preserve the original proposal. | F32 keeps the Friday proposal distinct from the approved Saturday workout and actual results. |
+| P46 | The athlete chooses whether a structural AI proposal revises or replaces the program. | F33 preserves previous logs and the reviewed handover in either branch. |
+| P47 | Essential, recommended and optional priorities survive every transfer. | Import, copy and restore keep all three values distinct. |
+| P48 | Automatic misses occur at week close and always produce a correctable in-app notice. | F34 has no Wednesday miss for Tuesday. A late log clears the miss and updates the score once. |
+| P49 | A pause suspends affected plan obligations without erasing history or independent bookings. | F14 prevents false misses during the pause and preserves event dates. |
+| P50 | Each scored partial is worth half a completion. | Four completions and one partial among six counted obligations yield 75%. |
+| P51 | The athlete decides whether a substitute fulfils the original obligation. | F35 records one run in either case. Only the chosen credit changes. |
 
 ## Proposed safeguards to verify during design
 

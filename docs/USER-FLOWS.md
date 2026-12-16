@@ -63,7 +63,7 @@ On Sunday, show planned work, completed sessions, skips, extra sessions and actu
 An athlete has a fixed Monday class at one club and chooses two MMA classes from five at another. They pick Tuesday and Thursday this week. Only the three selected classes appear as commitments. The club cancels Thursday after Tuesday has been logged.
 
 1. Tap **Skip** or **Replace** on Thursday. A reason is optional.
-2. If replacing, choose another class or any activity, including something already done. Show the original and replacement together.
+2. If replacing, choose another class or any activity, including something already done. Show the original and replacement together and ask whether it counts toward the original obligation.
 3. For a Friday overlap, explain which booking conflicts and for how long. Allow the athlete to save anyway, edit or cancel without moving unrelated work.
 4. Keep Tuesday's log, the other club and next week's choices intact. Report the actual activity once and retain the original for comparison.
 
@@ -87,9 +87,9 @@ The athlete accepts eight weeks at once. They open the handbook, see the trainin
 
 An athlete creates a draft with a name, goal and dates. They select recurring classes, add one gym session, save it as a reusable workout and copy a week. SYLAR identifies commitments already present at the destination. Before the current plan ends on May 31 they schedule the new plan for June 1. A second overlapping proposal remains a draft. On June 1 the approved program starts once if its reviewed schedule is still valid.
 
-## F14 · Return after an interruption (proposed)
+## F14 · Pause and resume a plan
 
-An athlete missed Tuesday but actually attended. They log it retrospectively. A separate missed workout stays in place until they decide what to do. After a week away they preview shifting remaining sessions. The proposed shift overlaps a future camp. Show the affected dates and allow the athlete to override a session conflict, retain the original schedule or request a revision. A change to which primary plan is active requires an explicit cutover decision. The event date stays fixed unless the athlete changes it.
+An athlete chooses **Pause plan** for a week away. SYLAR previews the plan sessions that will be suspended. Their regular club schedule remains visible. On return they can continue on the original dates, ask their AI for a revision or preview shifting the remaining work. They choose to preview a shift. The proposed shift overlaps a future camp. Show the affected dates and allow the athlete to override a session conflict, retain the original schedule or request a revision. A change to which primary plan is active requires an explicit cutover decision. The event date stays fixed unless the athlete changes it.
 
 ## F15 · Optional weekly check-in
 
@@ -117,7 +117,7 @@ The athlete moves Thursday gym from 08:00–08:45 to 19:00–19:45. Class begins
 
 ## F21 · Return to an unscheduled week
 
-The athlete opted into planning reminders. If the coming week is unscheduled, offer a shortcut to that week. Dismissal changes nothing. If the athlete already planned ahead, suppress the nudge. The athlete can schedule further ahead, log now or ignore planning entirely.
+The athlete opted into planning reminders. If the coming week is completely empty, offer a shortcut to that week. A single flexible target, intentional rest or a pause suppresses the reminder. Dismissal changes nothing. If the athlete already planned ahead, suppress the nudge. The athlete can schedule further ahead, log now or ignore planning entirely.
 
 ## F22 · Log a coach-led class
 
@@ -162,3 +162,15 @@ A twelve-week camp is truncated. SYLAR offers a correction message requesting nu
 ## F32 · Edit a draft and retain its origin
 
 The assistant proposes gym on Friday. The athlete moves it to Saturday in review. SYLAR recomputes totals and warnings. The athlete separately declines a proposed profile change and approves the plan. Later, they can compare the original Friday suggestion, the approved Saturday session and the actual workout. The declined profile value stays out of saved profile data and future prompts.
+
+## F33 · Choose the identity of a changed program
+
+Three weeks into an eight-week strength program the athlete imports a twelve-week conditioning proposal. Compare old and new goals, phases, dates, remaining sessions and independent commitments. **Revise current plan** keeps the plan identity and three weeks of results, creating a new version for future work. **Start a new plan** asks for a handover date, archives the previous program at that date and starts a distinct history. The preview makes clear how much time remains in either case. Cancelling changes nothing.
+
+## F34 · Correct an automatic miss
+
+Tuesday's class remains unchecked on Wednesday. After the week ends the athlete sees a notice identifying Tuesday's class and any unfilled flexible slots. They select **Log training**, enter what actually happened and return to the updated week. Six counted sessions originally showed 75% with one miss. Correcting that miss to completed raises consistency to 91.7%. Only the original slot changes.
+
+## F35 · Choose what a replacement counts toward
+
+The athlete substitutes a 45-minute run for 90 minutes of MMA. SYLAR asks “Count this run toward Tuesday’s MMA session?” Choosing yes links the run to the original obligation. Choosing no keeps the run as extra work and lets the athlete train later or skip the original. Both choices show one actual run, 45 minutes and no MMA attendance. The athlete can change the choice later.

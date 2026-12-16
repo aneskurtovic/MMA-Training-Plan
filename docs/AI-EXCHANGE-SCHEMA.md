@@ -66,7 +66,7 @@ For this fixture the saved request allows April 5–18, 2027 inclusive in Europe
       }
     ],
     "schedule": [
-      {"workout": "gym-a", "dates": ["2027-04-05", "2027-04-12"], "time": "08:00", "place": "gym", "optional": false}
+      {"workout": "gym-a", "dates": ["2027-04-05", "2027-04-12"], "time": "08:00", "place": "gym", "priority": "essential"}
     ]
   }
 }
@@ -88,6 +88,10 @@ For this fixture the saved request allows April 5–18, 2027 inclusive in Europe
 - Optional targets include positive integer `sets`, `reps` as a positive integer or an inclusive minimum and maximum, `load` such as `{"value":80,"unit":"kg"}`, nonnegative `restSeconds`, positive `durationSeconds` or `distanceMeters`, and plain-text `notes`. Preserve units. Rest and duration targets are instructions only. Neither starts a timer nor records actual time. Use notes for extra cues or alternatives and omit irrelevant fields. Never coerce missing data to zero.
 - These fields prescribe work. Reject attempts to set actual results, prior performance, completion states or personal library ownership in an AI response. The internal workout key is for reuse inside this plan. Only the athlete can save a copy to My workouts.
 
+## Priority
+
+Use `priority` with exactly one of `essential`, `recommended` or `optional` on every proposed schedule row and weekly target. A single-session replacement inherits the existing priority unless the request explicitly permits changing it. For recurring commitment references reuse the athlete's chosen priority. If missing, offer a visible choice before acceptance. Do not add a second target for the same occurrence. Keep the three-level field through export, review, backup and sync. The earlier draft's boolean optional flag cannot express all three values.
+
 ## Flexible scheduling in create and revise drafts
 
 Proposed field conventions for a schedule row or an explicit replacement. Keep existing dated examples valid. For a revision, keep the target identity and respect the approved date range.
@@ -105,11 +109,11 @@ For a single replacement use `date` in place of the create row's `dates` array w
 {
   "commitments": ["fixed-mon"],
   "weeklyTargets": [
-    {"weekStart":"2027-04-12","category":"combat","activity":"MMA","count":3,"included":["fixed-mon"],"options":["wed-mma","fri-mma","sat-mma"]}
+    {"weekStart":"2027-04-12","category":"combat","activity":"MMA","count":3,"priority":"essential","included":["fixed-mon"],"options":["wed-mma","fri-mma","sat-mma"]}
   ],
   "schedule": [
-    {"workout":"gym-a","dates":["2027-04-13"],"window":{"start":"07:00","end":"10:00"},"optional":false},
-    {"workout":"gym-b","weekStart":"2027-04-12","optional":false}
+    {"workout":"gym-a","dates":["2027-04-13"],"window":{"start":"07:00","end":"10:00"},"priority":"recommended"},
+    {"workout":"gym-b","weekStart":"2027-04-12","priority":"optional"}
   ],
   "restDates": ["2027-04-18"]
 }
@@ -144,7 +148,15 @@ Request R8 permits replacing Friday's session only and provides the alias `fri`.
 }
 ```
 
-Require a nonempty changes list with unique permitted targets. Preserve the original schedule, session identity, plan membership and optional status. Begin with explicit replacements. A replacement cannot change the athlete profile or a recurring series. Keep additions, removals and recurring changes outside the replacement operation.
+Require a nonempty changes list with unique permitted targets. Preserve the original schedule, session identity, plan membership and priority. Begin with explicit replacements. A replacement cannot change the athlete profile or a recurring series. Keep additions, removals and recurring changes outside the replacement operation.
+
+## Structural proposal versus single-session edit
+
+For a broad change, the proposed v2 design reuses a complete program payload with an existing-plan reference in the saved request. The assistant describes the new goal, dates, phases and future work. The request records the original plan, version and authorized future boundary. The athlete chooses the effect in SYLAR after seeing the comparison.
+
+- **Revise current plan** retains the existing identity. Preserve previous versions, elapsed weeks and logs. Apply only reviewed future changes. Explicitly show any sessions that would end or move.
+- **Start a new plan** previews a distinct identity and handover date. Archive the outgoing plan at cutover. Preserve independent commitments and all prior history.
+- Recalculate the date range, workload and collisions after the choice. Never silently stretch a proposal to fit. Require review of any displaced entries. AI JSON never chooses the branch, grants substitution credit, pauses training or records an outcome. Repeated approval applies once.
 
 ## Optional suggestions alongside the plan
 
@@ -186,4 +198,4 @@ Support one compact reply by default. A large program can instead arrive as inde
 
 Trimming whitespace or unwrapping a single Markdown code fence is safe. Never guess missing sessions, dates, weights, units or IDs. Link errors to the affected part and field where possible. Offer a correction request or manual fix. Preserve the valid original proposal before athlete edits and validate the edited copy again.
 
-The sample replacement operation is only one revision case. Week planning needs explicit operations for new sessions and class selection, including an empty week. Changes to duration, goals or phases are pending a separate scope decision. Omission remains a no-op for existing records.
+The sample replacement operation is only one revision case. Week planning needs explicit operations for new sessions and class selection, including an empty week. A structural proposal may change duration, goals or phases when the athlete requested broader planning. SYLAR asks how to apply it. Omission remains a no-op for existing records.

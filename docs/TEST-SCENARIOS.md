@@ -4,7 +4,7 @@ These are test specifications. The feature has not been implemented or tested in
 
 ## Reference week
 
-Use Monday April 12 through Sunday April 18, 2027 in Europe/Sarajevo. The athlete wants four days including two classes. Monday and Saturday gym workouts take 45 minutes each. Tuesday and Thursday classes run 19:00–20:15. Friday is an optional home session, Sunday is rest. Expected required load is four days, four sessions and 240 minutes. When Monday takes 32 minutes and the other three required sessions are completed as planned, expect 227 minutes actual before any extras.
+Use Monday April 12 through Sunday April 18, 2027 in Europe/Sarajevo. The athlete wants four days including two classes. Monday and Saturday gym workouts take 45 minutes each. Tuesday and Thursday classes run 19:00–20:15. Friday is an optional home session, Sunday is rest. Expected essential load is four days, four sessions and 240 minutes. When Monday takes 32 minutes and the other three essential sessions are completed as planned, expect 227 minutes actual before any extras.
 
 ## Test matrix
 
@@ -20,7 +20,7 @@ Use Monday April 12 through Sunday April 18, 2027 in Europe/Sarajevo. The athlet
 | T08 | Change Friday only, then repeat approval and reload. | One replacement and one approval receipt. All other sessions and recurring commitments survive. S06. |
 | T09 | Change the schedule from another device during review. Simulate a failed save and retry. | No blind overwrite or half-active plan. Show a fresh comparison before confirming changed effects. S04, S06. |
 | T10 | Reject an immediate camp replacement, then accept a valid one. | First action leaves the plan intact. Second archives the prior plan and activates exactly one camp. Preserve classes and logs. P02–P04. |
-| T11 | Complete the reference week, then log the optional Friday session for 20 minutes. | Actual time rises from 227 to 247 minutes. Required completion remains four of four. Sunday counts as planned rest without adding a workout. |
+| T11 | Complete the reference week, then log the optional Friday session for 20 minutes. | Actual time rises from 227 to 247 minutes. Essential completion remains four of four. Sunday counts as planned rest without adding a workout. |
 | T12 | Move a single class in a series, skip another, cross a daylight-saving change and finish the plan. | Exceptions survive, future classes keep their local hour and no new duplicates appear. P03, S03, S13. |
 | T13 | Install after loading online. Relaunch offline, log a shortened workout, close, reopen and reconnect. | For a verified local profile the log survives and syncs once. Otherwise offer explicit recovery. Never silently write to guest. S11. |
 | T14 | Switch from account A with pending changes to B. Attempt to open A's draft, including via cached screens. | B sees none of A's private content. Pending writes stay with A. P05. |
@@ -36,9 +36,9 @@ Use Monday April 12 through Sunday April 18, 2027 in Europe/Sarajevo. The athlet
 | T24 | Import a full eight-week program, then omit its last week in a second fixture. | The full plan opens in week eight without AI. Incomplete output receives a correction request before approval. P16. |
 | T25 | Approve consecutive plans, try a one-day overlap, cross the boundary on two devices and reopen. | No overlap or duplicate transition. A draft remains inert. Independent classes survive. P02, P17. |
 | T26 | Leave Tuesday unlogged, open Wednesday and later record Tuesday's actual duration. | No automatic move. The correct week's attendance and time update once. P18. |
-| T27 | Preview a shift after a break that would move work into a scheduled camp. | Show the collision and preserve the event date, completed history and current schedule until resolved. Proposed pause behavior. |
+| T27 | Preview a shift after a break that would move work into a scheduled camp. | Show the collision and preserve the event date, completed history and current schedule until resolved. No automatic shift. |
 | T28 | Save or skip a weekly check-in and generate a follow-up brief. | Next week is available in both cases. Selected feedback appears once. No private notes or weight data without consent. P19. |
-| T29 | End a period with 43 of 48 required workouts completed. Repeat it, then choose a continuation from an archived program. | Report 89.6% required attendance and elapsed period separately. New drafts carry no logs, completion flags or duplicate classes. P20, P21. |
+| T29 | End a period with 43 of 48 essential workouts completed. Repeat it, then choose a continuation from an archived program. | Report 89.6% essential attendance and elapsed period separately. New drafts carry no logs, completion flags or duplicate classes. P20, P21. |
 | T30 | Build manually, copy a week containing an existing class, edit one workout and change a future goal. | The class appears once. The reusable template and past records stay unchanged. Show proposed future changes before applying. |
 | T31 | Create exact, window, day and week placements manually and via pasted JSON. Sync and restore. | No fabricated starts or early misses. A flexible-only plan can activate. P22. |
 | T32 | Choose three MMA sessions from five options including one fixed booking. Log a flexible session directly. | Update the remaining count once. Never count a class option or duplicate the fixed booking. P23. |
@@ -46,7 +46,7 @@ Use Monday April 12 through Sunday April 18, 2027 in Europe/Sarajevo. The athlet
 | T34 | Skip one club session. Replace another with an already completed run. | No mandatory reason. Show original versus actual. Record one run and no fabricated club attendance. P26. |
 | T35 | Plan beyond a year, move a day, swap workouts and copy a week with a fixed class. | Tap controls work without drag-and-drop. No artificial horizon or silent duplicate. P25. |
 | T36 | Show all five day states and train on an unavailable day. | States stay distinct. An override is offered. Rest adds no workout minutes. P24, P27. |
-| T37 | Test an empty, partly planned, fully planned and intentional rest week with reminders on and off. Plan after a reminder is queued. | Only an eligible unscheduled week receives a planning nudge. Suppress stale and duplicate alerts. Denied permission blocks nothing. P25, P28. |
+| T37 | Test an empty, flexible-only, partly planned, fully planned, paused and intentional rest week with reminders on and off. Plan after a reminder is queued. | Only the entirely empty week qualifies for a planning nudge. Suppress stale and duplicate alerts. Denied permission blocks nothing. P25, P28. |
 | T38 | Try Start now, Schedule later and Log past training with recent or saved workouts. | Each action opens the appropriate path. Only an actual log increases training time. P22, P23. |
 | T39 | Quick-complete a class without effort, a guided checklist without step marks and a structured workout without set values. | Each creates one log. No guessed measurements. F22, P29, P31. |
 | T40 | Import a known catalog ID, a name-only exercise and a valid name with an unknown ID. Sync, reopen and restore. | All three remain usable. Missing illustrations do not block import. Reject a blank exercise name with a useful field error. P30. |
@@ -68,6 +68,13 @@ Use Monday April 12 through Sunday April 18, 2027 in Europe/Sarajevo. The athlet
 | T56 | Mix groups, accounts or totals. Try a conflicting duplicate and an oversized combined draft. | No silent mixing or overwriting. Explain the issue, retain valid staged work and keep the calendar unchanged. P43. |
 | T57 | Paste a fenced draft, then one missing a week. Fix an error manually and change a training day in preview. | Clean only the wrapper. Revalidate corrections and recalculate warnings before applying. P44, P45. |
 | T58 | Compare original, approved and later revised sessions after logging actual work. Decline a profile update. | Versions remain distinguishable. No chat transcript, declined personal suggestion or fabricated result enters future context. P45. |
+| T59 | Apply the same structural proposal in two separate fixtures after three logged weeks. Choose revise in one and replace in the other. | Only revise retains the plan ID. Replace archives at cutover. Preserve earlier logs and independent bookings in both. P46. |
+| T60 | Use all three priorities in manual, AI and flexible training. Copy, sync and restore a plan. | Essential, recommended and optional are distinct everywhere, including weekly targets. P47. |
+| T61 | Leave Tuesday and one flexible target open. Check Wednesday, then process week close twice with push denied. | No early miss. Both eligible misses appear in-app at close exactly once. Retrospective logs remove obsolete misses and notices. P48. |
+| T62 | Pause ten days including a weekly boundary. Resume using the original dates, a shift preview and an AI draft in separate runs. | No misses for suspended work. Other commitments stay available. Preview and draft cannot silently move the fight date. P49. |
+| T63 | Score four completions, one partial and one miss among six essential sessions. Correct the miss to completed. | Show 75%, then 91.7%. The partial remains half regardless of recorded minutes. A week with no eligible sessions shows no percentage. P50. |
+| T64 | Replace an MMA class with a run and test both credit choices. Edit the decision afterward. | Original obligation credit follows the choice. Actual totals always show one run, zero MMA attendance and no duplicate minutes. P51. |
+| T65 | Sync an offline completion after automatic week close. Retry the sync and reopen the original day. | Resolve the miss once, retain the original occurrence, refresh affected totals and leave no stale actionable notification. P48. |
 
 ## Verification layers
 

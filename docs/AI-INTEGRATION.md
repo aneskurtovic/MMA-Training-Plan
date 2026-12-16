@@ -44,7 +44,7 @@ This illustrates the interview and style. At runtime the prompt must include the
 >
 > Separate active training from past experience. An MMA class can include multiple disciplines. Ask which sessions are actually separate and which club times are options. If I speak casually about a change, check whether it is permanent, specific to this plan or temporary. Propose updates only to fields the prompt allows. Ask about the dates if the duration is unclear. Never claim that a suggestion has been saved.
 >
-> Explain your proposed weekly pattern, how it changes over the plan and how it fits my commitments. Respect fixed classes and include them when counting training days. Distinguish optional sessions from required ones. Give usable instructions for independent sessions. Leave coach-led classes to my coach. Flag unresolved conflicts and ask me to choose. Do not invent missing times or equipment.
+> Explain your proposed weekly pattern, how it changes over the plan and how it fits my commitments. Respect fixed classes and include them when counting training days. Classify each session as essential, recommended or optional. Explain the reasoning for core commitments. Give usable instructions for independent sessions. Leave coach-led classes to my coach. Flag unresolved conflicts and ask me to choose. Do not invent missing times or equipment.
 >
 > Design the full date range so I can follow it without coming back every week. Include the strategy, reasoning, realistic expected outcomes, equipment, individual considerations, progression and recovery notes. Give each week a focus and priorities. Use phases only when they help. Reuse workouts and specify what changes on particular dates. Keep the choices I need to make on a training day clear. Distinguish flexible club options from confirmed attendance.
 >
@@ -70,9 +70,13 @@ Present a separate list of optional profile, commitment and temporary suggestion
 
 For a new block, SYLAR computes a concise summary from the selected periods. Include objectives, completion counts, planned versus actual time, distinct training days, average recorded effort, common missed slots, available exercise results and selected check-ins. Use only measured set results for exercise history. Distinguish explicit skips from unreported sets. Never infer that a completed session achieved its prescribed weights or reps. Use recorded effort only where supplied. Show sample size and dates. A missing log is not evidence of zero effort. Use a cancellation reason only if supplied. Never require one.
 
-For an interrupted plan, show what was actually completed and the remaining goal. Ask the assistant to confirm what has changed since the break. For a weekly revision, restrict changes to the allowed future targets. Keep changes to goal, dates or phases outside a session-only request. A new camp goes through a complete replacement preview.
+For an interrupted plan, show what was actually completed and the remaining goal. Ask the assistant to confirm what has changed since the break. For a weekly revision, restrict changes to the allowed future targets. Keep changes to goal, dates or phases outside a session-only request. A structural planning request may propose new goals, length and phases. Show both revision and replacement choices to the athlete at import. A new camp goes through a complete transition preview.
 
 The athlete previews and deselects information before copying. Weight trends and individual notes require explicit inclusion. Keep raw history out by default. The external assistant has no automatic access to earlier conversations. An expired travel restriction should never be described as current.
+
+## How to describe adherence to the assistant
+
+Separate completed, partial, stopped early, skipped, open and automatically missed outcomes. Include priority and score denominator. A partial counts as half independently of duration. Distinguish a credit granted for a substitute from the activity actually performed. For example, a run credited against a club obligation provides no evidence that the athlete attended MMA. Exclude paused plan work from missed sessions. Recompute after corrections. The assistant can propose targets and priorities but cannot assign attendance, override substitution choices or select which plan to archive.
 
 ## Session results and AI scope
 

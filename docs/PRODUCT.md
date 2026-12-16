@@ -48,7 +48,7 @@ The [onboarding design](UX-SPECIFICATION.md) proposes a minimum set of required 
 | Reflection | Encourage an optional weekly check-in. Completing the period produces a report and a selectable summary for the next prompt. Repeating a program, preparing the next one and continuing independently are equally valid exits. |
 | Manual builder | Start from title, objective and dates. Add optional event and phases, reference regular commitments, copy a week, repeat or duplicate a session, save workout templates or duplicate a previous plan. A manually created plan can grow over time. |
 
-The [lifecycle](DOMAIN-MODEL.md) distinguishes agreed behavior from provisional rules for pausing, classifying missed work and evaluating priorities. See [flows F12–F17](USER-FLOWS.md) for examples.
+The [lifecycle](DOMAIN-MODEL.md) covers plan pauses, weekly close and consistency. See [flows F12–F17](USER-FLOWS.md) for examples.
 
 ## Batch 04 · Calendar and weekly scheduling
 
@@ -63,7 +63,7 @@ The [lifecycle](DOMAIN-MODEL.md) distinguishes agreed behavior from provisional 
 | Athlete discretion | All scheduling warnings can be overridden. Show the old value, proposed value, reason and consequence. Preserve the choice to keep the old value. |
 | Calendar actions | Prioritize mobile move, copy and swap actions, including moving a day and copying a week. Drag-and-drop is a desirable enhancement. |
 | Rest | Recognize planned rest as following the plan. Distinguish active recovery, empty days, unavailability and a break. |
-| Reminders | Offer configurable opt-in reminders. Only suggest planning next week when it is unscheduled. Planning is available at any time, as far ahead as needed. Never require weekly confirmation. |
+| Reminders | Offer configurable opt-in reminders. Only suggest planning next week when it is completely empty. Flexible targets count as plans. Planning is available at any time, as far ahead as needed. Never require weekly confirmation. |
 | External calendars | No calendar integration, export, subscription or sync in the initial release. |
 
 ## Batch 05 · Sessions, workouts and exercises
@@ -109,7 +109,19 @@ The [lifecycle](DOMAIN-MODEL.md) distinguishes agreed behavior from provisional 
 | Recovery | Remove harmless formatting only. Offer correction text and manual editing when data needs fixing. |
 | Approval | Review and edit the proposed program in SYLAR. Keep the original structured proposal, approved version, meaningful revisions and actual results separately. Keep private chat transcripts outside SYLAR. |
 
-See [AI planning](AI-INTEGRATION.md) for the workflow and [exchange design](AI-EXCHANGE-SCHEMA.md) for proposed field names. Whether AI can revise goal, length and phase boundaries within the same active plan remains open.
+See [AI planning](AI-INTEGRATION.md) for the workflow and [exchange design](AI-EXCHANGE-SCHEMA.md) for proposed field names. For a structural change, the athlete decides at import whether it revises the existing plan or replaces it.
+
+## Decisions across batches 01–07
+
+| Situation | Athlete experience |
+| --- | --- |
+| New strategy during an active plan | Review the effects of changing goals, phases or duration. Choose **Revise current plan** or **Start a new plan**. Only the athlete selects the outcome. |
+| Session priority | **Essential** is core work, **Recommended** is valuable when circumstances allow and **Optional** is extra. Use the same labels in manual planning, AI drafts and reports. |
+| Missed session | Mark unresolved due work missed at the end of the week. Always notify the athlete when this happens, keep the original scheduling details and allow corrections later. |
+| Interruption | Provide an explicit **Pause plan** action with a date range. On return, continue the original calendar, preview shifting the remainder or request an AI revision. |
+| Consistency | A completed obligation earns one point. A partial earns half. Four completed, one partial and one missed out of six yield 75%. |
+| Substitute activity | Ask whether the replacement fulfils the original obligation. Preserve both the prescription and actual activity regardless of the answer. |
+| Planning nudge | Only an entirely empty week qualifies for the optional reminder. Any planned work, including undated weekly work, suppresses it. Never block the athlete. |
 
 ## Starting points for a plan
 
