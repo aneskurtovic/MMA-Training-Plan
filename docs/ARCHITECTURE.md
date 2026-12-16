@@ -19,7 +19,7 @@ Google is the only authentication method. Create or recover one profile idempote
 
 Serve a public landing page with Google sign-in. Cancelled or failed sign-in exposes no personal content. Do not mount a sample planner or guest store here. The separate legacy site and explicit migration path are outside this public entry flow.
 
-Extend backup, restore and sync validation to include ranked goals, activity history, memberships, weight entries and approved preferences. Keep temporary constraints time-bounded. Do not use a sync timestamp for the one-month inactivity check. Reconcile the last intentional visit across devices.
+Extend backup, restore and sync validation to include ranked goals, activity history, memberships, weight entries and approved preferences. Keep temporary constraints time-bounded. Do not use a sync timestamp for the one-month inactivity check. Reconcile the last intentional visit across devices. Evaluate inactivity before advancing that timestamp. Deduplicate the invitation by account and absence. Persist dismissal across sync retries and device changes without scheduling a follow-up.
 
 ## Proposed data path
 
@@ -38,7 +38,7 @@ Support offline session viewing, guided steps, completion and edits on trusted d
 
 ## PWA and privacy
 
-Provide a web app manifest, appropriate icons, theme, display mode and scope for the deployed path. Cache the versioned public shell and static exercise assets. Exclude auth, API responses, private prompts and backups from service-worker caches. Keep local planner records scoped to the correct account. The current shell uses tab session storage as an offline hint. Explicitly test a cold standalone launch after the tab is gone, an expired login and a shared device. A tab-local hint alone cannot authorize access after restart. A failed account check must not silently misroute writes into the guest store.
+Provide a web app manifest, appropriate icons, theme, display mode and scope for the deployed path. Cache the versioned public shell and static exercise assets. Exclude auth, API responses, private prompts and backups from service-worker caches. Keep local planner records scoped to the correct account. The current shell uses tab session storage as an offline hint. Handle a cold standalone launch after the tab is gone, an expired login and a shared device. A tab-local hint alone cannot authorize access after restart. A failed account check must not silently misroute writes into the guest store.
 
 Notify the athlete of pending changes before an update or sign-out. Verify recovery after storage errors, interrupted sync and stale assets. Do not promise offline access before a successful initial load or after the browser removes local data. External AI availability depends on the athlete's chosen provider.
 
@@ -93,14 +93,14 @@ The existing [rest timer](../planner/timer.js) can remain as an independent manu
 
 ## Planning exchange implementation notes
 
-Version reusable prompt sections alongside the draft contract. Record the prompt library version and schema version on the request so corrections use matching instructions. Generate the relevant workflow and language guidance locally. Do not require provider access to assemble, validate or repair a brief. Test representative assembled prompts with synthetic profiles.
+Version reusable prompt sections alongside the draft contract. Record the prompt library version and schema version on the request so corrections use matching instructions. Generate the relevant workflow and language guidance locally. Do not require provider access to assemble, validate or repair a brief.
 
 Stage numbered parts against the current athlete, request or standalone import identity, and generation group. Keep staging separate from activated plans. Resuming an import must restore the received-part inventory without exposing another account's data. Validate aggregate limits before expansion. Approval should commit the accepted version, original structured program reference and receipt atomically. Never archive raw chat transcripts. Distinguish incomplete staging from intentionally saved drafts. Keep named drafts until the athlete deletes them.
 
 ## Weekly processing and plan changes
 
-- Use the athlete's calendar zone and local week boundary. Process each closed week idempotently on schedule, and catch up after downtime. Recheck actual logs, pause dates, skips, linked substitutions and remaining flexible targets before creating misses. Preserve unfinished checklist data for later correction.
-- Write an in-app notice for each automatic miss or include it in a grouped notice with individually actionable items. Use stable occurrence or target-slot references. Retries, reloads and multi-device sync must not duplicate notices. Reconcile a late offline completion against the original obligation and clear any stale miss. External notifications remain subject to permission and platform delivery.
+- Close each week on Monday at 00:00 in the athlete's calendar zone. Derive the boundary from local dates so daylight saving changes do not shift it. Process each closed week idempotently on schedule, and catch up after downtime. Recheck actual logs, priorities, pause dates, camp holds, skips, linked substitutions and remaining flexible targets before creating misses. Preserve unfinished checklist data for later correction.
+- If there are automatic misses, write one grouped in-app notice keyed by athlete and local week start. Correct each item independently. Use stable occurrence or target-slot references. Retries, reloads and multi-device sync must not duplicate notices. Reconcile a late offline completion against the original obligation and clear any stale miss. External notifications remain subject to permission and platform delivery.
 - An opt-in empty-week reminder is a separate job. Check dated and flexible work, commitments and intentional rest or breaks at delivery time. A timetable of unselected options alone is not a plan.
 - Save priority, pause intervals and the athlete's replacement-credit decision across backup and sync. Derive percentages from current outcomes rather than accumulating rounded percentages. Keep the actual training log separate from the planned obligation it may satisfy.
 - Bind structural approvals to the reviewed plan version, chosen application mode and effective date. A stale preview must be recalculated before applying the transition. Changes to future plans must never erase earlier reports, logs or commitments.
@@ -109,4 +109,4 @@ Stage numbered parts against the current athlete, request or standalone import i
 
 All entry points use the same import, review and approval logic. Resolve ownership through the active account. Keep standalone draft IDs separate from request and live plan IDs. Isolate staged parts and revalidate eligibility on approval. Warnings and informational findings have no blocking flag or required acknowledgment. Invalid structure, missing authority and broken references remain errors.
 
-The new athlete-facing MVP has no download, backup-file, print or export workflow. Preserve the legacy planner and data migration paths. Internal state serialization, recovery testing and operational backups remain infrastructure concerns. Existing conflict UI offers a device backup download. Provide in-app recovery of pending local changes before replacing that path. Never require a file transfer to resolve an account conflict or to finish planning.
+The new athlete-facing MVP has no download, backup-file, print or export workflow. Preserve the legacy planner and data migration paths. Internal state serialization, recovery and operational backups remain infrastructure concerns. Existing conflict UI offers a device backup download. Provide in-app recovery of pending local changes before replacing that path. Never require a file transfer to resolve an account conflict or to finish planning.

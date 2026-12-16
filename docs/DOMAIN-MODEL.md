@@ -46,7 +46,7 @@ All levels may coexist in one workout. Show only relevant details. Keep timing, 
 2. Distinguish done, explicitly skipped and unrecorded items. Quick completion leaves unreported sets unknown. A check mark by itself supplies no actual load, rep count or effort.
 3. If an athlete records a substitute, keep the intended movement visible and attribute set results to the performed movement. Proposed default is to change this occurrence only. Without a recorded swap, retain the completion mark and avoid inventing performance details.
 4. Show previous recorded performance for that athlete and exercise, including date, actual reps, load and units when present. A more recent check mark can indicate attendance without obscuring the last measured result. Recalculate history after corrections.
-5. A session with four recorded exercises and two skips can still be marked completed. Report the selected outcome and recorded detail side by side. A partial earns half credit regardless of how many boxes are checked. Keep stopped early distinct.
+5. A session with four recorded exercises and two skips can still be marked completed. Report the selected outcome and recorded detail side by side. Partial and stopped early each earn half credit for eligible work regardless of how many boxes are checked. Keep the outcomes distinct.
 
 ## From checklist to training history
 
@@ -146,9 +146,9 @@ A plan running through May 31 can be followed by a plan starting June 1. Startin
 
 A Tuesday session with no log stays open through the rest of the week. Passing its time does not mark it missed. At the weekly boundary evaluate unresolved dated sessions and remaining flexible slots once, using the athlete's local calendar. Keep original timing, checklist progress and any explicit outcome. Never turn a partial, skip, replacement already credited or paused obligation into a second miss. A flexible slot that became a dated booking is still one obligation.
 
-For each automatic miss create a visible, actionable in-app notice at the scheduled close. Link to the original occurrence or flexible week slot. The athlete may correct it retrospectively. Recalculate consistency, actual totals, session load where known and future summaries from the corrected record. Resolve the original notice. Preserve the original plan and avoid a second attendance entry.
+If any obligations become missed, create one grouped in-app notice for the athlete and week. Link each item to its original occurrence or flexible week slot. The athlete may correct it retrospectively. Recalculate consistency, actual totals, session load where known and future summaries from the corrected record. Resolve the corrected item and close the notice when no unresolved items remain. Preserve the original plan and avoid a second attendance entry.
 
-**Timing assumption for review.** Use Monday 00:00 local time to close the preceding Monday–Sunday week. Group simultaneous misses in one notice listing each affected session. At a session's scheduled time, an optional reminder is separate from an automatic miss. For an offline device show pending notices on return. Never invent a workout time for flexible work.
+**Weekly boundary.** Close the preceding Monday–Sunday week at Monday 00:00 in the athlete’s time zone. At a session's scheduled time, an optional reminder is separate from an automatic miss. For an offline device show pending notices on return. Never invent a workout time for flexible work.
 
 ## Fight camp lifecycle
 
@@ -160,14 +160,14 @@ Keep competition details on the camp version. Compute the countdown from the loc
 | Postpone the competition | Keep the camp identity and completed history. Review the new date, phase boundaries, upcoming sessions, end date and conflicts with any next plan. Accept a revision together or leave it pending. Never shift bookings by a fixed offset automatically. |
 | Finish camp | Use the plan report. Save optional result and reflections with this camp, separate from training attendance and consistency. Reaching the date alone says nothing about participation or outcome. |
 
-**Proposed default while postponed.** Once the athlete explicitly marks the event postponed, suspend outstanding camp-only expectations and their reminders from that point. If the new date is unknown, show “Awaiting date” and hide the old countdown. A known new date can be confirmed or estimated. Keep the old plan available for comparison until the athlete approves the revised remainder. Dismissing a draft leaves the hold in place. If the original end date passes, retain the postponed status without claiming a result or extending the camp into another plan. Allow independent logging throughout. Opening the revision editor alone never suspends training.
+**Postponement hold.** Once the athlete explicitly marks the event postponed, suspend outstanding camp-only expectations and their reminders from that point. If the new date is unknown, show “Awaiting date” and hide the old countdown. A known new date can be confirmed or estimated. Keep the old plan available for comparison until the athlete approves the revised remainder. Dismissing a draft leaves the hold in place. If the original end date passes, retain the postponed status without claiming a result or extending the camp into another plan. Allow independent logging throughout. Opening the revision editor alone never suspends training.
 
 ## Consistency and priority
 
-For each counted obligation give one point for completion, half for partial completion and zero for a skip or miss. Divide earned points by the number of counted obligations and multiply by 100. Round only the displayed result. Keep session counts, training minutes and activity type separate from the score. Before week close distinguish pending work from misses.
+For each eligible essential obligation give one point for completion, half for partial completion or stopping early and zero for a skip or miss. Preserve partial and stopped early as distinct outcomes. Divide earned points by the number of counted obligations and multiply by 100. Round only the displayed result. Keep session counts, training minutes and activity type separate from the score. Before week close distinguish pending work from misses.
 
 - **Essential** denotes core work. **Recommended** denotes desirable work when feasible. **Optional** adds opportunities to train. Preserve priorities across copies, revisions and AI imports.
-- **Proposed reporting defaults** use essential work as the headline score, show recommended work separately and treat optional work as extra. Do not generate automatic misses for optional extras. Treat stopped early as half credit for scoring, preserving its distinct outcome. These defaults need confirmation before finalizing progress calculations.
+- Only eligible essential obligations enter the headline percentage. Report recommended work separately. Optional extras never become automatic misses. Exclude suspended and withdrawn obligations. Neither recommended nor optional work changes the score.
 - Six eligible sessions with four completed, one partial and one missed earn (4 + 0.5) / 6 = 75%. Correcting the miss to completed yields 5.5 / 6 = 91.7%. No eligible work means no percentage.
 - A replacement earns the selected completion credit against the original slot only when the athlete chooses that link. Record actual time and load once. A correction to that choice must not relabel the activity.
 

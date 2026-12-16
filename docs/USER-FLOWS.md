@@ -4,7 +4,7 @@ Working examples for [product discovery](PRODUCT.md). The interaction details be
 
 ## F00 · Sign in and start training
 
-A visitor opens the public landing page and selects **Continue with Google**. There is no anonymous training path. A new athlete chooses AI planning, manual creation or tracking. Each route saves the athlete profile. An existing athlete resumes their own data. Cancelling sign-in returns to the public entry screen.
+A visitor opens the public landing page and selects **Continue with Google**. There is no anonymous training path. A new athlete chooses AI planning, manual creation or tracking. Each route saves the athlete profile with current activity or starting status and self-rated experience. Suggested time zone and units are editable. The athlete can skip all remaining fields. An existing athlete resumes their own data. Cancelling sign-in returns to the public entry screen.
 
 ## F01 · From a rough schedule to the first training day
 
@@ -79,7 +79,7 @@ An athlete changes yesterday's actual workout duration and corrects an older mea
 
 ## F11 · Return after a month
 
-At the first visit after a month of inactivity, the athlete sees a summary and confirms or updates it. They can also go straight to logging. A changed profile informs future prompts. Replacing or revising an existing plan remains a separate decision.
+At the first visit after a month of inactivity, the athlete sees a summary and can confirm, update or dismiss it. They dismiss it and go straight to logging. A week later there is no follow-up, including on a second device. A changed profile informs future prompts. Replacing or revising an existing plan remains a separate decision.
 
 ## F12 · Follow an entire program without another chat
 
@@ -171,7 +171,7 @@ Three weeks into an eight-week strength program the athlete imports a twelve-wee
 
 ## F34 · Correct an automatic miss
 
-Tuesday's class remains unchecked on Wednesday. After the week ends the athlete sees a notice identifying Tuesday's class and any unfilled flexible slots. They select **Log training**, enter what actually happened and return to the updated week. Six counted sessions originally showed 75% with one miss. Correcting that miss to completed raises consistency to 91.7%. Only the original slot changes.
+Tuesday's class remains unchecked on Wednesday. At Monday 00:00 local time the athlete receives one grouped notice identifying Tuesday's class and any unfilled eligible flexible slots. They select **Log training**, enter what actually happened and return to the updated week. Six essential sessions originally showed 75% with one miss. Correcting that miss to completed raises consistency to 91.7%. Only the original slot changes.
 
 ## F35 · Choose what a replacement counts toward
 
@@ -199,7 +199,7 @@ On Wednesday the athlete selects **Cancel camp**. The preview shows that Friday'
 
 ## F41 · Competition postponed
 
-The event moves from May 23 to June 13. The athlete selects **Postponed**, enters the new date and reviews the remaining camp manually or with their AI. A plan due to start June 1 now conflicts. SYLAR shows both dates, changed phases and affected sessions. The athlete resolves the overlap and approves a new version of the same camp. Completed work and regular classes stay intact. If the organizer has no new date yet, use the [proposed waiting behavior](DOMAIN-MODEL.md#fight-camp-lifecycle).
+The event moves from May 23 to June 13. The athlete selects **Postponed**, enters the new date and reviews the remaining camp manually or with their AI. A plan due to start June 1 now conflicts. SYLAR shows both dates, changed phases and affected sessions. The athlete resolves the overlap and approves a new version of the same camp. Completed work and regular classes stay intact. If the organizer has no new date yet, apply the [postponement hold](DOMAIN-MODEL.md#fight-camp-lifecycle). Hide the countdown and keep independent training available until the athlete approves the revision.
 
 ## F42 · Reflect after competition
 

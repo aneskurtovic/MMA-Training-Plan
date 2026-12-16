@@ -6,7 +6,7 @@ Design for an athlete holding a phone between activities. Put the next action fi
 
 The public landing page briefly explains SYLAR and offers **Continue with Google**. A failed or cancelled sign-in leaves the visitor on this page with a retry action. After sign-in, offer **Plan with your AI** first, then **Build manually** and **Just track**. Create or recover the same profile on every path. Remember the choice through setup. Resume interrupted setup with existing answers intact.
 
-**Proposed minimum** — Ask “What do you train now?” and “How would you describe yourself?” Allow “Getting started” or “Returning” without inventing an active sport. Suggest local time zone and units with an edit control. The tracking path can proceed directly to the first log. The other paths invite the athlete to complete the fuller questionnaire. Save changes progressively. No medical or body data is needed to finish.
+**Required minimum** — Ask only “What do you train now?” and “How would you rate your experience?” Allow “Getting started” or “Returning” without inventing an active sport. Automatically suggest local time zone and units with an edit control. Accept the defaults without an extra confirmation. The tracking path can proceed directly to the first log. The other paths invite the athlete to complete the fuller questionnaire. Save changes progressively. No medical or body data is needed to finish.
 
 ## The 1–2 minute questionnaire
 
@@ -33,7 +33,7 @@ Offer age, sex, height, current and target weight, physical limitations, and rel
 
 ## Return after inactivity
 
-After one month, show a short summary of current sports, priorities and commitments. Offer **Still accurate**, **Update profile** and **Review later**. Preserve all previous training. Proposed trigger is one calendar month since the last intentional app use, counted in the athlete's local time. Background sync does not count. A visit without a recorded workout is still a visit.
+On the first intentional visit after one month away, show a short summary of sports, priorities and commitments. Offer **Still accurate**, **Update profile** and **Dismiss**. Keep training accessible. Dismissal ends the invitation across devices for this absence. No follow-up is scheduled. The athlete may edit the profile manually at any time. Only a new month of inactivity can trigger another invitation. Background sync does not count as a visit. Opening SYLAR without logging a workout does.
 
 ## Layout and visual direction
 
@@ -45,9 +45,9 @@ Start with the next actionable session. Today must also make a second booking ea
 
 ### Studio with Signal details
 
-The athlete selected Studio (A) as the primary direction with a smaller influence from Signal (B). The following design choices illustrate that balance in the [interactive study](visual-concepts.html).
+Use the [Studio + Signal study](visual-concepts.html) as the approved visual baseline. Studio (A) sets the hierarchy and typography. Signal (B) contributes the weekly ring and softer session cards.
 
-| Element | Proposed treatment |
+| Element | Baseline treatment |
 | --- | --- |
 | Next session | Use Studio's large, high-contrast title and one prominent action. Keep time, duration and session details legible without imagery. Scale long titles and allow wrapping in either language. |
 | Other sessions | Use Signal's softer, rounded rows with the activity, time and status. After completing the morning workout, feature the evening class and keep the earlier log accessible. |
@@ -55,11 +55,11 @@ The athlete selected Studio (A) as the primary direction with a smaller influenc
 | Regular training | Charcoal surfaces, white action button, restrained mint for progress and completion. |
 | Fight camp | Keep the layout and use a warm accent. Add a labelled countdown, phase and weekly focus. Follow the estimated date and postponement rules. |
 
-The sample uses Anybody for display text, DM Sans for everyday reading and JetBrains Mono for brief labels. Keep the equipment artwork decorative and use the abstract Signal wave when the class is next. The exact accent tones, artwork, fonts and logo remain design proposals.
+The sample uses Anybody for display text, DM Sans for everyday reading and JetBrains Mono for brief labels. Keep the equipment artwork decorative and use the abstract Signal wave when the class is next. Use the study as the reference for accents, artwork, fonts and logo. Adapt spacing for readability, localization and touch targets.
 
 **Try the study.** On a large screen, **Mobile** shows the same day in regular and camp modes side by side. **Desktop** opens the wider layout. On a phone, switch between **Regular** and **Fight camp**. Open the morning workout, check an exercise, return and resume, then mark it done. The MMA class becomes the next session. **Reset** clears sample progress. **Originals** revisits A, B and C for comparison.
 
-The fictional Thursday, April 15, 2027, includes an 08:00 gym session and a 19:00 club class. It is separate from the acceptance test week. Actions stay in memory and update both views for comparison. The study illustrates navigation and visual hierarchy in English. It has no authentication, storage, AI integration or real athlete data. The final screens must follow the full behavior below, including one-tap completion and bilingual support.
+The fictional Thursday, April 15, 2027, includes an 08:00 gym session and a 19:00 club class. Actions stay in memory and update both views for comparison. The study illustrates navigation and visual hierarchy in English. It has no authentication, storage, AI integration or real athlete data. The final screens must follow the full behavior below, including one-tap completion and bilingual support.
 
 ## Surfaces and actions
 
@@ -133,13 +133,13 @@ For weekly planning, send at most one opt-in reminder when the coming week is co
 
 ### Weekly close notices
 
-Always show an in-app notification when the system marks a session missed. A proposed grouped message is “Two sessions marked missed last week · Review”. Include each session's name and original scheduled time, window, day or week. Offer retrospective logging or correction directly from the notice. System push requires permission. Denying push leaves notices available inside SYLAR. No forced dismissal or weekly review.
+At Monday 00:00 local time, show one grouped in-app notice if the previous week has any automatic misses. An example is “Two sessions marked missed last week · Review”. Include each session's name and original scheduled time, window, day or week. Offer retrospective logging or correction for each entry. Keep the remaining entries actionable as others are resolved. System push requires permission. Denying push leaves notices available inside SYLAR. No forced dismissal or weekly review.
 
 ### Plan controls
 
 - **Pause plan** offers a date range and preview of sessions on hold. Returning athletes can continue on original dates, preview shifted remaining work or ask AI for a revision.
 - **Import a changed program** shows **Revise current plan** and **Start a new plan** side by side with the old and proposed dates, goals, phases, sessions and effect on history. Recalculate before approval. A simple single-workout patch needs no plan identity decision.
-- **Consistency** shows the counted priority and breakdown. For example, “75% · 4 complete, 1 partial, 1 missed · 6 total”. A partial earns half a point. Keep actual duration and attendance separate.
+- **Consistency** shows the essential breakdown. For example, “75% · 4 complete, 1 partial, 1 missed · 6 essential”. Partial and stopped early each earn half a point. Show recommended work separately and optional work as extras. Keep actual duration and attendance separate.
 
 ## Workout detail at launch
 

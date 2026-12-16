@@ -1,6 +1,6 @@
 # Proposed AI draft contract v2
 
-**Design candidate for the implementation session.** The existing [v1 file exchange](../PLAN-EXCHANGE.md) expects a full snapshot and treats omission as removal. Treat it as legacy behavior. The new app uses in-app paste and review. A pasted v2 reply is a proposal. It cannot replace an account backup. The examples below are documentation fixtures, pending the executable schema and tests.
+**Design candidate for the implementation session.** The existing [v1 file exchange](../PLAN-EXCHANGE.md) expects a full snapshot and treats omission as removal. Treat it as legacy behavior. The new app uses in-app paste and review. A pasted v2 reply is a proposal. It cannot replace an account backup. The examples below illustrate the proposed format.
 
 ## Common envelope
 
@@ -22,11 +22,11 @@ SYLAR owns the athlete, scope, current revision, permitted changes, local time z
 | Unknown, mismatched or foreign request | Report a blocking error. Never silently reinterpret it as a standalone import. |
 | Backup, legacy snapshot or unsupported version | Explain the incompatible format and offer conversion instructions where applicable. |
 
-For a standalone fixture, omit the `request` member of Example A. Resolve workout keys within the submitted program. Treat other aliases as proposed labels until the athlete maps them to their own records or edits them out. Never use imported identifiers to look up arbitrary records. Show an unresolved required reference as an error. Named custom exercises are still valid. Standalone input cannot bind to an existing plan for edits. The athlete can later choose to activate the new plan using the regular handover preview.
+For a standalone draft, omit the `request` member of Example A. Resolve workout keys within the submitted program. Treat other aliases as proposed labels until the athlete maps them to their own records or edits them out. Never use imported identifiers to look up arbitrary records. Show an unresolved required reference as an error. Named custom exercises are still valid. Standalone input cannot bind to an existing plan for edits. The athlete can later choose to activate the new plan using the regular handover preview.
 
 ## Example A · Create a two-week plan
 
-For this fixture the saved request allows April 5–18, 2027 inclusive in Europe/Sarajevo. The athlete already attends Tuesday and Thursday classes. Only Monday gym sessions are new. A longer plan uses the same structure.
+For this example the saved request allows April 5–18, 2027 inclusive in Europe/Sarajevo. The athlete already attends Tuesday and Thursday classes. Only Monday gym sessions are new. A longer plan uses the same structure.
 
 ```json
 {
@@ -228,7 +228,7 @@ Support selective profile enrichment from the first release. The proposed envelo
 ## Validation order
 
 1. Bound input size before parsing. Accept one JSON object, optionally inside a single fenced JSON block. Reject partial objects, surrounding prose, duplicate keys, unsupported fields and ambiguous types. Render strings as text.
-2. Validate the envelope and kind-specific fields, real dates, local 24-hour times when present, integer minutes, nonblank labels and bounded collections. Set numerical limits together with long-plan fixtures before freezing the schema. Limit expanded occurrences too.
+2. Validate the envelope and kind-specific fields, real dates, local 24-hour times when present, integer minutes, nonblank labels and bounded collections. Choose numerical limits that accommodate complete long plans. Limit expanded occurrences too.
 3. Resolve aliases in the correct account and request. Enforce range and scope. Expand the proposed schedule and compare known intervals against each other and the entire current calendar, including independent sessions, exceptions and linked logs. Use half-open intervals so adjacent sessions can meet at a boundary.
 4. Reject protected edits, invalid references and repeated identifiers. For distinct sessions that look duplicated, overlap, or conflict with preferences, show a warning with old and proposed values and the reason. Ordinary approval is sufficient to proceed. Show unknown times as flexible. The AI cannot grant its own override. Summarize dated days, flexible work, sessions, phases and changed commitments.
 5. Compare current state again on approval. A material difference requires a new preview. Apply the complete accepted change once, preserving original values and logs. Rejecting a draft leaves all training records unchanged.

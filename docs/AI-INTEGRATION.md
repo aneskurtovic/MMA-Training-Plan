@@ -93,7 +93,7 @@ The athlete previews and deselects information before copying. Weight trends and
 
 ## How to describe adherence to the assistant
 
-Separate completed, partial, stopped early, skipped, open and automatically missed outcomes. Include priority and score denominator. A partial counts as half independently of duration. Distinguish a credit granted for a substitute from the activity actually performed. For example, a run credited against a club obligation provides no evidence that the athlete attended MMA. Exclude paused plan work from missed sessions. Recompute after corrections. The assistant can propose targets and priorities but cannot assign attendance, override substitution choices or select which plan to archive.
+Separate completed, partial, stopped early, skipped, open and automatically missed outcomes. Include priority and the eligible essential count used for consistency. Partial and stopped early each earn half credit regardless of duration. Report recommended work separately and optional activity as extras. Distinguish a credit granted for a substitute from the activity actually performed. For example, a run credited against a club obligation provides no evidence that the athlete attended MMA. Exclude suspended work, including postponed camp obligations, and optional extras from missed sessions. Recompute after corrections. The assistant can propose targets and priorities but cannot assign attendance, override substitution choices or select which plan to archive.
 
 ## Session results and AI scope
 

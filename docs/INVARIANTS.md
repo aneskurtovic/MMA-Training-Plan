@@ -14,12 +14,12 @@ These are requirements for the proposed product. They do not describe the test c
 | P06 | The primary planning exchange works with plain text alone. | An athlete can complete F01 with an assistant that cannot fetch links, attach files or submit HTTP requests. |
 | P07 | SYLAR makes no paid or free model calls in the initial release. | Generating a prompt, checking JSON and reviewing a draft require no model credentials or provider requests. |
 | P08 | The prompt instructs the AI to interview before generating the final plan. | Even with a filled profile, the prompt asks the assistant to verify assumptions and resolve priorities with the athlete. SYLAR cannot enforce the external conversation. |
-| P09 | Personal training requires Google sign-in and one saved athlete profile. | F00 offers Google sign-in only. Cancelling keeps personal data private. Switching from tracking to AI planning reuses the same profile. |
+| P09 | Personal training requires Google sign-in and one saved profile. Only current activity or starting status and self-rated experience are required answers. | F00 offers Google sign-in only. Cancelling keeps personal data private. Switching from tracking to AI planning reuses the same profile. |
 | P10 | Past training, components of MMA and available club options create no implied bookings. | A former BJJ practitioner who trains MMA once a week has one class. |
 | P11 | AI suggestions are individually approved and scoped. | In F09, accepting the plan alone cannot save Sunday as a permanent rest day. |
 | P12 | An athlete can correct past sessions, their profile and plans directly. | F10 changes actual totals while preserving the original prescription. AI cannot make this correction. |
 | P13 | Weight history is independent of plans and optional. | Correcting an older measurement updates the trend and leaves the latest reading unchanged. |
-| P14 | One month of inactivity triggers a profile review invitation. | F11 preserves the profile, history and existing plan. |
+| P14 | One month of inactivity triggers a single optional profile check on return. Dismissal ends it for that absence. | F11 preserves the profile, history and existing plan. |
 | P15 | A change to one week's class selection remains local to that week. | F08 leaves other clubs, future choices and logged work untouched. |
 | P16 | An accepted AI plan covers the entire agreed period. | F12 opens the last week with its instructions and progression without another AI conversation. |
 | P17 | Only approved non-overlapping plans can be scheduled. | F13 keeps an overlapping draft out of the calendar and starts the scheduled plan once. |
@@ -53,9 +53,9 @@ These are requirements for the proposed product. They do not describe the test c
 | P45 | Athlete edits are reviewed against current data and preserve the original proposal. | F32 keeps the Friday proposal distinct from the approved Saturday workout and actual results. |
 | P46 | The athlete chooses whether a structural AI proposal revises or replaces the program. | F33 preserves previous logs and the reviewed handover in either branch. |
 | P47 | Essential, recommended and optional priorities survive every transfer. | Import, copy and sync keep all three values distinct. |
-| P48 | Automatic misses occur at week close and always produce a correctable in-app notice. | F34 has no Wednesday miss for Tuesday. A late log clears the miss and updates the score once. |
+| P48 | Monday 00:00 local time closes the previous week. All automatic misses for that week share one in-app notice with independent corrections. | F34 has no Wednesday miss for Tuesday. A late log clears the miss and updates the score once. |
 | P49 | A pause suspends affected plan obligations without erasing history or independent bookings. | F14 prevents false misses during the pause and preserves event dates. |
-| P50 | Each scored partial is worth half a completion. | Four completions and one partial among six counted obligations yield 75%. |
+| P50 | Only eligible essential obligations enter consistency. Partial and stopped early each earn half credit. | Four completions and one partial among six counted obligations yield 75%. |
 | P51 | The athlete decides whether a substitute fulfils the original obligation. | F35 records one run in either case. Only the chosen credit changes. |
 | P52 | Standalone programs always enter as new drafts. | F37 allows a requestless creation and rejects a requestless revision. |
 | P53 | Only errors block applying an otherwise authorized proposal. | F38 keeps warnings and ordinary changes visible without extra steps after the error is fixed. |
@@ -65,7 +65,7 @@ These are requirements for the proposed product. They do not describe the test c
 | P57 | Progress can be reconstructed from the athlete’s schedule and actual logs. Optional fields remain optional. | A class marked done counts once with unknown minutes. Adding its duration later changes time coverage without changing attendance. |
 | P58 | A camp has a discipline and a confirmed or estimated date. Only the athlete can confirm a date. | In F03 confirming an unchanged estimate affects the countdown label and leaves sessions in place. |
 | P59 | Cancelling a competition ends that camp. | F40 leaves no future camp obligations or automatic restart. History and independent bookings survive. |
-| P60 | A postponed competition requires review of the remaining camp. | F41 changes future work only after approval and retains the camp identity, past logs and independent classes. |
+| P60 | A postponed competition requires review of the remaining camp. Without a new date, hide the countdown and hold camp-only obligations pending approval. | F41 changes future work only after approval and retains the camp identity, past logs and independent classes. |
 | P61 | Competition reflections are optional and belong to the camp. | In F42 skipping all fields preserves the training report. No outcome is inferred or shared automatically. |
 | P62 | Trusted devices support offline training and automatic sync to the same account. | F06 restores corrected work after restart. A shared device cannot reopen another athlete's local history. |
 | P63 | Plan activation requires online validation and explicit approval. | F44 retains the offline draft and checks current commitments before activation. |
@@ -75,7 +75,7 @@ These are requirements for the proposed product. They do not describe the test c
 | P67 | Both English and Bosnian interfaces work independently of the AI content language. | Changing the UI preserves the plan text and selected AI language. |
 | P68 | Today, Week, Plan and AI remain the four primary destinations across screen sizes. | The phone uses a bottom bar. Desktop uses a sidebar and wider planning area. Profile, settings and weight remain accessible from the header. |
 | P69 | Today prioritizes scheduled training in both regular and camp modes. | A two-session day keeps both bookings accessible. Plan context, weekly progress and encouragement leave room for training actions. |
-| P70 | The interface stays dark and legible independent of system appearance. | Labels and focus distinguish states even when accents are viewed in grayscale. |
+| P70 | The Studio + Signal baseline stays dark and legible independent of system appearance. | Labels and focus distinguish states even when accents are viewed in grayscale. |
 
 ## Proposed safeguards to verify during design
 

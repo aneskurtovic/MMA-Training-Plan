@@ -1,6 +1,8 @@
-# Acceptance scenarios for the next implementation
+# Post-MVP reference · Candidate scenarios
 
-These are test specifications. The feature has not been implemented or tested in this planning session. Use synthetic athlete data. See [flows](USER-FLOWS.md), [invariants](INVARIANTS.md) and [JSON examples](AI-EXCHANGE-SCHEMA.md).
+**Deferred until the MVP is working.** These are planning notes only. They do not create implementation tasks or release gates for the MVP. Revisit them against the product that ships and keep only useful cases.
+
+See [flows](../USER-FLOWS.md), [invariants](../INVARIANTS.md) and [JSON examples](../AI-EXCHANGE-SCHEMA.md).
 
 ## Reference week
 
@@ -32,7 +34,7 @@ Use Monday April 12 through Sunday April 18, 2027 in Europe/Sarajevo. The athlet
 | T20 | Pick two of five club classes alongside a fixed second membership. Replace a cancelled class midweek. | Detect overlap before confirming. Count the replacement once. Preserve other weeks, clubs and logged classes. P15. |
 | T21 | Paste F09 suggestions, decline a preference, approve equipment and set travel dates. Retry approval. | Only approved changes persist once. Temporary data expires and a rejected dependency requires review. P11. |
 | T22 | Edit an earlier workout, backdate a weigh-in and change display units without an active plan. | Weekly totals and trend recalculate. Preserve the original plan and latest reading. Weight remains excluded from prompts by default. P12, P13. |
-| T23 | Simulate background sync during an inactive month. Test a visit just before and at the threshold, plus a review deferral. | Offer review at the threshold. Keep existing training accessible and prevent repeated prompts on every screen. P14. |
+| T23 | Use separate accounts to test returns just before and at one month of inactivity. Dismiss the check, sync and open a second device seven days later. | Only the second account receives the invitation. No follow-up appears after dismissal. A new month away can trigger a fresh check. P14. |
 | T24 | Import a full eight-week program, then omit its last week in a second fixture. | The full plan opens in week eight without AI. Incomplete output receives a correction request before approval. P16. |
 | T25 | Approve consecutive plans, try a one-day overlap, cross the boundary on two devices and reopen. | No overlap or duplicate transition. A draft remains inert. Independent classes survive. P02, P17. |
 | T26 | Leave Tuesday unlogged, open Wednesday and later record Tuesday's actual duration. | No automatic move. The correct week's attendance and time update once. P18. |
@@ -70,7 +72,7 @@ Use Monday April 12 through Sunday April 18, 2027 in Europe/Sarajevo. The athlet
 | T58 | Compare original, approved and later revised sessions after logging actual work. Decline a profile update. | Versions remain distinguishable. No chat transcript, declined personal suggestion or fabricated result enters future context. P45. |
 | T59 | Apply the same structural proposal in two separate fixtures after three logged weeks. Choose revise in one and replace in the other. | Only revise retains the plan ID. Replace archives at cutover. Preserve earlier logs and independent bookings in both. P46. |
 | T60 | Use all three priorities in manual, AI and flexible training. Copy, sync and reopen a plan. | Essential, recommended and optional are distinct everywhere, including weekly targets. P47. |
-| T61 | Leave Tuesday and one flexible target open. Check Wednesday, then process week close twice with push denied. | No early miss. Both eligible misses appear in-app at close exactly once. Retrospective logs remove obsolete misses and notices. P48. |
+| T61 | Leave Tuesday and one flexible target open. Check Sunday 23:59 and Monday 00:00 in Europe/Sarajevo. Retry with push denied. | No early miss. One in-app notice lists both misses. Correcting one leaves the other actionable. Resolve the notice after the second correction. P48. |
 | T62 | Pause ten days including a weekly boundary. Resume using the original dates, a shift preview and an AI draft in separate runs. | No misses for suspended work. Other commitments stay available. Preview and draft cannot silently move the fight date. P49. |
 | T63 | Score four completions, one partial and one miss among six essential sessions. Correct the miss to completed. | Show 75%, then 91.7%. The partial remains half regardless of recorded minutes. A week with no eligible sessions shows no percentage. P50. |
 | T64 | Replace an MMA class with a run and test both credit choices. Edit the decision afterward. | Original obligation credit follows the choice. Actual totals always show one run, zero MMA attendance and no duplicate minutes. P51. |
@@ -89,7 +91,7 @@ Use Monday April 12 through Sunday April 18, 2027 in Europe/Sarajevo. The athlet
 | T77 | Try a camp with missing discipline, no date, an out-of-range date or an AI reply silently changing estimated to confirmed. | Explain the invalid or unauthorized field. Leave the current schedule unchanged. A regular plan needs no competition. P58. |
 | T78 | Cancel an active camp as in F40. Retry cancellation, replay a stale revision and cross week close. Repeat with a future camp. | No restart, duplicate archive, reminder or miss for withdrawn work. Keep independent sessions and history. Offer a fresh plan. P59. |
 | T79 | Postpone as in F41. Dismiss the preview, then resolve the June overlap and approve a revision twice. | No automatic calendar shift. Apply the revised dates, phases and future sessions once to the same camp. Preserve completed work. P60. |
-| T80 | Under the proposed waiting rule, mark a competition postponed with no replacement date. Cross a week boundary, then enter an estimate. | Hide the obsolete countdown. No new camp-only misses or reminders during the hold. Continue independent training and offer review when dated. P60. |
+| T80 | Postpone a competition without a replacement date. Cross week close, enter an estimate and dismiss a revision before approving a later one. | Hide the obsolete countdown. No camp-only misses or reminders during the hold. Independent training continues. Only approval resumes the revised camp. P60. |
 | T81 | Finish one camp without feedback and another with a result and one note. Prepare the next prompt. | Both reports work. Only the second camp contains the entered details. No automatic sharing or change to consistency. P61. |
 | T82 | Relaunch offline on a trusted phone, a shared browser and a device after sign-out. Repeat with expired trust. | Only the trusted phone with valid access opens saved training. Follow, edit and complete a session. Recover pending changes under the correct account only. P62. |
 | T83 | Attempt activation offline, add a booking elsewhere and reconnect as in F44. | Keep the draft. Sync pending work and revalidate online. Show the new warning and await approval. No activation on reconnect. P63. |
@@ -103,10 +105,3 @@ Use Monday April 12 through Sunday April 18, 2027 in Europe/Sarajevo. The athlet
 | T91 | On a two-session day, open the morning workout, switch to Week and return. Repeat during camp and on a day without bookings. | Preserve edits. Both sessions remain easy to reach. Keep camp and week context brief. An empty day allows logging. P69. |
 | T92 | Open Week on desktop, select a session, then narrow the window to phone width. | A wide calendar and sidebar give way to the mobile layout. Keep the selected session, changes and underlying dates. P68. |
 | T93 | Test both system appearances, grayscale, keyboard navigation and long Bosnian labels in regular and camp modes. | The app remains dark. Active navigation, focus, priority, warnings and camp status are understandable without color. P70. |
-
-## Verification layers
-
-- Automate domain, migration, prompt, parsing, recurrence, interval and counting cases with fixed dates. Test valid create and revise examples independently. Add malformed and adversarial input fixtures.
-- Exercise API authorization, stale revision handling, idempotent retries, concurrent writes and storage round trips against isolated test data.
-- Exercise phone and desktop widths, keyboard navigation, English and Bosnian, interrupted app switching, installable and regular browser paths. Verify offline behavior on a real mobile device when available.
-- Use recorded synthetic chat transcripts for repeatable tests. Before release, separately try the same prompt manually in Google AI Studio and ChatGPT with synthetic information. Record follow-up quality, complete output, corrections and successful import. Provider responses can vary. Never require live model calls in CI.

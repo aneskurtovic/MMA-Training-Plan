@@ -32,9 +32,9 @@ This is the working specification for the next version. [PLAN.MD](../PLAN.MD) de
 | Equipment and lifestyle | Use equipment presets with optional item selection and free text. Locations are secondary. Combine a few structured lifestyle questions with a guided free-text answer. |
 | Measurements | Optional personal measurements. Weight tracking has its own logging and trend experience, independent of a fight camp. |
 | Control | The AI can suggest profile updates alongside a plan. Review each lasting change separately. Athletes can edit their profile, plans and past training at any time. |
-| Returning athlete | After one month of inactivity, offer to confirm or update the saved profile. |
+| Returning athlete | Offer one profile check on return after a month of inactivity. Dismissal ends the invitation for that absence. |
 
-The [onboarding design](UX-SPECIFICATION.md) proposes a minimum set of required answers. Saving a profile is required. Detailed personal information, an AI conversation and an active plan remain optional.
+The [required profile](UX-SPECIFICATION.md#first-visit-and-required-profile) needs only current activity or starting status and self-rated experience. Detailed personal information, an AI conversation and an active plan remain optional.
 
 ## Batch 03 · Training plans
 
@@ -167,7 +167,20 @@ A camp is a dated training plan for a competition. It shares Today, Week, Plan a
 | Desktop | Use a sidebar and give planning more room. Show a wider weekly calendar. Keep the same actions and training state across devices. |
 | Voice | Professional and direct. Offer occasional encouragement tied to actual progress. |
 
-**Selected direction — Studio (A) with touches of Signal (B).** Studio has the strongest influence. Keep the workout first, with bold type and a mostly monochrome palette. The [updated study](visual-concepts.html) borrows Signal's compact weekly ring and rounded secondary card. Those details, the artwork and exact accents are proposals for review. Use one design for regular training and camp. The comparison controls belong only to the prototype.
+**Selected direction — Studio (A) with touches of Signal (B).** Studio has the strongest influence. Keep the workout first, with bold type and a mostly monochrome palette. The [updated study](visual-concepts.html) borrows Signal's compact weekly ring and rounded secondary card. Use this combination as the implementation baseline. Use one design for regular training and camp. The comparison controls belong only to the prototype.
+
+## Batch 13 · Final product decisions
+
+**Delivery scope.** Build the working MVP before investing in tests. The user flows and invariants describe product behavior. Defer test infrastructure and test implementation until the MVP is in place.
+
+| Topic | Agreed behavior |
+| --- | --- |
+| Minimum profile | Require only current training activity or starting status and self-rated experience. Suggest local time zone and units automatically. Everything else can be completed later. |
+| Consistency | Score only eligible essential sessions. Completed earns one point, partial or stopped early earns half, and skipped or missed earns zero. Show recommended work separately and optional work as extras. |
+| Weekly close | At Monday 00:00 in the athlete’s time zone, mark unresolved obligations from the previous week missed. Group all automatic misses for that week in one in-app notice with individual corrections. |
+| Postponement without a date | Hide the countdown and suspend outstanding camp-only obligations until the athlete approves a revision. Preserve independent training. |
+| Return after inactivity | Offer a single optional profile check after one month away. Dismissing it ends the check for that absence. Never schedule a seven-day reminder. |
+| Visual design | Adopt [Studio with Signal details](UX-SPECIFICATION.md#studio-with-signal-details) as the implementation baseline. |
 
 ## Decisions across batches 01–07
 
@@ -177,7 +190,7 @@ A camp is a dated training plan for a competition. It shares Today, Week, Plan a
 | Session priority | **Essential** is core work, **Recommended** is valuable when circumstances allow and **Optional** is extra. Use the same labels in manual planning, AI drafts and reports. |
 | Missed session | Mark unresolved due work missed at the end of the week. Always notify the athlete when this happens, keep the original scheduling details and allow corrections later. |
 | Interruption | Provide an explicit **Pause plan** action with a date range. On return, continue the original calendar, preview shifting the remainder or request an AI revision. |
-| Consistency | A completed obligation earns one point. A partial earns half. Four completed, one partial and one missed out of six yield 75%. |
+| Consistency | A completed essential obligation earns one point. Partial and stopped early each earn half. Four completed, one partial and one missed out of six yield 75%. |
 | Substitute activity | Ask whether the replacement fulfils the original obligation. Preserve both the prescription and actual activity regardless of the answer. |
 | Planning nudge | Only an entirely empty week qualifies for the optional reminder. Any planned work, including undated weekly work, suppresses it. Never block the athlete. |
 
@@ -218,4 +231,4 @@ Make SYLAR an installable progressive web app (PWA). Keep normal browser access.
 
 ## Discovery sequence
 
-Batches 01–12 cover training, external AI planning, draft review, progress essentials, fight camp, account access and visual direction. The [implementation handoff](IMPLEMENTATION-PLAN.md) records proposed defaults, outstanding questions, milestones and acceptance scenarios. A proposal in these documents is not evidence that the feature exists.
+Batches 01–13 cover training, external AI planning, draft review, progress essentials, fight camp, account access and visual direction. The [implementation handoff](IMPLEMENTATION-PLAN.md) records proposed defaults, outstanding questions, milestones and acceptance scenarios. A proposal in these documents is not evidence that the feature exists.
