@@ -1,0 +1,125 @@
+# SYLAR · Session plan
+
+One coordinator owns integration and this file. Give each build session one row from the queue. The first goal is an athlete going from Google sign-in to a saved workout with their own AI in **phase 3**. The remaining phases expand that same experience to the agreed MVP.
+
+## Start a coordinator
+
+Paste this into a fresh coordinating session. If the checkout lacks this file, attach it and save it at `docs/SESSION-PLAN.md` first.
+
+> Coordinate SYLAR on dev/sylar-accounts. Read docs/SESSION-PLAN.md and docs/IMPLEMENTATION-PLAN.md. Resume from the board and the actual Git history. Pick the earliest unblocked work. Prepare one self-contained brief per implementation session using the template below, with its exact base commit, files and handoff. When authorized to run workers, use at most two at once in independent checkouts with disjoint ownership. Otherwise give me the next brief to paste into a fresh session. Integrate returned changes, update the board and commit the checkpoint. Report what the athlete can do now, what remains unverified and the next assignment. Keep tests deferred until the MVP works. Keep main and production untouched.
+
+## Coordinator board
+
+Update this section in place at each handoff. Only record changes that exist in the relevant checkout. This file travels with the branch so the next coordinator can resume without chat history.
+
+| Field | Current checkpoint |
+| --- | --- |
+| Integration branch | `dev/sylar-accounts` |
+| Starting point | `aa4561e` contains the planning handoff and approved visual study. The earlier account shell and legacy planner are present. |
+| Integrated session IDs | None yet |
+| In progress | None |
+| Next | 01 and 02 can start from the same commit. With a single checkout, take 01 first. |
+| Shared decisions | Existing stack, Studio + Signal, English and Bosnian, copy/paste AI exchange, no test implementation before MVP. |
+| External dependencies | Google OAuth and PostgreSQL configuration are unverified. See [deployment notes](../deploy/README.md) when account access is needed. Keep secrets out of docs, prompts and commits. |
+| Next handoff | After 01, record the actual module paths, state version, stable IDs and public read/write functions. After 02, record the shell entry point and how to register a feature. |
+
+## How to schedule work
+
+- Use the [implementation handoff](IMPLEMENTATION-PLAN.md) for scope. The rows below split those milestones by dependency. Read only the relevant sections of [user flows](USER-FLOWS.md) and [invariants](INVARIANTS.md) for each assignment. Flow IDs describe behavior. They are not a test queue.
+- Start each session from an integrated commit containing its prerequisites. Use the ID order when working sequentially. For parallel work, the coordinator assigns each session a separate branch such as `work/sylar-01` and an isolated checkout. Never run two writers in one working directory. Parallelism is optional.
+- The coordinator owns shared integration files, migrations and the board by default. Delegate a shared file to **one named session at a time**. Other sessions return a module and the exact connection needed. If two sessions need the same interface changed, settle its shape first or run them sequentially.
+- A row is complete when its behavior is integrated and usable in the working app. A worker report or standalone component alone is insufficient. If a row grows too large, finish one usable part, record the remainder under the same ID and resume there. Keep dependent work waiting only on the missing interface.
+- A local commit is available only in that checkout. For a different machine, use an authorized development-branch push or transfer a patch. Record which commit is actually available to the next session. Keep credentials, deployment and pushes to main outside these assignments.
+
+## Build queue
+
+### Phase 1 · Establish the shared foundations
+
+| ID | Needs | Scope and likely owner | Handoff |
+| --- | --- | --- | --- |
+| 01 | — | **Planner storage.** Own [model](../planner/model.js), [planner API](../src/routes/api/planner/+server.ts) and shared validation. Read [migration risks](ARCHITECTURE.md#migration-risks-before-adding-fields) and [domain model](DOMAIN-MODEL.md). | Existing records survive a versioned read and save. Define the smallest shared shapes needed for profile, commitment, plan, occurrence, draft and log. Publish field ownership, identifiers, projections, revision handling and the upgrade path. |
+| 02 | — | **App shell.** Own [SvelteKit page](../src/routes/+page.svelte), navigation, layout, shared styles and localized labels. Follow the [approved study](visual-concepts.html) and [UX](UX-SPECIFICATION.md). | Signed-out landing with Google only. Signed-in phone navigation, desktop sidebar and feature slots. Retain existing planner access while screens move over. Keep the standalone guest site separate. No sample content or design controls in the app. |
+
+**Why these go first.** The browser’s `backupData` and the API’s explicit list of persisted fields must evolve together. The current page also loads standalone planner scripts. Agree which layer owns each screen and how it reads the shared planner. Avoid two live copies of state. The coordinator connects 01 and 02 before handing out integrated UI work.
+
+### Phase 2 · Give the athlete an identity and a first training day
+
+| ID | Needs | Scope and likely owner | Handoff |
+| --- | --- | --- | --- |
+| 03 | 01, 02 | **Account and profile.** Account entry, onboarding and profile screens. F00, F10, F11. | Reuse Google auth. Save the two required answers, optional questionnaire, units, zone, memberships, weight history and one-month check with no follow-up after dismissal. Capture one existing class through the shared commitment interface. |
+| 04 | 01, 02 | **Today and quick logging.** Today and session modules. F02, F19, F22, F27, F28. | Display real occurrences, add an independent workout, resume saved steps, mark done and undo. A completion survives reload and promotes the next session. Keep missing measurements unknown. |
+
+03 and 04 can overlap with a stable storage interface. Start Google configuration in 03 if missing. Flag exactly which host or credentials are needed, continue independent work and leave real sign-in explicitly unverified until available.
+
+### Phase 3 · Deliver one complete AI-generated plan
+
+| ID | Needs | Scope and likely owner | Handoff |
+| --- | --- | --- | --- |
+| 05 | 03 | **Prompt builder.** AI request and copy screen. Read [AI integration](AI-INTEGRATION.md), F01 and F30. | Select profile and class context, review private data, save request scope and copy a prompt that asks for an interview, agreed strategy and a complete plan. |
+| 06 | 01 | **Draft reader.** A pure parser, validator and preview model from the [exchange contract](AI-EXCHANGE-SCHEMA.md). F04, F12, F20. | A complete create response expands into a proposed schedule, with existing commitments counted once. Distinguish blocking errors, warnings and information. Return actionable corrections. Parsing never writes live training. |
+| 07 | 03–06 | **Review and activation.** Own integration of the AI screen, review, activation API and Today. F01, F12, F44. | Paste a complete reply, review dates and workouts, check the current online revision, approve once, open today’s guided session and save a log. Rejection leaves the calendar intact. |
+
+**First usable handoff.** Have 05 and 06 use the same request reference, date range, aliases and JSON example. Agree on these before parallel work. Session 06 may start as soon as 01 lands. At 07, show the actual path from sign-in through a two-week plan to the first log. Use a sample reply for development if needed and say whether a real external conversation was tried. No model SDK, provider credentials, magic links or automated submission.
+
+### Phase 4 · Make daily training and scheduling complete
+
+| ID | Needs | Scope and likely owner | Handoff |
+| --- | --- | --- | --- |
+| 08 | 07 | **Week and calendar.** Scheduling engine and Week UI. F08, F18–F21, F35. | Recurring club options, chosen classes, flexible targets, four timing choices, rest, moves, skips and substitutions share one calendar without duplicates. |
+| 09 | 07 | **Guided training.** Workout and exercise modules. F22–F29. | Support structured sets, optional results, substitutions, previous performance, templates, short finish flow and independent resumption per occurrence. Preserve one-tap completion. |
+| 10 | 08, 09 | **Weekly review.** Reporting and notification logic. F07, F10, F15, F21, F29, F34, F35. | Correct past logs, calculate load with coverage and essential-only consistency. Close at local Monday midnight with one grouped notice. Keep empty-week reminders optional. |
+
+### Phase 5 · Adapt plans and support fight camp
+
+| ID | Needs | Scope and likely owner | Handoff |
+| --- | --- | --- | --- |
+| 11 | 08, 09 | **Manual planning and lifecycle.** Plan editor and transition logic. F12–F17, F33. | Build and edit a full plan manually. Handle phases, queueing, pauses, archive, completion and continuation. Publish one transition interface for AI and camp. |
+| 12 | 07, 08 | **AI draft workspace.** Isolated request and draft modules. F04, F05, F09, F30–F32, F36–F39. | Support all six intents, conversion, standalone drafts, multipart recovery, editable previews, exclusions, saved workouts and explicit profile suggestions. Hand revision proposals to 13. |
+| 13 | 10–12 | **Adaptation and camp.** Connect the plan lifecycle and approved revisions to calendar and Today. F03, F05, F14, F17, F33, F40–F42. | Apply scoped revisions or reviewed replacement. Camp has editable phases, confirmed or estimated countdown, postponement hold, cancellation and optional reflections. Preserve logs and independent classes. |
+
+### Phase 6 · Finish the account and mobile experience
+
+| ID | Needs | Scope and likely owner | Handoff |
+| --- | --- | --- | --- |
+| 14 | 01, 04, 07 | **Offline and reconciliation.** Own [account sync](../planner/account-sync.js), [service worker](../src/service-worker.js) and recovery UI. F06, F43, F44. | On trusted devices, reopen loaded workouts offline, save changes and reconcile automatically. Merge independent edits and surface incompatible values. Recheck online before activation. |
+| 15 | 10, 13, 14 | **Account controls and mobile finish.** Account API, settings and app integration. F45. | Complete permanent deletion, protect against stale writes, finish installability, reminders, both languages, responsive layouts and minimal aggregate analytics. Document unresolved environment requirements. |
+
+Start 14 earlier if the coordinator has a free slot and the storage interfaces are stable. A practical order for two workers is **01 + 02 → 03 + 04 → 05 + 06 → 07 → 08 + 09 → 10 + 11 → 12 + 14 → 13 → 15**. Integrate each pair before sharing the next base. If 12 and 14 both need the same persistence change, serialize that change first.
+
+## First two briefs
+
+Use these for a fresh start. The coordinator records the same starting SHA for both branches. Use the template below for later assignments.
+
+### Session 01 · Save the athlete’s data safely
+
+> Start from the assigned dev/sylar-accounts checkpoint and record the base SHA. Implement session 01 on your own branch. Read docs/ARCHITECTURE.md (migration and storage) and docs/DOMAIN-MODEL.md (record lifetimes). Trace planner/model.js from load through commit, backupData, validateBackup and acceptRemote. The authenticated PUT in src/routes/api/planner/+server.ts currently persists a fixed field list. Update both sides together, including any necessary sync projection. Keep existing logs and repeated sessions readable, reject incompatible writes safely and retain revision and retry handling. Publish the smallest usable versioned state, identifiers and shared API that sessions 03–06 can consume. Leave page layout, styling, full conflict resolution and external AI exchange to their owners. Do not add tests, push or deploy. Commit the scoped changes locally and return the base, commit, changed files, exact interfaces, build status and any migration caveats.
+
+### Session 02 · Build the Studio shell
+
+> Start from the assigned dev/sylar-accounts checkpoint and record the base SHA. Implement session 02 on your own branch. Read docs/UX-SPECIFICATION.md, docs/visual-concepts.html and F00 in docs/USER-FLOWS.md. Own src/routes/+page.svelte, shell components, scoped styles and their English and Bosnian labels. Preserve the existing Better Auth Google entry and mount integration. Build the dark landing screen, four mobile destinations, desktop sidebar and header access to weight and profile. Reuse the approved Studio hierarchy with Signal details. Keep existing training reachable while screens migrate. Do not copy sample data, comparison controls or a second planner store into the app. Leave planner/model.js, the API, migrations and shared persistence untouched. Do not add tests, push or deploy. Commit locally and return the base, commit, changed files, navigation entry points, build status and anything that needs wiring after 01.
+
+## Assignment template
+
+The coordinator fills in the bracketed fields. Keep a brief small enough to paste directly into a new session.
+
+```text
+Build SYLAR session [ID and title] from [branch and full base SHA].
+Deliver [one observable athlete outcome]. Read [specific docs and flow IDs].
+Own [paths]. Use [shared interfaces and decisions]. Leave [other work] to its owner.
+Preserve existing data, account boundaries and both interface languages.
+Implement this slice now. Do not add test infrastructure or tests before MVP.
+Use existing build/type checks where useful. Do not deploy or change main.
+Commit the scoped work locally and return the handoff below. Leave the board to the coordinator.
+```
+
+## Return to the coordinator
+
+```text
+Session / branch / base / resulting commit or patch
+What the athlete can do now
+Files changed and interfaces other sessions should consume
+Build status, known gaps and external configuration still needed
+Next dependency unlocked or exact remaining work
+```
+
+Before marking a row integrated, inspect the diff and connect it to the real app. Use Node 24 and the existing `npm run check` and `npm run build` where useful. Both restage `.sylar-static`, so run them sequentially in a given checkout. Record the feature commit in the board, then commit the board update. If an assignment is interrupted, record its branch and last completed operation so the next session can resume without repeating work.

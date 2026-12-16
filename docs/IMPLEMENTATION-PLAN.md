@@ -4,6 +4,8 @@
 
 **Build the MVP first.** Defer test implementation until the MVP is working. Skip test setup, fixtures, automated suites and new CI test jobs. No milestone requires running a scenario matrix. Keep runtime validation, account isolation and data protection in the product.
 
+**Working across sessions?** Start with the [coordinator board and build queue](SESSION-PLAN.md). The milestones below describe the scope. The queue breaks it into smaller assignments and identifies which ones can run together.
+
 ## First end-to-end experience
 
 An athlete signs in with Google, saves a reusable profile, answers a short questionnaire in SYLAR, reviews and copies a self-contained prompt into Google AI Studio or ChatGPT, answers detailed questions there, then pastes the resulting JSON into SYLAR. After review, the athlete sees the next workout, can follow it and log actual training on their phone. An existing club class stays on the calendar exactly once. Manual planning and tracking use the same profile. Signed-out visitors see a landing page with Google sign-in.
