@@ -1,0 +1,92 @@
+.athlete-feature {
+  display: grid;
+  gap: 1rem;
+  inline-size: min(100%, 44rem);
+}
+
+.athlete-feature h1 { margin: 0; }
+.athlete-feature h2 { margin: 0; font-size: 1.15rem; }
+.athlete-feature p { margin: 0; color: var(--muted); }
+
+.athlete-card {
+  display: grid;
+  min-inline-size: 0;
+  gap: .75rem;
+  padding: 1rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--panel);
+}
+.athlete-card small { color: var(--muted); }
+.athlete-card summary {
+  min-height: 44px;
+  align-content: center;
+  cursor: pointer;
+  font-weight: 700;
+}
+.athlete-card summary small { margin-inline-start: .4rem; font-weight: 400; }
+.athlete-card[open] > summary { margin-block-end: .5rem; }
+.athlete-card form + form { margin-block-start: 1.25rem; }
+
+.athlete-fields, .athlete-fields fieldset {
+  display: grid;
+  gap: .9rem;
+}
+.athlete-fields fieldset {
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.athlete-fields legend { margin-block-end: .45rem; padding: 0; }
+.athlete-card label { display: grid; gap: .35rem; min-inline-size: 0; }
+.athlete-card :is(input:not([type="radio"]), select, textarea) {
+  min-inline-size: 0;
+  inline-size: 100%;
+  min-height: 44px;
+  padding-inline: .65rem;
+}
+.athlete-card textarea { padding-block: .55rem; resize: vertical; }
+.athlete-card .athlete-option {
+  display: flex;
+  align-items: center;
+  gap: .45rem;
+  min-height: 44px;
+}
+.athlete-option input { accent-color: var(--accent); }
+.athlete-options, .athlete-actions { display: flex; flex-wrap: wrap; gap: .55rem .8rem; }
+.athlete-fields > button { justify-self: start; }
+.athlete-feature button { min-height: 44px; }
+.athlete-pair { display: grid; grid-template-columns: 1fr 1fr; gap: .65rem; }
+
+.athlete-paths { display: grid; gap: .7rem; }
+.athlete-paths button {
+  display: grid;
+  gap: .3rem;
+  justify-items: start;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: .9rem 1rem;
+  text-align: start;
+}
+.athlete-paths button:first-child { border-color: var(--accent); }
+.athlete-paths span { color: var(--muted); }
+
+.athlete-return { margin-block-end: 1rem; border-color: var(--accent); }
+.athlete-return dl { display: grid; grid-template-columns: auto 1fr; gap: .3rem .6rem; margin: 0; }
+.athlete-return dd { margin: 0; overflow-wrap: anywhere; }
+.athlete-return dt { color: var(--muted); }
+.athlete-feedback { margin-block: .75rem; }
+.athlete-number { font-size: 2rem; }
+
+.athlete-list { list-style: none; padding: 0; margin: 0; overflow-wrap: anywhere; }
+.athlete-list li { padding-block: .3rem; }
+.athlete-list small { margin-inline-start: .4rem; }
+.athlete-weights li {
+  display: grid;
+  grid-template-columns: 1fr 1fr auto;
+  align-items: center;
+  gap: .5rem;
+  border-top: 1px solid var(--border);
+}
