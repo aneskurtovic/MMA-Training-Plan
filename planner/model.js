@@ -569,7 +569,7 @@ export function readOccurrences(state, bounds) {
     priority: item.calendar?.priority, skipReason: item.calendar?.skipReason, replacement: item.calendar?.replacement}));
   const saved = [...legacy, ...(state.occurrences ?? [])];
   if (!bounds || !isDate(bounds.start) || !isDate(bounds.end)) return saved;
-  const isSaved = savedClubSlots(saved);
+  const slots = savedClubSlots(saved);
   const projected = [];
   for (const option of state.clubOptions ?? []) {
     if (option.mode !== 'fixed') continue;
@@ -580,8 +580,8 @@ export function readOccurrences(state, bounds) {
     const days = (new Date(first + 'T00:00Z').getUTCDay() - new Date(start + 'T00:00Z').getUTCDay() + 7) % 7;
     for (let date = shift(start, days); isDate(date) && date <= end; date = shift(date, 7)) {
       const item = clubOccurrence(option, date);
-      if (!isSaved(item)) {
-        isSaved.add(item);
+      if (!slots.has(item)) {
+        slots.add(item);
         projected.push({...item, projected: true});
       }
     }
@@ -610,16 +610,17 @@ function savedClubSlots(rows) {
     placement.time ?? placement.start ?? null, placement.end ?? null,
   ]);
   const slots = new Set(rows.filter(item => item.commitmentId).map(key));
-  const has = item => ids.has(item.id) || slots.has(key(item));
-  has.add = item => slots.add(key(item));
-  return has;
+  return {
+    has: item => ids.has(item.id) || slots.has(key(item)),
+    add: item => slots.add(key(item)),
+  };
 }
 
 export function clubChoices(state, start, end) {
-  const isSaved = savedClubSlots(readOccurrences(state, {start, end}));
+  const slots = savedClubSlots(readOccurrences(state, {start, end}));
   return (state.clubOptions ?? []).filter(option => option.mode === 'choice').flatMap(option =>
     range(start, end).filter(date => onClubDate(option, date)).map(date => clubOccurrence(option, date))
-      .filter(item => !isSaved(item)));
+      .filter(item => !slots.has(item)));
 }
 
 function cleanPlan({title, date, time, timezone, activity, duration, locationId, periodId, exercises, notes}) {
