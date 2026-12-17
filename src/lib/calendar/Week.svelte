@@ -2,6 +2,8 @@
   import {workspaceCopy} from '../ai/workspace-copy';
   import { obligationState } from '../plans/lifecycle';
   import { planCopy } from '../plans/copy';
+  import { campCopy } from '../plans/camp-copy';
+  import { planRestOn } from '../plans/types';
   import { onMount, tick, type Snippet } from 'svelte';
   import type { Locale } from '../shell';
   import { copy as trainingCopy } from '../training/copy';
@@ -55,12 +57,13 @@
   const days = $derived(model.range(weekStart, model.shift(weekStart, 6)));
   const bounds = $derived({ start: weekStart, end: days.at(-1) ?? weekStart });
   const entries = $derived(snapshot
-    ? (model.readOccurrences(snapshot, bounds) as Occurrence[]).filter(item => item.status !== 'removed'
-      && (obligationState(model, snapshot!, item) === 'eligible'
-        || snapshot!.logs.some(log => log.sessionId === item.id)
-        || (snapshot!.plans.some(plan => plan.id === item.planId && plan.status === 'upcoming')
-          && (item.planned.placement.kind === 'week' ? model.shift(item.planned.placement.date, 6) : item.planned.placement.date) >= today))
-      && model.inRange(item.planned.placement.date, bounds.start, bounds.end)).sort(compareBookings)
+    ? (model.readOccurrences(snapshot, bounds) as Occurrence[]).filter(item => {
+      if (item.status === 'removed' || !model.inRange(item.planned.placement.date, bounds.start, bounds.end)) return false;
+      const availability = obligationState(model, snapshot!, item);
+      const lastDate = item.planned.placement.kind === 'week' ? model.shift(item.planned.placement.date, 6) : item.planned.placement.date;
+      return availability === 'eligible' || snapshot!.logs.some(log => log.sessionId === item.id)
+        || (availability === 'queued' && lastDate >= today && snapshot!.plans.some(plan => plan.id === item.planId && plan.status === 'upcoming'));
+    }).sort(compareBookings)
     : []);
   const displayedBookingIds = $derived(new Set(entries.map(item => item.id)));
   const detachedLogs = $derived(snapshot?.logs.filter(log => !log.sessionId || !displayedBookingIds.has(log.sessionId)) ?? []);
@@ -590,11 +593,12 @@
         {@const plans = entries.filter(item => item.planned.placement.kind === 'week'
           ? logged.get(item.id)?.date === date : item.planned.placement.date === date)}
         {@const extras = detachedLogs.filter(log => log.date === date)}
+        {@const planRest = snapshot && planRestOn(snapshot.plans, date)}
         <section class:week-today={date === today} class="week-day" aria-current={date === today ? 'date' : undefined}>
           <header><h2>{displayDate(date, lang, { month: undefined })}</h2></header>
           {#if plans.length}
             <ul>{#each plans as item (item.id)}{@render booking(item)}{/each}</ul>
-          {:else if !rest.has(date) && !extras.length}
+          {:else if !rest.has(date) && !planRest && !extras.length}
             <p class="week-empty">{t.empty}</p>
           {/if}
           {#if extras.length}
@@ -609,6 +613,8 @@
           {/if}
           {#if rest.has(date)}
             <p class="week-rest">{t.rest}{rest.get(date) ? ' · ' + rest.get(date) : ''}</p>
+          {:else if planRest}
+            <p class="week-rest">{campCopy[lang].restDates} · <a href={'#plan:' + planRest.id}>{planRest.title}</a></p>
           {/if}
           <div class="week-day-actions">
             <button type="button" onclick={() => show({ kind: 'add', id: model.uid(), date })}>{t.schedule}</button>

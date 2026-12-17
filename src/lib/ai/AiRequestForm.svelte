@@ -6,6 +6,7 @@
   import {contextLabel, profileFields} from './prompt';
   import {availableTargets, maxDays, prepareRequest, type WorkspaceSnapshot} from './workspace-request';
   import {workspaceCopy} from './workspace-copy';
+  import {campHold} from '../plans/types';
   import {intents, type Competition, type Intent, type WorkspaceRequest} from './workspace-types';
 
   let {model, snapshot, lang, initial, busy, onPrepare}: {
@@ -35,6 +36,7 @@
   let excluded = $state<Record<string, boolean>>({});
   let error = $state(false);
   const source = $derived(snapshot.plans.find(row => row.id === planId));
+  const postponed = $derived(intent === 'remaining' && source?.competition && campHold(source) ? source.competition : undefined);
   const targets = $derived(availableTargets(model, snapshot, today).filter(row => row.planned.placement.kind !== 'week'));
   const fields = $derived(snapshot.profile ? profileFields(snapshot.profile, lang) : []);
   const showDates = $derived(intent !== 'week' && intent !== 'replace');
@@ -46,7 +48,8 @@
     error = false;
     try {
       const openDuration = ['create', 'convert', 'continue'].includes(intent) && open;
-      const competition = intent === 'competition' ? {discipline: discipline.trim(), date: eventDate, dateStatus: status} : undefined;
+      const competition = intent === 'competition' || postponed
+        ? {discipline: postponed?.discipline ?? discipline.trim(), date: eventDate, dateStatus: status} : undefined;
       const last = competition ? eventDate : intent === 'remaining' ? end || source?.end || today
         : model.shift(startDate, (openDuration ? maxDays : weeks * 7) - 1);
       const request = prepareRequest(model, snapshot, {id: model.uid(), intent, start: startDate, end: last,
@@ -72,7 +75,8 @@
     <label>{intent === 'continue' ? t.previous : t.active}
       <select bind:value={planId} required>
         <option value="">{t.choose}</option>
-        {#each snapshot.plans.filter(row => row.status === (intent === 'continue' ? 'archived' : 'active')) as item (item.id)}
+        {#each snapshot.plans.filter(row => intent === 'continue' ? row.status === 'archived' : row.status === 'active'
+          || (row.status === 'upcoming' && row.competition && campHold(row))) as item (item.id)}
           <option value={item.id}>{item.title} · {item.start} – {item.end}</option>
         {/each}
       </select>
@@ -92,11 +96,11 @@
   {#if showDates}
     <div class="draft-fields">
       <label>{t.start}<input type="date" min={today} value={startDate} required onchange={(event) => start = event.currentTarget.value} /></label>
-      {#if intent === 'remaining'}
+      {#if intent === 'remaining' && !postponed}
         <label>{t.end}<input type="date" min={startDate} value={end || source?.end || today} required onchange={(event) => end = event.currentTarget.value} /></label>
-      {:else if intent === 'competition'}
+      {:else if intent === 'competition' || postponed}
         <label>{t.eventDate}<input type="date" min={startDate} bind:value={eventDate} required /></label>
-        <label>{t.discipline}<input type="text" bind:value={discipline} required maxlength="120" /></label>
+        {#if !postponed}<label>{t.discipline}<input type="text" bind:value={discipline} required maxlength="120" /></label>{/if}
         <label>{t.eventStatus}
           <select bind:value={status}><option value="estimated">{t.estimated}</option><option value="confirmed">{t.confirmed}</option></select>
         </label>

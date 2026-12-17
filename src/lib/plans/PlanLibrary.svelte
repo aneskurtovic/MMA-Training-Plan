@@ -6,14 +6,16 @@
   import { displayDate, localDate, occurrenceHash, type Category, type Occurrence, type Planner, type Snapshot } from '../training/planner';
   import { copy as trainingCopy } from '../training/copy';
   import { planCopy } from './copy';
+  import { campCopy } from './camp-copy';
+  import CalendarChanges from './CalendarChanges.svelte';
   import { contentOf, editableWorkouts, obligationState, previewTransition, revisionBaseline, type Transition } from './lifecycle';
   import PlanEditor from './PlanEditor.svelte';
   import { planReport } from './report';
-  import { manualProposal, type Draft, type ManualProposal, type SavedPlan } from './types';
+  import { campHold, holdsDate, manualProposal, type Draft, type ManualProposal, type SavedPlan } from './types';
   import './plan.css';
 
   type Connection = Pick<ReturnType<typeof import('../../../planner/account-sync.js').accountSync>, 'transition'>;
-  type Review = { command: Transition; revision: number; result: ReturnType<typeof previewTransition> };
+  type Review = { command: Transition; revision: number; date: string; result: ReturnType<typeof previewTransition> };
   let { model, lang, connection, hash }: { model: Planner; lang: Locale; connection: Connection; hash: string } = $props();
   let snapshot = $state.raw<Snapshot>();
   let clock = $state(new Date());
@@ -31,6 +33,7 @@
   let selectedResults = $state(false);
   let heading: HTMLHeadingElement;
   const t = $derived(planCopy[lang]);
+  const camp = $derived(campCopy[lang]);
   const today = $derived(localDate(snapshot?.profile?.timezone ?? model.timezone, clock));
   const current = $derived(snapshot?.plans.find(plan => plan.id === selected));
   const draft = $derived(snapshot?.drafts.find(row => row.id === selected));
@@ -38,12 +41,12 @@
   const drafts = $derived(snapshot?.drafts.filter(row => manualProposal(row)) ?? []);
   const groups = ['active', 'upcoming', 'archived'] as const;
   const date = (value: string) => displayDate(value, lang, { year: 'numeric' });
-  const includeDate = (value: string) => model.isDate(value) ? date(value) : '';
   const thisWeek = $derived(detailWeek || model.monday(current
     ? today < current.start ? current.start : today > current.end ? current.end : today
     : today));
   const phase = $derived(current?.phases?.find(row => model.inRange(today, row.start, row.end)));
-  const hold = $derived(current?.suspensions?.filter(row => !row.resumed).at(-1));
+  const postponed = $derived(current && current.status !== 'archived' ? campHold(current) : undefined);
+  const hold = $derived(postponed ?? current?.suspensions?.filter(row => !row.resumed).at(-1));
   const onHold = $derived(hold && (hold.end === null || hold.end >= today));
   const report = $derived(snapshot && current && current.status !== 'upcoming' ? planReport(model, snapshot, current, today) : undefined);
   const weekRows = $derived(snapshot && current ? (model.readOccurrences(snapshot, { start: thisWeek, end: model.shift(thisWeek, 6) }) as Occurrence[])
@@ -159,14 +162,16 @@
 
   function edit(plan: SavedPlan) {
     if (!snapshot) return;
+    const baseline = revisionBaseline(snapshot, plan);
     const existing = drafts.find(row => {
-      const source = manualProposal(row)?.source;
-      return source?.id === plan.id && source.mode === 'revise';
+      const draft = manualProposal(row);
+      return draft?.source?.id === plan.id && draft.source.mode === 'revise'
+        && JSON.stringify(baseline) === JSON.stringify(draft.baseline);
     });
     if (existing) { select(existing.id); return; }
     const id = model.uid();
     const value: ManualProposal = { ...contentOf(plan), kind: 'manual-plan', source: { id: plan.id, mode: 'revise' },
-      baseline: revisionBaseline(snapshot, plan), weeks: plan.weeks ?? [],
+      baseline, weeks: plan.weeks ?? [],
       workouts: editableWorkouts(model, snapshot, plan, today)
         .map(row => ({ id: row.id, planned: row.planned, priority: row.priority ?? 'essential' })) };
     void putDraft(id, value).then(saved => { if (saved) select(id); });
@@ -176,7 +181,7 @@
     if (!snapshot) return;
     try {
       const result = previewTransition(model, snapshot, command, today, model.uid);
-      review = { command, revision: snapshot.revision, result };
+      review = { command, revision: snapshot.revision, date: today, result };
       notice = '';
     } catch (error) {
       review = undefined;
@@ -187,9 +192,9 @@
   async function confirm() {
     if (!review || busy) return;
     busy = true;
-    const { command, revision, result } = review;
+    const { command, revision, date, result } = review;
     try {
-      const saved = await connection.transition(command, revision, result.findings.map(row => row.key));
+      const saved = await connection.transition(command, revision, result.findings.map(row => row.key), date);
       if (saved.saved) {
         await refresh();
         select(result.target?.id ?? '');
@@ -215,8 +220,26 @@
 
   function status(plan: SavedPlan) {
     if (plan.ended) return t[plan.ended.reason];
-    if (plan.status === 'active' && plan.suspensions?.some(row => row.start <= today && (!row.end || today <= row.end))) return t.paused;
+    if (plan.competition && campHold(plan)) return camp.postponed;
+    if (plan.status === 'active' && plan.suspensions?.some(row => holdsDate(row, today))) return t.paused;
     return t[plan.status];
+  }
+
+  async function saveReflection(event: SubmitEvent) {
+    event.preventDefault();
+    if (!snapshot || !current || busy) return;
+    const form = new FormData(event.currentTarget as HTMLFormElement);
+    const reflection = {result: formText(form, 'result'), lesson: formText(form, 'lesson'), notes: formText(form, 'notes')};
+    busy = true;
+    try {
+      const result = await connection.transition({kind: 'reflect', planId: current.id, reflection}, snapshot.revision);
+      if (result.saved) { await refresh(); notice = t.saved; }
+      else { failure(result.code); await refresh(); }
+    } catch {
+      failure(navigator.onLine ? 'pending' : 'online');
+    } finally {
+      busy = false;
+    }
   }
 
   const formatBooking = (row: Occurrence) => {
@@ -260,13 +283,24 @@
       <article class="studio-card plan-stack">
         <h3>{review.command.kind === 'publish'
           ? review.command.replaceId ? t.newIdentity : proposal?.source?.mode === 'revise' ? t.keepIdentity : t.reviewDraft
-          : t.confirm}</h3>
+          : review.command.kind === 'pause' && review.command.reason === 'camp-hold' ? camp.postpone
+            : review.command.kind === 'end' && review.command.reason === 'cancelled' && target?.competition ? camp.cancelCamp
+              : review.command.kind === 'confirmDate' ? camp.confirmDate : t.confirm}</h3>
         {#if target}
           <p><strong>{target.title}</strong> · {date(target.start)} – {date(target.end)}</p>
           {#if target.goal}<p>{t.goal} · {target.goal}</p>{/if}
           {#if prior?.goal && prior.goal !== target.goal}<p>{t.revision} · {prior.goal}</p>{/if}
           {#if prior && prior.end !== target.end}<p>{t.end} · {date(prior.end)} → {date(target.end)}</p>{/if}
+          {#if target.competition}
+            <p>{camp.date} · {date(target.competition.date)} · {camp[target.competition.dateStatus]}</p>
+            {#if prior?.competition && prior.competition.date !== target.competition.date}
+              <p>{camp.pastDate} · {date(prior.competition.date)}</p>
+            {/if}
+          {/if}
           {#if target.ended}<p>{t[target.ended.reason]} · {date(target.ended.effective)}</p>{/if}
+          {#if prior?.phases?.length && JSON.stringify(prior.phases) !== JSON.stringify(target.phases)}
+            <details><summary>{camp.previousPhases}</summary><ul>{#each prior.phases as row}<li>{row.name} · {date(row.start)} – {date(row.end)}</li>{/each}</ul></details>
+          {/if}
           {#if target.phases?.length}<ul>{#each target.phases as row}<li>{row.name} · {date(row.start)} – {date(row.end)}</li>{/each}</ul>{/if}
           {#if target.handbook}
             <details><summary>{t.handbook}</summary>
@@ -292,23 +326,19 @@
             {#if outgoing.phases?.length}<ul>{#each outgoing.phases as row}<li>{row.name} · {date(row.start)} – {date(row.end)}</li>{/each}</ul>{/if}
           {/if}
         {/if}
-        {#if review.command.kind === 'pause'}<p>{date(review.command.start)} – {review.command.end ? date(review.command.end) : t.ongoing}</p>{/if}
-        {#if review.result.changes.length}
-          <ul class="plan-change-list">
-            {#each review.result.changes as { before, after }}
-              <li>
-                <strong>{before && after ? t.move : before ? t.outgoing : t.incoming}</strong>
-                {#if before}<span>{formatBooking(before)} · {t[before.priority ?? 'essential']}</span>{/if}
-                {#if after}<span>{formatBooking(after)} · {t[after.priority ?? 'essential']}</span>{/if}
-              </li>
-            {/each}
-          </ul>
-        {:else}<p>{t.noChanges}</p>{/if}
-        {#each review.result.findings as finding (finding.key)}
-          <p class="plan-message">{finding.title} · {includeDate(finding.date)} · {finding.other
-            ? t.timeWarning + ' ' + finding.other + ' (' + finding.minutes + ' min)'
-            : finding.key.includes('"rest"') ? t.restWarning : t.classWarning}</p>
-        {/each}
+        {#if review.command.kind === 'pause'}
+          <p>{date(review.command.start)}{review.command.end ? ' – ' + date(review.command.end)
+            : review.command.reason === 'camp-hold' ? '' : ' – ' + t.ongoing}</p>
+        {/if}
+        {#if review.command.kind === 'pause' && review.command.reason === 'camp-hold'}<p>{camp.holdHelp}</p>{/if}
+        {#if review.command.kind === 'publish' && review.command.releaseSuspensionId}<p>{camp.releaseHelp}</p>{/if}
+        <CalendarChanges changes={review.result.changes} findings={review.result.findings} {lang} />
+        {#if target?.competition && review.command.kind === 'end' && review.command.reason === 'cancelled'}
+          <p>{camp.independent}</p>
+          {@const classes = (model.readOccurrences(snapshot, {start: today, end: target.end}) as Occurrence[])
+            .filter(row => row.commitmentId && row.status === 'planned' && model.inRange(row.planned.placement.date, today, target.end))}
+          {#if classes.length}<details open><summary>{t.classTitle}</summary><ul>{#each classes as item (item.id)}<li>{formatBooking(item)}</li>{/each}</ul></details>{/if}
+        {/if}
         {#if review.result.blocked?.length}
           <p class="plan-message">{t.errors.overlap}</p>
           <ul>{#each review.result.blocked as other (other.id)}
@@ -318,7 +348,8 @@
         {#if !online}<p>{t.errors.online}</p>{/if}
         <div class="plan-actions">
           <button class="studio-primary" type="button" disabled={!online || busy || Boolean(review.result.blocked?.length)} onclick={confirm}>{review.command.kind === 'publish'
-            ? proposal?.source?.mode === 'revise' ? t.approveEdit : target?.status === 'upcoming' ? t.queue : t.publish : t.confirm}</button>
+            ? review.command.releaseSuspensionId ? camp.release : proposal?.source?.mode === 'revise' ? t.approveEdit
+              : target?.status === 'upcoming' ? t.queue : t.publish : t.confirm}</button>
           <button type="button" onclick={() => { review = undefined; }}>{t.close}</button>
         </div>
       </article>
@@ -337,16 +368,24 @@
     {:else if selected && proposal && draft}
       <PlanEditor {model} {lang} {snapshot} {proposal} {today} update={value => putDraft(selected, value)}
         saveTemplate={template => save(next => { next.templates.push(template); })}
-        review={replaceId => inspect({ kind: 'publish', draftId: selected, replaceId })}
+        review={replaceId => {
+          const source = snapshot?.plans.find(row => row.id === proposal.source?.id);
+          const releaseSuspensionId = source?.competition && proposal.source?.mode === 'revise' ? campHold(source)?.id : undefined;
+          inspect({ kind: 'publish', draftId: selected, replaceId, releaseSuspensionId });
+        }}
         discard={async () => { if (await save(next => { next.drafts = next.drafts.filter(row => row.id !== selected); })) select(''); }} />
     {:else if current}
       <article class="studio-card plan-stack">
         <div class="plan-row"><h3>{current.title}</h3><strong>{status(current)}</strong></div>
         <p>{date(current.start)} – {date(current.end)}</p>
         {#if current.goal}<p>{current.goal}</p>{/if}
+        {#if current.competition}
+          <p><strong>{camp.camp}</strong> · {current.competition.discipline}</p>
+          <p>{postponed ? camp.pastDate : camp.date} · {date(current.competition.date)} · {camp[current.competition.dateStatus]}</p>
+        {/if}
         {#if phase}<p>{t.currentPhase} · {phase.name}</p>{/if}
-        {#if current.queued?.replaces}<p>{t.reservation} · {snapshot.plans.find(row => row.id === current?.queued?.replaces)?.title}</p>{/if}
-        {#if hold}<p>{t.hold} · {date(hold.start)} – {hold.end ? date(hold.end) : t.ongoing}</p>{/if}
+        {#if current.queued?.replaces && !postponed}<p>{t.reservation} · {snapshot.plans.find(row => row.id === current?.queued?.replaces)?.title}</p>{/if}
+        {#if hold && current.status !== 'archived'}<p>{t.hold} · {date(hold.start)}{hold.end ? ' – ' + date(hold.end) : ''}</p>{/if}
         {#if current.handbook}
           <details><summary>{t.handbook}</summary>
             <dl>{#each Object.entries(current.handbook) as [key, value]}
@@ -358,27 +397,44 @@
           <details><summary>{t.phases}</summary><ul>{#each current.phases as row}<li>{row.name} · {date(row.start)} – {date(row.end)}</li>{/each}</ul></details>
         {/if}
         <div class="plan-actions">
-          {#if current.status !== 'archived' && current.end >= today}<button type="button" onclick={() => edit(current!)}>{t.edit}</button>{/if}
+          {#if current.status !== 'archived' && (current.end >= today || postponed)}
+            <button type="button" onclick={() => edit(current!)}>{postponed && current.competition ? camp.revise : current.competition ? camp.editDate : t.edit}</button>
+          {/if}
+          {#if current.competition && current.status !== 'archived'}
+            {#if !postponed && current.competition.dateStatus === 'estimated' && current.competition.date >= today}
+              <button type="button" onclick={() => inspect({kind: 'confirmDate', planId: current!.id})}>{camp.confirmDate}</button>
+            {/if}
+            {#if !postponed && today <= current.end}
+              <button type="button" onclick={() => inspect({kind: 'pause', planId: current!.id, start: today, end: null, reason: 'camp-hold'})}>{camp.postpone}</button>
+            {/if}
+            <button type="button" onclick={() => inspect({kind: 'end', planId: current!.id, reason: 'cancelled'})}>{camp.cancelCamp}</button>
+          {/if}
           {#if current.status === 'active'}
             {#if today <= current.end && !onHold}<button type="button" onclick={() => { pauseOpen = !pauseOpen; }}>{t.pause}</button>{/if}
             {#if today >= current.end && hold?.end !== null}
               <button type="button" onclick={() => inspect({ kind: 'end', planId: current!.id, reason: 'completed' })}>{t.finish}</button>
             {/if}
-            <button type="button" onclick={() => inspect({ kind: 'end', planId: current!.id, reason: 'stopped' })}>{t.archive}</button>
-            <a href={'#ai:remaining:' + current.id}>{workspaceCopy[lang].remaining}</a>
+            {#if !current.competition}<button type="button" onclick={() => inspect({ kind: 'end', planId: current!.id, reason: 'stopped' })}>{t.archive}</button>{/if}
+            <a href={'#ai:remaining:' + current.id}>{postponed && current.competition ? camp.reviseAI : workspaceCopy[lang].remaining}</a>
           {:else if current.status === 'upcoming'}
-            {#if current.start <= today && current.end >= today}
+            {#if postponed && current.competition}
+              <a href={'#ai:remaining:' + current.id}>{camp.reviseAI}</a>
+            {:else if current.start <= today && current.end >= today}
               <button type="button" onclick={() => inspect({ kind: 'start', planId: current!.id })}>{t.activateQueued}</button>
             {/if}
-            <button type="button" onclick={() => inspect({ kind: 'end', planId: current!.id, reason: 'cancelled' })}>{t.withdraw}</button>
+            {#if !current.competition}<button type="button" onclick={() => inspect({ kind: 'end', planId: current!.id, reason: 'cancelled' })}>{t.withdraw}</button>{/if}
           {:else}
+            {#if current.competition && current.ended?.reason === 'cancelled'}
+              <button type="button" onclick={() => {copySource = undefined; creating = true;}}>{camp.newPlan}</button>
+              <a href="#ai">{t.ai}</a>
+            {/if}
             <button type="button" onclick={() => { copySource = { plan: current!, mode: 'repeat' }; creating = true; }}>{t.repeat}</button>
             <button type="button" onclick={() => { copySource = { plan: current!, mode: 'continue' }; creating = true; }}>{t.continue}</button>
             <a href={'#ai:continue:' + current.id}>{workspaceCopy[lang].continue}</a>
             <a href="#today">{t.independent}</a>
           {/if}
         </div>
-        {#if current.status === 'upcoming' && current.start <= today}<p>{t.due}</p>{/if}
+        {#if current.status === 'upcoming' && current.start <= today && !postponed}<p>{t.due}</p>{/if}
         {#if pauseOpen && current.status === 'active'}
           <form class="plan-stack" onsubmit={pause}>
             <p>{t.pauseExplanation}</p>
@@ -417,6 +473,9 @@
           {#if week.focus}<p><strong>{week.focus}</strong></p>{/if}
           {#if week.priorities.length}<ul>{#each week.priorities as item}<li>{item}</li>{/each}</ul>{/if}
         {/each}
+        {#each current.weeklyTargets?.filter(row => row.weekStart === thisWeek) ?? [] as row}
+          <p>{camp.weeklyTargets} · {row.activity} × {row.count} · {t[row.priority]}</p>
+        {/each}
         {#each weekRows as row (row.id)}
           {@const availability = obligationState(model, snapshot, row)}
           <div class="plan-row plan-list-row">
@@ -452,12 +511,24 @@
           {/if}
         </article>
       {/if}
+      {#if current.status === 'archived' && current.competition}
+        {#key current.id}
+          <form class="studio-card plan-stack" onsubmit={saveReflection}>
+            <h3>{camp.reflection}</h3>
+            <label>{camp.result}<input name="result" maxlength="1000" value={current.reflection?.result ?? ''} /></label>
+            <label>{camp.lesson}<textarea name="lesson" rows="2" maxlength="1000" value={current.reflection?.lesson ?? ''}></textarea></label>
+            <label>{camp.notes}<textarea name="notes" rows="2" maxlength="1000" value={current.reflection?.notes ?? ''}></textarea></label>
+            <button disabled={busy || !online}>{camp.saveReflection}</button>
+          </form>
+        {/key}
+      {/if}
       {#if current.versions?.length}
         <article class="studio-card">
           <h3>{t.history}</h3>
           {#each [...current.versions].reverse() as version (version.id)}
             <details><summary>{t.revision} · {date(version.effective)}</summary>
               <p>{version.content.title} · {date(version.content.start)} – {date(version.content.end)}</p>
+              {#if version.content.competition}<p>{camp.date} · {date(version.content.competition.date)} · {camp[version.content.competition.dateStatus]}</p>{/if}
               {#if version.content.goal}<p>{version.content.goal}</p>{/if}
               {#each version.content.phases ?? [] as row}<p>{row.name} · {date(row.start)} – {date(row.end)}</p>{/each}
               {#if version.content.handbook}

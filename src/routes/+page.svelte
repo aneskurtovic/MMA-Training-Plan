@@ -8,6 +8,7 @@
   import WeeklyReview from '../lib/review/WeeklyReview.svelte';
   import AiDestination from '../lib/ai/AiDestination.svelte';
   import PlanLibrary from '../lib/plans/PlanLibrary.svelte';
+  import { campHold } from '../lib/plans/types';
   import {localDate, type Snapshot} from '../lib/training/planner';
   import '../lib/shell.css';
   import strengthArt from '../../docs/strength.webp';
@@ -140,7 +141,7 @@
     try {
       const current = await model.load() as Snapshot;
       const today = localDate(current.profile?.timezone ?? model.timezone);
-      if (current.plans.some(plan => plan.status === 'upcoming' && plan.start <= today)) {
+      if (current.plans.some(plan => plan.status === 'upcoming' && plan.start <= today && !campHold(plan))) {
         await sync.transition({ kind: 'advance' }, current.revision);
       }
     } catch {

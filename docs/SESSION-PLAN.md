@@ -15,18 +15,25 @@ Update this section in place at each handoff. Only record changes that exist in 
 | Field | Current checkpoint |
 | --- | --- |
 | Integration branch | `dev/sylar-accounts` |
-| Starting point | Session 12 started from `8ab55c033e35edb5b69a83763ba339a757f1a7ae` in `.sylar-worktrees/session-12` on `work/sylar-12`. |
+| Starting point | Session 13 started from the Session 12 checkpoint `7f660af` on `dev/sylar-accounts`. |
 | Integrated session IDs | 01 `d274f38`, 02 `1c98f6b`, 03 `f49eca0`, 04 `1cdcce8`, 05 `88db456`, 06 `c1f9f0c`, 07 `378e651`, 08 `d2404ec`, 09 `45fcdab` with `2a6311f`, 10 `16aafd2`, 11 `dfa0025`, and 12 `c216570`. Phase 4 worker merges are `3348053` and `5edce99`. |
 | Phase 1 checkpoint | `73d23b723dabdab6f7ec065f3f707c3ed5441142` includes the integrated foundations and verification record. |
 | Phase 2 checkpoint | `e33b34fd760f146cedc6b059ecb6d2629db83621` integrates the profile, Today, Week links and shared storage validation. The board and code are available locally on `dev/sylar-accounts`. |
 | Phase 3 checkpoint | `376199d6bc4bbd792d91dd88e24b407e36a7ba6a` includes the signed-in two-week workflow, saved review, online approval and Today handoff. This board and the code are committed locally on `dev/sylar-accounts`. |
 | Phase 4 checkpoint | `16aafd218596ce95c34c770338ca414296e3efab` integrates Week, guided training and weekly review on account storage v3. The code and this board are local on `dev/sylar-accounts`. |
-| Phase 5 checkpoint | Session 12 was merged as `5d81cc7e87142b21f91f54d956b912e286d467cf` on `dev/sylar-accounts`. The code and board are local. |
-| In progress | None. Session 12 is complete. |
-| Next | Session 13 owns [adaptation and camp](#phase-5--adapt-plans-and-support-fight-camp). Start from the commit containing this board. |
+| Phase 5 checkpoint | This local checkpoint completes Session 13 on `dev/sylar-accounts`. |
+| In progress | None. Phase 5 is complete. |
+| Next | Session 14 owns [offline and reconciliation](#phase-6--finish-the-account-and-mobile-experience). Start from the commit containing this board. |
 | Shared decisions | Existing stack, Studio + Signal, English and Bosnian, copy/paste AI exchange, no test implementation before MVP. |
 | External dependencies | The development `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` were absent. For the verified local origin, authorize `http://localhost:5173/api/auth/callback/google` on the development web client and allow the test Google account in the consent screen. The isolated development run supplied `ORIGIN`, `DATABASE_URL` and `BETTER_AUTH_SECRET`. See [development accounts](DEVELOPMENT-ACCOUNTS.md). |
-| Next handoff | Consume selected proposals in `AiDraft.proposal.approved` using the [Phase 5 storage contract](PLANNER-STORAGE.md#phase-5-ai-draft-workspace). Recheck scope and stable IDs and build the applicable lifecycle preview. Preserve omissions, history and independent commitments. Apply a revised postponed camp and release its hold with one `publish` carrying `releaseSuspensionId`. |
+| Next handoff | Keep the [online calendar transition contract](PLANNER-STORAGE.md#phase-5-plan-lifecycle) while implementing trusted-device restart and reconciliation. Drafts can remain local while they are edited. Calendar approval rechecks the reviewed revision and local date online. |
+
+## Session 13 verification
+
+- **Friday replacement.** Chromium at 390 × 844 reviewed a single AI replacement carried forward from a saved approval. A fresh 1440 × 900 browser read the saved Week from PostgreSQL. Only the Friday prescription changed. Its original prescription, other occurrences, independent recurring classes, actual logs and checklist progress were preserved.
+- **Fight camp.** Confirming an estimate kept the workout calendar intact. Postponement hid the countdown and future camp workouts while the independent class stayed available. Manual and AI revisions published the new date and phases and released the hold with a single PostgreSQL revision. The camp kept its identity, previous event data, elapsed hold history and recorded training. A queued camp postponed and restored its handover, cancellation withdrew the remaining camp work, and an optional reflection saved to the archive.
+- **Structural and weekly changes.** A structural proposal offered both plan identities. Choosing replacement archived the incumbent and preserved its history. A weekly proposal selected a club option as an independent class with a program reference. An applied draft could be submitted again without creating a calendar change or account revision.
+- **Verification scope.** Node 24.19.0 passed `npm run check` and `npm run build`. Chromium used seeded Better Auth sessions, pasted sample replies and an isolated PostgreSQL 17.9 database. Live Google OAuth, an external AI service, a physical phone and CI remain unverified for this checkpoint. Session 13 is local.
 
 ## Session 12 verification
 

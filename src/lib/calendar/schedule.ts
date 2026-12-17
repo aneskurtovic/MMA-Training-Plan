@@ -1,4 +1,5 @@
 import type { ClubOption, Occurrence, Placement, Planner, Prescription, Snapshot } from '../training/planner';
+import { planRestOn } from '../plans/types';
 
 const time = /^(?:[01]\d|2[0-3]):[0-5]\d$/;
 const minutes = (value: string) => Number(value.slice(0, 2)) * 60 + Number(value.slice(3));
@@ -74,7 +75,7 @@ export function warnings(model: Pick<Planner, 'shift' | 'readOccurrences' | 'inR
   snapshot: Snapshot, proposal: Prescription, exclude: string[], include = (_item: Occurrence) => true) {
   const { date, kind } = proposal.placement;
   if (kind === 'week') return { rest: false, overlaps: [] };
-  const rest = snapshot.restDays.some(day => day.id === date);
+  const rest = snapshot.restDays.some(day => day.id === date) || !!planRestOn(snapshot.plans, date);
   const start = exactStart(proposal);
   if (start === null) return { rest, overlaps: [] };
   const bookings = model.readOccurrences(snapshot, { start: model.shift(date, -2), end: model.shift(date, 2) }) as Occurrence[];

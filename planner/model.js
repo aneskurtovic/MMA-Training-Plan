@@ -514,11 +514,20 @@ function validPlanContent(item) {
     && list(guide.equipment, name => named(name, 120), 40)))
     && (item.weeks === undefined || (list(item.weeks, row => inside(row) && isString(row.focus, 400)
       && list(row.priorities, name => named(name, 400), 10)) && unique(item.weeks.map(row => row.start))))
-    && (item.phases === undefined || list(item.phases, row => inside(row) && named(row.name, 120)));
+    && (item.phases === undefined || list(item.phases, row => inside(row) && named(row.name, 120)))
+    && (item.competition === undefined || validCompetition(item.competition, item))
+    && (item.restDates === undefined || (list(item.restDates, date => isDate(date) && inRange(date, item.start, item.end), 366)
+      && unique(item.restDates)))
+    && (item.weeklyTargets === undefined || list(item.weeklyTargets, row => object(row) && isDate(row.weekStart)
+      && monday(row.weekStart) === row.weekStart && row.weekStart <= item.end && shift(row.weekStart, 6) >= item.start
+      && named(row.category, 120) && named(row.activity, 120) && integer(row.count, 1, 30) && priority(row.priority)
+      && list(row.included, isId) && list(row.options, isId, 100)));
 }
 
 function validAccountPlan(item) {
   return validPlanContent(item) && ['active', 'upcoming', 'archived'].includes(item.status)
+    && (item.reflection === undefined || (item.competition && item.status === 'archived' && object(item.reflection)
+      && ['result', 'lesson', 'notes'].every(key => isString(item.reflection[key], 1000))))
     && (item.requestId === undefined || (isId(item.requestId) && integer(item.approvedRevision, 1, 2147483647)
       && typeof item.goal === 'string' && item.handbook && item.weeks && item.phases && item.classOccurrenceIds))
     && (item.continuedFrom === undefined || isId(item.continuedFrom))
@@ -561,7 +570,7 @@ function validWorkspaceDraft(row) {
     && list(row.excluded, value => isString(value, 160), 1200) && unique(row.excluded)
     && object(row.edits) && object(row.mappings) && object(row.mappings.places) && object(row.mappings.classes)
     && [row.mappings.places, row.mappings.classes].every(map => Object.values(map).every(maybeId))
-    && object(row.profileDecisions)
+    && object(row.profileDecisions) && (row.appliedPlanId === undefined || maybeId(row.appliedPlanId))
     && (multipart === undefined || (object(multipart) && named(multipart.group, 48)
       && ['create', 'revise'].includes(multipart.kind) && integer(multipart.total, 2, 24) && object(multipart.parts)
       && Object.entries(multipart.parts).every(([key, value]) => integer(Number(key), 1, multipart.total) && object(value))))
@@ -572,10 +581,7 @@ function validWorkspaceDraft(row) {
       && list(approved.scope.occurrenceIds, isId, 600) && list(approved.scope.classChoiceIds, isId)
       && list(approved.operations, validWorkspaceOperation, 600) && unique(approved.operations.map(row => row.id))
       && (approved.program === undefined || (validPlanContent(approved.program)
-        && records(approved.program.workouts, validDraftWorkout)
-        && (approved.program.competition === undefined || validCompetition(approved.program.competition, approved.program))
-        && (approved.program.restDates === undefined || list(approved.program.restDates, isDate, 366))
-        && (approved.program.weeklyTargets === undefined || Array.isArray(approved.program.weeklyTargets))))));
+        && records(approved.program.workouts, validDraftWorkout)))));
 }
 
 function validDraft(item) {

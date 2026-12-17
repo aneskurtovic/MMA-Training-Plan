@@ -105,7 +105,8 @@ export function accountSync(userId, update) {
     return result;
   }
 
-  async function transition(command, reviewedRevision, accepted = []) {
+  /** @param {string} [reviewedDate] Local calendar date used for the preview. */
+  async function transition(command, reviewedRevision, accepted = [], reviewedDate) {
     if (!navigator.onLine || stopped) return {code: 'online'};
     await sync();
     async function apply() {
@@ -113,7 +114,7 @@ export function accountSync(userId, update) {
       const current = await load(userId);
       if (current.revision !== reviewedRevision) return {code: 'stale'};
       if (current.sync?.writeId || !current.sync?.base) return {code: 'pending'};
-      const result = await request('POST', {transition: command, revision: current.sync.base, accepted});
+      const result = await request('POST', {transition: command, revision: current.sync.base, accepted, reviewedDate});
       if (!result) return {code: 'online'};
       if (result.conflict) return {code: 'stale'};
       if (result.data.code || result.data.unchanged) return result.data;

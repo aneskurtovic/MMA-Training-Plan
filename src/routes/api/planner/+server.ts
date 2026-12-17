@@ -62,15 +62,16 @@ export const POST: RequestHandler = async event => {
     if (live.revision !== body.revision) return json({code: 'stale'}, {status: 409});
     const current = model.upgradePlannerData(live.state) as unknown as Snapshot;
     const today = localDate(current.profile?.timezone ?? 'UTC');
+    if (body.reviewedDate !== undefined && body.reviewedDate !== today) return json({code: 'stale'}, {status: 409});
     let state;
     try {
       if (command.kind === 'publish' && !current.plans.some(row => row.id === command.draftId)) {
         const draft = current.drafts.find(row => row.id === command.draftId);
-        if (draft && workspaceDraft(draft)) {
+        if (draft && workspaceDraft(draft) && draft.proposal.appliedPlanId === undefined) {
           const accountState = current as WorkspaceSnapshot;
           const request = accountState.requests.filter(workspaceRequest).find(row => row.id === draft.requestId);
           const checked = reviewWorkspace(model, accountState, draft, request, draft.proposal.language);
-          if (!checked.selection || requiresHandoff(checked.selection)
+          if (!checked.selection || Boolean(command.application) !== requiresHandoff(checked.selection)
             || orderedJSON(checked.selection) !== orderedJSON(draft.proposal.approved)) {
             return json({code: 'stale'}, {status: 409});
           }

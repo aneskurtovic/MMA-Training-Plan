@@ -1,15 +1,11 @@
 
 import type { DateRange, PlanRequest, Priority } from './contract';
-import type { Draft, DraftProgram, DraftWorkout, PlanContent } from '../plans/types';
+import type { Competition, Draft, DraftProgram, DraftWorkout, PlanContent } from '../plans/types';
 import type { Prescription } from '../training/planner';
+export type { Competition, WeeklyTarget } from '../plans/types';
 
 export const intents = ['create', 'competition', 'remaining', 'week', 'continue', 'replace', 'convert'] as const;
 export type Intent = typeof intents[number];
-export type Competition = {
-  discipline: string; date: string; dateStatus: 'estimated' | 'confirmed';
-  name?: string; weightCategory?: string; format?: string; objectives?: string; notes?: string;
-  weighInDate?: string; rounds?: number;
-};
 export type Scope = DateRange & {
   intent: Intent | 'standalone';
   timezone: string;
@@ -37,15 +33,7 @@ export type Operation =
   | {id: string; op: 'remove'; targetId: string; before: Prescription}
   | {id: string; op: 'add'; workout: DraftWorkout}
   | {id: string; op: 'selectClass'; occurrenceId: string; planned: Prescription; priority: Priority};
-export type WeeklyTarget = {
-  weekStart: string; category: string; activity: string; count: number; priority: Priority;
-  included: string[]; options: string[];
-};
-export type AiProgram = DraftProgram & {
-  competition?: Competition;
-  weeklyTargets?: WeeklyTarget[];
-  restDates?: string[];
-};
+export type AiProgram = DraftProgram;
 export type AiSelection = {
   scope: Scope;
   program?: AiProgram;
@@ -71,6 +59,7 @@ export type AiDraft = Draft & {
     profileDecisions: Record<string, Suggestion>;
     // Recorded only after the athlete confirms a current preview.
     approved?: AiSelection;
+    appliedPlanId?: string | null;
   };
 };
 

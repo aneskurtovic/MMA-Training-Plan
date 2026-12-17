@@ -1,5 +1,7 @@
 <script lang="ts">
   import { obligationState } from '../plans/lifecycle';
+  import { campCopy } from '../plans/camp-copy';
+  import { campHold } from '../plans/types';
   import { onMount, tick } from 'svelte';
   import type { Locale } from '../shell';
   import { copy } from './copy';
@@ -42,6 +44,12 @@
   const t = $derived(copy[lang]);
   const timezone = $derived(snapshot?.profile?.timezone ?? model.timezone);
   const date = $derived(localDate(timezone, clock));
+  const camp = $derived(campCopy[lang]);
+  const activeCamp = $derived(snapshot?.plans.find(plan => plan.status === 'active' && plan.competition
+    && (plan.end >= date || campHold(plan))));
+  const postponed = $derived(activeCamp && campHold(activeCamp));
+  const campPhase = $derived(activeCamp?.phases?.find(phase => model.inRange(date, phase.start, phase.end)));
+  const campWeek = $derived(activeCamp?.weeks?.find(week => model.inRange(date, week.start, week.end)));
   const monday = $derived(model.monday(date));
   const sunday = $derived(model.shift(monday, 6));
   const unit = $derived<LoadUnit>(snapshot?.profile?.units === 'imperial' ? 'lb' : 'kg');
@@ -877,6 +885,17 @@
         </div>
       </div>
       {@render failureMessage()}
+      {#if activeCamp?.competition}
+        {@const days = Math.round((Date.parse(activeCamp.competition.date) - Date.parse(date)) / 86400000)}
+        <section class="training-camp">
+          <a href={'#plan:' + activeCamp.id}>{activeCamp.title}</a>
+          {#if postponed}<p>{camp.postponed}</p>
+          {:else}
+            <p>{days >= 0 ? camp.countdown(days) : displayDate(activeCamp.competition.date, lang)} · {camp[activeCamp.competition.dateStatus]}</p>
+            {#if campPhase || campWeek?.focus}<p>{[campPhase?.name, campWeek?.focus].filter(Boolean).join(' · ')}</p>{/if}
+          {/if}
+        </section>
+      {/if}
       <div class="training-columns">
         <div class="training-day">
           {#if next}
@@ -973,6 +992,10 @@
 </div>
 
 <style>
+  .training-camp { display: grid; gap: .3rem; padding: .8rem 1rem; border: 1px solid var(--border);
+    border-inline-start: .25rem solid var(--accent); border-radius: .75rem; background: var(--panel); }
+  .training-camp a { color: var(--accent); font-weight: 700; }
+  .training-camp p { margin: 0; color: var(--muted); }
   .training {
     width: 100%;
     min-width: 0;

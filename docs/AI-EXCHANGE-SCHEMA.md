@@ -8,7 +8,7 @@
 
 **Draft workspace** extends the same format. The athlete can use the original **Two-week planner** for its original request and approval workflow. The workspace accepts plans of up to 366 days and 600 expanded workouts. **Prepare request** captures a date boundary and, for revisions, the permitted workouts and class choices. Open-duration requests can choose dates within that boundary. Standalone create accepts an omitted request and can map names to saved places and classes. It rejects revision without a saved request or replies referencing an unknown request.
 
-Ordinary new programs can publish through the online planner transition. Camp and adaptation approvals save a reviewed handoff for Session 13. Plans with weekly targets or proposed rest dates also use that handoff. Placement, explicit operations and selected IDs travel with the proposal.
+Ordinary new programs can publish through the online planner transition. Camp, adaptation, weekly target and planned rest approvals save a selection for calendar review. The athlete previews the affected workouts before applying the changes. A postponed camp request specifies the new competition date and status. Its reply uses `kind: "revise"` with a `plan` rather than individual `changes`.
 
 ## Common envelope
 

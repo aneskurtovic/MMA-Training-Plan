@@ -3,7 +3,10 @@
   import {onMount, tick} from 'svelte';
   import type {Locale} from '../shell';
   import {localDate, occurrenceHash, type Occurrence, type Planner} from '../training/planner';
-  import {previewTransition, type Transition} from '../plans/lifecycle';
+  import {adaptationCommands, previewTransition, type Transition} from '../plans/lifecycle';
+  import CalendarChanges from '../plans/CalendarChanges.svelte';
+  import {campCopy} from '../plans/camp-copy';
+  import {planCopy} from '../plans/copy';
   import type {DraftWorkout} from '../plans/types';
   import {firstWorkout, type PlanningSnapshot} from './activation';
   import {findingMessage} from './reader/copy';
@@ -35,22 +38,27 @@
   let conflict = $state.raw<ReturnType<typeof readExchange>>();
   let oldPart = $state('');
   let replaceId = $state('');
+  let application = $state<string>();
   let promptText = $state<HTMLTextAreaElement>();
   let pasteText = $state<HTMLTextAreaElement>();
   let reviewHeading = $state<HTMLElement>();
+  let calendarHeading = $state<HTMLHeadingElement>();
 
   const t = $derived(workspaceCopy[lang]);
+  const camp = $derived(campCopy[lang]);
+  const plans = $derived(planCopy[lang]);
   const requests = $derived(snapshot?.requests.filter(workspaceRequest) ?? []);
   const drafts = $derived(snapshot?.drafts.filter(workspaceDraft).toReversed() ?? []);
   const draft = $derived(drafts.find(row => row.id === selected));
   const request = $derived(requests.find(row => row.id === draft?.requestId));
   const stage = $derived(draft?.proposal.multipart);
   const missingParts = $derived(stage ? Array.from({length: stage.total}, (_, index) => index + 1).filter(index => !stage.parts[index]) : []);
-  const published = $derived(snapshot?.plans.find(row => row.id === draft?.id));
+  const applied = $derived(draft?.proposal.appliedPlanId !== undefined || snapshot?.plans.some(row => row.id === draft?.id));
+  const published = $derived(snapshot?.plans.find(row => row.id === (draft?.proposal.appliedPlanId ?? draft?.id)));
   const first = $derived(published && snapshot ? firstWorkout(snapshot as unknown as PlanningSnapshot, published.id) : undefined);
   const approved = $derived(draft?.proposal.approved);
   const handedOff = $derived(approved && requiresHandoff(approved));
-  const review = $derived(snapshot && draft?.proposal.document
+  const review = $derived(!applied && snapshot && draft?.proposal.document
     ? reviewWorkspace(model, snapshot, draft, request, draft.proposal.language) : undefined);
   const ready = $derived(review?.selection);
   const handoff = $derived(ready && requiresHandoff(ready));
@@ -69,6 +77,20 @@
       return previewTransition(model, next, transition, localDate(ready.scope.timezone), model.uid);
     } catch {
       return;
+    }
+  });
+  const applications = $derived(snapshot && draft && approved && handedOff && !applied
+    ? adaptationCommands(snapshot, draft.id, approved).filter(row => row.kind === 'publish') : []);
+  const applicationCommand = $derived(applications.find(row => row.application === application));
+  const applicationPreview = $derived.by(() => {
+    if (!snapshot || !applicationCommand || !approved) return;
+    const changed = review?.findings.find(row => row.severity === 'error');
+    if (changed) return {error: finding(changed)};
+    try {
+      const date = localDate(approved.scope.timezone);
+      return {result: previewTransition(model, snapshot, applicationCommand, date, model.uid), revision: snapshot.revision, date};
+    } catch (error) {
+      return {error: plans.errors[(error as Error).message as keyof typeof plans.errors] ?? t.invalid};
     }
   });
 
@@ -108,6 +130,7 @@
     notice = undefined;
     conflict = undefined;
     replaceId = '';
+    application = undefined;
   }
   function blank(title: string, scope?: WorkspaceRequest): AiDraft {
     return {id: model.uid(), requestId: scope?.id ?? null, title,
@@ -286,7 +309,7 @@
       const id = model.uid();
       const prefix = (key: string) => key.startsWith(source.id + ':') ? id + key.slice(source.id.length) : key;
       const next = {...source, id, title: (source.title + ' · ' + t.duplicate).slice(0, 120),
-        proposal: {...source.proposal, approved: undefined,
+        proposal: {...source.proposal, approved: undefined, appliedPlanId: undefined,
           excluded: source.proposal.excluded.map(prefix),
           edits: Object.fromEntries(Object.entries(source.proposal.edits).map(([key, value]) => [prefix(key), value]))}};
       await saveState(current, putDraft(current, next));
@@ -318,6 +341,28 @@
       if (result.code) notice = ['stale', 'online', 'pending'].includes(result.code)
         ? result.code as 'stale' | 'online' | 'pending' : 'invalid';
     });
+  }
+
+  async function applyApproved() {
+    const reviewed = applicationPreview;
+    const command = applicationCommand;
+    if (!command || !reviewed?.result || !online) return;
+    await execute(async () => {
+      const result = await connection.transition(command, reviewed.revision, reviewed.result.findings.map(row => row.key), reviewed.date);
+      await refresh();
+      if (result.code) {
+        application = undefined;
+        notice = ['stale', 'online', 'pending'].includes(result.code) ? result.code as 'stale' | 'online' | 'pending' : 'invalid';
+      }
+    });
+  }
+
+  async function chooseApplication(value: typeof application) {
+    application = value;
+    notice = undefined;
+    await tick();
+    calendarHeading?.focus({preventScroll: true});
+    calendarHeading?.scrollIntoView({block: 'start'});
   }
 
   async function copy(value: string) {
@@ -353,7 +398,7 @@
           <select aria-label={t.saved} value={selected ?? ''} disabled={busy} onchange={(event) => choose(event.currentTarget.value)}>
             <option value="">{t.newDraft}</option>
             {#each drafts as row (row.id)}
-              <option value={row.id}>{row.title} · {snapshot.plans.some(item => item.id === row.id) ? t.published
+              <option value={row.id}>{row.title} · {row.proposal.appliedPlanId !== undefined || snapshot.plans.some(item => item.id === row.id) ? camp.applied
                 : row.proposal.approved && requiresHandoff(row.proposal.approved) ? t.handoffSaved
                   : row.proposal.document || row.proposal.multipart ? t.statusDraft : t.statusRequest}</option>
             {/each}
@@ -362,7 +407,7 @@
         {#if draft}
           <button type="button" disabled={busy} onclick={() => {renaming = !renaming; renameValue = draft?.title ?? '';}}>{t.rename}</button>
           <button type="button" disabled={busy} onclick={duplicate}>{t.duplicate}</button>
-          {#if !published}
+          {#if !applied}
             <button type="button" disabled={busy} onclick={async () => {
               if (confirm(t.deletePrompt)) { await mutate(() => null); if (!drafts.some(row => row.id === selected)) choose(''); }
             }}>{t.delete}</button>
@@ -382,19 +427,63 @@
 
     {#if !draft}
       <section class="draft-card"><AiRequestForm {model} {snapshot} {lang} {initial} {busy} onPrepare={prepare} /></section>
-    {:else if published}
+    {:else if applied}
       <section class="draft-card">
-        <h2>{t.published}</h2>
-        <p>{published.title} · {published.start} – {published.end}</p>
+        <h2>{handedOff ? camp.applied : t.published}</h2>
+        {#if published}<p>{published.title} · {published.start} – {published.end}</p>{/if}
         <div class="draft-actions">
-          {#if first}<a class="studio-primary" href={occurrenceHash(first.id)}>{t.firstWorkout}</a>{/if}
+          {#if first && !handedOff}<a class="studio-primary" href={occurrenceHash(first.id)}>{t.firstWorkout}</a>{/if}
+          {#if published}<a class="button" href={'#plan:' + published.id}>{plans.heading}</a>{/if}
           <a class="button" href="#week">{t.weekView}</a>
         </div>
       </section>
     {:else if handedOff}
       <section class="draft-card">
-        <h2>{t.handoffSaved}</h2><p>{t.handoffHelp}</p>
-        <div class="draft-actions"><button type="button" disabled={busy} onclick={() => change({})}>{t.reopen}</button></div>
+        <h2>{t.handoffSaved}</h2>
+        <div class="draft-actions">
+          {#each applications as command (command.application)}
+            <button type="button" disabled={busy} aria-pressed={application === command.application}
+              onclick={() => chooseApplication(command.application)}>{command.releaseSuspensionId ? camp.revise
+                : command.application === 'revise' ? plans.keepIdentity : command.application === 'replacement' ? plans.newIdentity : camp.review}</button>
+          {/each}
+          <button type="button" disabled={busy} onclick={() => {application = undefined; void change({});}}>{t.reopen}</button>
+        </div>
+        {#if applicationPreview?.error}<p role="status">{applicationPreview.error}</p>{/if}
+        {#if applicationPreview?.result}
+          {@const result = applicationPreview.result}
+          {@const target = result.target}
+          {@const prior = snapshot.plans.find(row => row.id === (applicationCommand?.replaceId ?? target?.id))}
+          <h3 tabindex="-1" bind:this={calendarHeading}>{camp.review}</h3>
+          {#if prior && applicationCommand?.replaceId}<p>{plans.cutover} · {prior.title} → {target?.title}</p>{/if}
+          {#if target}
+            <p>{target.title} · {target.start} – {target.end}</p>
+            {#if prior && prior.id === target.id && prior.end !== target.end}<p>{plans.end} · {prior.end} → {target.end}</p>{/if}
+            {#if target.competition}
+              <p>{camp.date} · {target.competition.date} · {camp[target.competition.dateStatus]}</p>
+              {#if prior?.competition && prior.competition.date !== target.competition.date}
+                <p>{camp.pastDate} · {prior.competition.date}</p>
+              {/if}
+            {/if}
+            {#if target.phases?.length && JSON.stringify(target.phases) !== JSON.stringify(prior?.phases)}
+              {#if prior?.phases?.length}
+                <details><summary>{camp.previousPhases}</summary><ul>{#each prior.phases as phase}<li>{phase.name} · {phase.start} – {phase.end}</li>{/each}</ul></details>
+              {/if}
+              <p>{camp.revisedPhase}</p><ul>{#each target.phases as phase}<li>{phase.name} · {phase.start} – {phase.end}</li>{/each}</ul>
+            {/if}
+            {#if target.restDates?.length && JSON.stringify(target.restDates) !== JSON.stringify(prior?.restDates)}
+              <p>{camp.restDates} · {target.restDates.join(', ')}</p>
+            {/if}
+            {#if target.weeklyTargets?.length && JSON.stringify(target.weeklyTargets) !== JSON.stringify(prior?.weeklyTargets)}
+              <p>{camp.weeklyTargets}</p><ul>{#each target.weeklyTargets as row}<li>{row.weekStart} · {row.activity} × {row.count} · {plans[row.priority]}</li>{/each}</ul>
+            {/if}
+          {/if}
+          <CalendarChanges changes={result.changes} findings={result.findings} {lang} />
+          {#if applicationCommand?.releaseSuspensionId}<p>{camp.releaseHelp}</p>{/if}
+          <p>{camp.independent}</p>
+          {#if !online}<p>{t.online}</p>{/if}
+          <div class="draft-actions"><button class="studio-primary" type="button" disabled={busy || !online} onclick={applyApproved}>
+            {applicationCommand?.releaseSuspensionId ? camp.release : camp.apply}</button></div>
+        {/if}
       </section>
     {:else if request}
       <details class="draft-card" open={!draft.proposal.document && !stage}>
@@ -408,7 +497,7 @@
       </details>
     {/if}
 
-    {#if !published && !handedOff}
+    {#if !applied && !handedOff}
       <section class="draft-card">
         <h2>{t.paste}</h2>
         <form class="draft-form" onsubmit={(event) => {event.preventDefault(); void importReply();}}>
@@ -477,7 +566,7 @@
       </section>
     {/if}
 
-    {#if ready && !published && !handedOff}
+    {#if ready && !applied && !handedOff}
       <section class="draft-card">
         {#if handoff}
           <p>{t.handoffHelp}</p>
@@ -534,6 +623,8 @@
   .draft-workspace :global(summary) { cursor: pointer; overflow-wrap: anywhere; }
   .draft-workspace :global(.draft-check) { display: flex; gap: .55rem; align-items: center; min-height: 44px; overflow-wrap: anywhere; }
   .draft-workspace :global(.draft-check input) { accent-color: var(--accent); width: 1.1rem; height: 1.1rem; flex: 0 0 auto; }
+  .draft-workspace :global([aria-pressed=true]) { border-color: var(--accent); color: var(--accent); }
+  .draft-workspace :global(h3[tabindex="-1"]) { scroll-margin-top: 1rem; }
   .draft-workspace :global(details .draft-row + .draft-row) { margin-top: .4rem; }
   .draft-workspace :global(.draft-attention) { border-inline-start: .2rem solid var(--accent); }
   .draft-notice { color: var(--accent); }

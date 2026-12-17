@@ -119,7 +119,8 @@ export function reviewWorkspace(model: Planner, state: WorkspaceSnapshot, draft:
     if (!bounds || bounds.end < today) fail('pastPlan', 'plan');
     const scope: Scope = request?.scope ?? {...bounds, timezone, intent: 'standalone', occurrenceIds: [], classChoiceIds: []};
     if ((document.kind === 'create' && (!plan || document.changes !== undefined))
-      || (document.kind === 'revise' && (plan ? scope.intent !== 'remaining' || document.changes !== undefined : document.changes === undefined))) {
+      || (document.kind === 'revise' && (plan ? scope.intent !== 'remaining' || document.changes !== undefined
+        : document.changes === undefined || !!scope.competition))) {
       fail('scope', 'kind');
     }
     const currentPlan = state.plans.find(row => row.id === scope.planId);

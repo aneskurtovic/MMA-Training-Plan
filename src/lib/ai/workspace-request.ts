@@ -4,6 +4,7 @@ import { contextLabel, createRequest, type PromptChoices, type PromptSnapshot } 
 import { promptCopy } from './prompt-copy';
 import { editableWorkouts, obligationState, revisionBaseline } from '../plans/lifecycle';
 import { planReport } from '../plans/report';
+import { campHold } from '../plans/types';
 import type { Locale } from '../shell';
 import type { Profile } from '../profile/model';
 import { localDate, type Occurrence, type Planner, type Snapshot } from '../training/planner';
@@ -16,10 +17,13 @@ export function availableTargets(model: Planner, state: WorkspaceSnapshot, today
   const logged = new Set([...state.logs.map(row => row.sessionId), ...state.progress.map(row => row.id),
     ...state.occurrences.flatMap(row => row.replacement && 'occurrenceId' in row.replacement ? [row.replacement.occurrenceId] : [])]);
   const independent = state.occurrences.filter(row => !row.planId && !row.commitmentId && !row.projected
-    && row.status === 'planned' && !row.replacement && row.planned.placement.date >= today && !logged.has(row.id));
+    && !row.legacy && row.planned.activity !== 'club' && row.status === 'planned' && !row.replacement
+    && row.planned.placement.date >= today && !logged.has(row.id));
   return [...independent, ...state.plans.filter(plan => plan.status === 'active' || plan.status === 'upcoming').flatMap(plan =>
-    editableWorkouts(model, state, plan, today).filter(row => obligationState(model, state, row) === 'eligible'
-      || plan.status === 'upcoming'))];
+    editableWorkouts(model, state, plan, today).filter(row => {
+      const availability = obligationState(model, state, row);
+      return !campHold(plan) && (availability === 'eligible' || (plan.status === 'upcoming' && availability === 'queued'));
+    }))];
 }
 
 export function prepareRequest(model: Planner, state: WorkspaceSnapshot, input: {
@@ -40,12 +44,14 @@ export function prepareRequest(model: Planner, state: WorkspaceSnapshot, input: 
   if (input.intent === 'week') {
     start = model.shift(model.monday(today), 7);
     end = model.shift(start, 6);
-    planId = state.plans.find(row => row.status !== 'archived' && row.start <= end && row.end >= start)?.id ?? '';
+    planId = state.plans.find(row => row.status !== 'archived' && !campHold(row) && row.start <= end && row.end >= start)?.id ?? '';
   }
   const plan = state.plans.find(row => row.id === planId);
+  const postponed = input.intent === 'remaining' && plan?.competition && campHold(plan);
   if ((input.intent === 'continue' && plan?.status !== 'archived')
-    || (input.intent === 'remaining' && (!plan || plan.status !== 'active' || start < plan.start || start > plan.end))
-    || (input.intent === 'competition' && (!input.competition?.discipline.trim()
+    || (input.intent === 'remaining' && (!plan || (plan.status !== 'active' && !(postponed && plan.status === 'upcoming'))
+      || (plan.status === 'active' && start < plan.start) || (!postponed && start > plan.end)))
+    || ((input.intent === 'competition' || postponed) && (!input.competition?.discipline.trim()
       || !model.isDate(input.competition.date) || input.competition.date < start || input.competition.date > end))
     || !model.isDate(start) || !model.isDate(end) || start < today || end < start
     || end > model.shift(start, maxDays - 1) || end > '9999-12-29') throw new Error('invalidScope');
@@ -76,6 +82,7 @@ export function prepareRequest(model: Planner, state: WorkspaceSnapshot, input: 
   return {...row, kind: 'workspace', scope, targets, options, openDuration: input.openDuration,
     ...(plan && (input.intent === 'continue' || input.intent === 'remaining') ? {source: {
       title: plan.title, goal: plan.goal, start: plan.start, end: plan.end,
+      ...(postponed ? { competition: plan.competition } : {}),
       phases: plan.phases, weeks: plan.weeks?.filter(week => input.intent === 'continue' || week.end >= start),
     }} : {}),
     brief: input.brief.trim(), ...(history ? {history} : {})};
@@ -96,7 +103,9 @@ export function workspacePrompt(request: WorkspaceRequest) {
   const operation = request.targets.length && scope.intent !== 'week'
     ? {op: 'replace', target: request.targets[0].alias, ...workout}
     : {op: 'add', key: 'mobility-a', ...workout, priority: 'optional'};
-  const example = kind === 'create' ? {...envelope, plan: {...sample, ...(scope.competition ? {competition: scope.competition} : {})}}
+  const campRevision = scope.intent === 'remaining' && scope.competition;
+  const example = kind === 'create' || campRevision
+    ? {...envelope, plan: {...sample, ...(scope.competition ? {competition: scope.competition} : {})}}
     : {...envelope, changes: [operation]};
   const describe = ({alias, planned, priority}: WorkspaceRequest['targets'][number], full: boolean) => ({
     alias, title: full ? planned.title : undefined, category: planned.category, placement: planned.placement,
@@ -114,7 +123,11 @@ export function workspacePrompt(request: WorkspaceRequest) {
   const task = {
     create: bs ? 'Napravi cjelovit program treninga.' : 'Create a complete training program.',
     competition: bs ? 'Predloži pripreme u fazama do navedenog takmičenja. Zadrži status procjene datuma.' : 'Propose a phased camp up to the event. Preserve the supplied date status.',
-    remaining: bs ? 'Revidiraj dozvoljeni ostatak programa. Pošalji changes za pojedinačne izmjene ili plan za strukturni prijedlog.' : 'Revise the authorized remainder. Use changes for individual operations or plan for a structural proposal.',
+    remaining: campRevision
+      ? bs ? 'Predloži izmijenjene faze i treninge za odgođene pripreme. Koristi plan i novi datum takmičenja.'
+        : 'Propose revised phases and workouts for the postponed camp. Use plan and the supplied new competition date.'
+      : bs ? 'Revidiraj dozvoljeni ostatak programa. Pošalji changes za pojedinačne izmjene ili plan za strukturni prijedlog.'
+        : 'Revise the authorized remainder. Use changes for individual operations or plan for a structural proposal.',
     week: bs ? 'Predloži treninge za sljedeću sedmicu i računaj postojeće termine.' : 'Plan next week around existing sessions and class choices.',
     continue: bs ? 'Napravi novi blok s novim datumima na osnovu prethodnog programa.' : 'Design a fresh block with new dates based on the previous program.',
     replace: bs ? 'Zamijeni samo navedeni trening. Potvrdi raspoloživo vrijeme i opremu.' : 'Replace only the supplied workout. Confirm available time and equipment.',
@@ -131,7 +144,7 @@ export function workspacePrompt(request: WorkspaceRequest) {
     : (bs ? 'Koristi kategorije ' : 'Use categories ') + Object.keys(exchangeCategories).join(', ') + '.';
   const changeRules = scope.intent === 'replace'
     ? (bs ? 'Dozvoljen je samo jedan replace s datim target i datumom. Prioritet se nasljeđuje.' : 'Return one replace with the supplied target alias and original date. Priority is inherited.')
-    : kind === 'revise' ? (bs
+    : kind === 'revise' && !campRevision ? (bs
       ? 'changes koristi replace s target, add s jedinstvenim key i priority ili selectClass s option, date i priority. U preostalom periodu remove traži eksplicitni target. Izostavljeni treninzi ostaju. Samo dozvoljeni datumi i oznake.'
       : 'Use changes with replace and target, add with a unique key and priority, or selectClass with option, date and priority. For remaining training, remove requires an explicit target. Omitted sessions stay. Use only authorized dates and aliases.') : '';
   const extras = bs

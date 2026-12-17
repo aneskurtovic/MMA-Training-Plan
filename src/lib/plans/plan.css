@@ -17,8 +17,7 @@
 .plan-check { display: flex; align-items: center; min-height: 44px; gap: .6rem; }
 .plan-check input { flex: 0 0 auto; width: 1.15rem; height: 1.15rem; }
 .plan-message { padding: .7rem; border-inline-start: 3px solid var(--accent); background: var(--surface); }
-.plan-shell .plan-change-list { padding: 0; display: grid; gap: .55rem; list-style: none; }
-.plan-change-list li { display: grid; gap: .2rem; padding: .65rem; border: 1px solid var(--border); border-radius: 8px; }
+.plan-shell ul.calendar-changes { padding: 0; }
 .plan-shell summary + dl { display: grid; gap: .4rem; margin-block-end: .65rem; }
 .plan-shell dt { font-weight: 650; }
 @media (max-width: 420px) {

@@ -5,7 +5,8 @@
   import { displayDate, type Occurrence, type Planner, type Snapshot } from '../training/planner';
   import { templatePrescription } from '../training/workout';
   import { planCopy } from './copy';
-  import type { DraftWorkout, ManualProposal } from './types';
+  import { campCopy } from './camp-copy';
+  import type { Competition, DraftWorkout, ManualProposal } from './types';
   import WorkoutFields from './WorkoutFields.svelte';
 
   let { model, lang, snapshot, proposal, today, update, saveTemplate, review, discard }: {
@@ -15,6 +16,7 @@
     review: (replaceId?: string) => void; discard: () => void;
   } = $props();
   const t = $derived(planCopy[lang]);
+  const camp = $derived(campCopy[lang]);
   const date = (value: string) => displayDate(value, lang);
   let selectedWeek = $state('');
   let workout = $state.raw<DraftWorkout | 'new'>();
@@ -23,6 +25,8 @@
   let copyOpen = $state(false);
   let copies = $state.raw<{ rows: DraftWorkout[]; classes: Occurrence[]; skipped: number; week: string }>();
   let message = $state('');
+  let addCamp = $state(false);
+  let statusOverride = $state<Competition['dateStatus']>();
   const week = $derived(selectedWeek || model.monday(proposal.start < today && today <= proposal.end ? today : proposal.start));
   const sunday = $derived(model.shift(week, 6));
   const defaultDate = $derived([week, today, proposal.start].sort().at(-1)!);
@@ -57,12 +61,29 @@
       message = t.errors.phases;
       return;
     }
+    let competition = proposal.competition;
+    if (competition || addCamp) {
+      const date = formText(form, 'competitionDate');
+      const discipline = formText(form, 'discipline');
+      const dateStatus = formText(form, 'dateStatus') as Competition['dateStatus'];
+      if (!discipline || !model.isDate(date) || !model.inRange(date, start, end)
+        || (date < today && date !== competition?.date)) {
+        message = camp.dateError;
+        return;
+      }
+      const oldDate = competition?.date;
+      competition = { ...competition, date, discipline, dateStatus };
+      if (date !== oldDate) delete competition.weighInDate;
+    }
     const handbook = Object.fromEntries(guideFields.map(key => [key, key === 'equipment'
       ? formText(form, key).split('\n').map(row => row.trim()).filter(Boolean).slice(0, 40)
       : formText(form, key)])) as Handbook;
     selectedWeek = '';
     message = '';
-    void update({ ...proposal, title, start, end, goal: formText(form, 'goal'), handbook });
+    void update({ ...proposal, title, start, end, goal: formText(form, 'goal'), handbook, competition,
+      restDates: proposal.restDates?.filter(day => model.inRange(day, start, end)),
+      weeklyTargets: proposal.weeklyTargets?.filter(row => row.weekStart <= end && model.shift(row.weekStart, 6) >= start) })
+      .then(saved => { if (saved) statusOverride = undefined; });
   }
 
   function addPhase(event: SubmitEvent) {
@@ -152,6 +173,20 @@
         <label>{t.start}<input type="date" name="start" value={proposal.start} required /></label>
         <label>{t.end}<input type="date" name="end" value={proposal.end} required /></label>
       </div>
+      {#if !proposal.competition}
+        <label class="plan-check"><input type="checkbox" bind:checked={addCamp} /> {camp.camp}</label>
+      {/if}
+      {#if proposal.competition || addCamp}
+        <div class="plan-fields">
+          <label>{camp.discipline}<input name="discipline" required maxlength="120" value={proposal.competition?.discipline ?? ''} /></label>
+          <label>{camp.date}<input name="competitionDate" type="date" required value={proposal.competition?.date ?? ''}
+            oninput={event => {statusOverride = event.currentTarget.value === proposal.competition?.date ? undefined : 'estimated';}} /></label>
+          <label>{camp.dateStatus}<select name="dateStatus" value={statusOverride ?? proposal.competition?.dateStatus ?? 'estimated'}
+            onchange={event => {statusOverride = event.currentTarget.value as Competition['dateStatus'];}}>
+            <option value="estimated">{camp.estimated}</option><option value="confirmed">{camp.confirmed}</option>
+          </select></label>
+        </div>
+      {/if}
       <details>
         <summary>{t.handbook}</summary>
         <div class="plan-stack">
