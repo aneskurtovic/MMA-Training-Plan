@@ -73,7 +73,7 @@
     }}>
       <option value="">{messages.choose}</option>
       {#if profile.experience && !experienceOptions.some(value => value === profile.experience)}
-        <option value={profile.experience}>{profile.experience}</option>
+        <option value={profile.experience}>{profile.experience === 'intermediate' ? messages.intermediate : profile.experience}</option>
       {/if}
       {#each experienceOptions as experience}
         <option value={experience}>{messages[experience]}</option>

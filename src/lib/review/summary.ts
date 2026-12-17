@@ -1,5 +1,6 @@
 import type { Log, Occurrence, Outcome, Planner, Snapshot } from '../training/planner';
 import { coversPausedWeek, obligationState } from '../plans/lifecycle';
+import { campHold, planRestOn } from '../plans/types';
 
 const scores: Record<Outcome, number> = {
   completed: 1, partial: 0.5, 'stopped-early': 0.5, skipped: 0, missed: 0,
@@ -78,5 +79,9 @@ export function isEmptyWeek(model: Planner, state: Snapshot, start: string) {
     && obligationState(model, state, row) !== 'withdrawn'
     && model.inRange(row.planned.placement.date, start, end))
     && !state.restDays.some(day => model.inRange(day.id, start, end))
+    && !model.range(start, end).some(date => planRestOn(state.plans, date))
+    && !state.plans.some(plan => plan.status !== 'archived' && !campHold(plan)
+      && (plan.weeklyTargets?.some(target => target.weekStart === start && target.count > 0)
+        || plan.status === 'upcoming' && plan.restDates?.some(date => model.inRange(date, start, end))))
     && !state.logs.some(log => model.inRange(log.date, start, end));
 }

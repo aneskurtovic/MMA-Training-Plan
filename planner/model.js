@@ -49,6 +49,7 @@ export function newState(account = false) {
 
 const guestStore = 'sylar-mma';
 let storageName = guestStore;
+const deletedStores = new Set();
 let connection;
 
 export function useAccountStorage(id) {
@@ -72,7 +73,23 @@ function openDatabase(name) {
   });
 }
 
+export async function purgeAccountStorage(id) {
+  const name = guestStore + ':' + id;
+  deletedStores.add(name);
+  if (storageName === name) {
+    await connection?.then(db => db.close()).catch(() => {});
+    connection = undefined;
+  }
+  return new Promise((resolve, reject) => {
+    const request = indexedDB.deleteDatabase(name);
+    request.onsuccess = () => resolve();
+    request.onerror = () => reject(request.error);
+    request.onblocked = () => reject(new Error('Account storage is open in another tab'));
+  });
+}
+
 function database(accountId) {
+  if (deletedStores.has(storageName)) throw new Error('accountDeleted');
   if (accountId !== undefined && storageName !== guestStore + ':' + accountId) throw new Error('accountChanged');
   connection ??= openDatabase(storageName).then(db => {
     db.onversionchange = () => {

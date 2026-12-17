@@ -1,9 +1,10 @@
 const prefix = 'sylar-mma-';
-const cacheName = prefix + 'v2';
+const cacheName = prefix + 'v3';
 const root = self.registration.scope;
 const shell = [
   'index.html', 'camp.html', 'planner/app.js', 'planner/model.js', 'planner/style.css',
   'planner/strings.js', 'planner/catalog.js', 'planner/illustrations.js', 'planner/timer.js',
+  'planner/serialization.js', 'planner/reconcile.js',
   'PLAN-EXCHANGE.md', 'overview.md', 'bos/overview.md',
 ].map(path => new URL(path, root).href);
 

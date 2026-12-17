@@ -9,13 +9,15 @@
   import { numberInRange, optionalNumber } from '../training/workout';
   import { reviewCopy } from './copy';
   import { isEmptyWeek, logOutcome, weeklySummary } from './summary';
+  import {planningReminderTime, reminderSettingsKey, timeInZone} from './reminder-time';
 
   type Correction = { log?: Log; item?: Occurrence };
-  let { model, lang, weekStart }: { model: Planner; lang: Locale; weekStart?: string } = $props();
+  let { model, lang, account, weekStart }: { model: Planner; lang: Locale; account: string; weekStart?: string } = $props();
   const t = $derived(reviewCopy[lang]);
   const labels = $derived(trainingCopy[lang]);
   let snapshot = $state.raw<Snapshot>();
   let clock = $state(new Date());
+  let plannedReminderTime = $state('00:00');
   let editing = $state.raw<Correction>();
   let editor = $state<HTMLElement>();
   let busy = $state(false);
@@ -28,7 +30,8 @@
   const start = $derived(weekStart ?? model.shift(currentWeek, -7));
   const summary = $derived(snapshot ? weeklySummary(model, snapshot, start, today) : undefined);
   const nextWeek = $derived(model.shift(currentWeek, 7));
-  const reminder = $derived(snapshot && start === currentWeek && snapshot.weekReminder
+  const reminder = $derived(snapshot && (!weekStart || start === currentWeek) && snapshot.weekReminder
+    && timeInZone(clock, timezone) >= plannedReminderTime
     && snapshot.dismissedWeekReminder !== nextWeek && isEmptyWeek(model, snapshot, nextWeek));
   const checkIn = $derived(snapshot?.weekCheckIns.find(row => row.id === start));
   const adjustable = $derived(snapshot?.plans.find(row => row.status === 'active' && row.end >= today));
@@ -47,6 +50,13 @@
 
   onMount(() => {
     const wake = () => { clock = new Date(); void refresh(); };
+    const updateReminderTime = () => { plannedReminderTime = planningReminderTime(account); };
+    const storageChanged = (event: StorageEvent) => {
+      if (event.key === reminderSettingsKey(account)) updateReminderTime();
+    };
+    updateReminderTime();
+    window.addEventListener('sylar:reminders-change', updateReminderTime);
+    window.addEventListener('storage', storageChanged);
     const events = ['focus', 'sylar:local-change', 'sylar:cloud-change'];
     let timer: number;
     function nextMinute() {
@@ -58,6 +68,8 @@
     for (const event of events) window.addEventListener(event, wake);
     return () => {
       window.clearTimeout(timer);
+      window.removeEventListener('sylar:reminders-change', updateReminderTime);
+      window.removeEventListener('storage', storageChanged);
       for (const event of events) window.removeEventListener(event, wake);
     };
   });
@@ -201,6 +213,18 @@
   }
 </script>
 
+{#snippet planningNotice()}
+  {#if reminder}
+    <div class="review-notice">
+      <strong>{t.empty}</strong>
+      <div class="review-actions">
+        <a href={'#week:' + nextWeek}>{t.openWeek}</a>
+        <button type="button" onclick={() => commit(state => { state.dismissedWeekReminder = nextWeek; })} disabled={busy}>{t.dismiss}</button>
+      </div>
+    </div>
+  {/if}
+{/snippet}
+
 {#if !weekStart}
   {#if summary?.misses.length}
     <div class="review-notice">
@@ -208,6 +232,7 @@
       <a href={'#week:' + start}>{t.lastWeek}</a>
     </div>
   {/if}
+  {@render planningNotice()}
 {:else if !summary}
   {#if loadFailed}
     <div class="review-notice" role="alert">{t.failed} <button type="button" onclick={refresh}>{t.retry}</button></div>
@@ -366,15 +391,7 @@
       </div>
     </details>
 
-    {#if reminder}
-      <div class="review-notice">
-        <strong>{t.empty}</strong>
-        <div class="review-actions">
-          <a href={'#week:' + nextWeek}>{t.openWeek}</a>
-          <button type="button" onclick={() => commit(state => { state.dismissedWeekReminder = nextWeek; })} disabled={busy}>{t.dismiss}</button>
-        </div>
-      </div>
-    {/if}
+    {@render planningNotice()}
   </section>
 {/if}
 

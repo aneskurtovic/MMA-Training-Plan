@@ -4,10 +4,13 @@
   import {copy, destinations, featureFor, icons, type Feature, type Locale} from '../lib/shell';
   import ProfileFeature from '../lib/profile/ProfileFeature.svelte';
   import SyncReview, {type SyncConflict} from '../lib/SyncReview.svelte';
-  import {offlineDeviceKey, rememberedUser, rememberUser} from '../lib/offline-device';
+  import {offlineDeviceKey, rememberedUser, rememberUser, forgetRememberedAccount, recordAccountStatus, recoverDeletedAccounts, statusPrefix} from '../lib/offline-device';
+  import InstallControl from '../lib/InstallControl.svelte';
   import Today from '../lib/training/Today.svelte';
   import Week from '../lib/calendar/Week.svelte';
   import WeeklyReview from '../lib/review/WeeklyReview.svelte';
+  import TrainingReminders from '../lib/review/TrainingReminders.svelte';
+  import {reminderSettingsKey} from '../lib/review/reminder-time';
   import AiDestination from '../lib/ai/AiDestination.svelte';
   import PlanLibrary from '../lib/plans/PlanLibrary.svelte';
   import { campHold } from '../lib/plans/types';
@@ -34,6 +37,12 @@
   let busy = $state(false);
   let failure = $state(false);
   let authInterrupted = $state(false);
+  let recovery = $state(false);
+  let deleted = $state(false);
+  let deletion = $state<'closed' | 'start' | 'review' | 'retry'>('closed');
+  let deletionReady = $state(false);
+  let deletionHeading = $state<HTMLElement>();
+  let usageView: string;
   let active = false;
   let sync = $state.raw<Sync>();
   let model = $state.raw<typeof import('../../planner/model.js')>();
@@ -42,6 +51,19 @@
   const feature = $derived(featureFor(hash));
   const legacyVisible = $derived(hash === '#periods' || hash === '#library' || hash === '#locations' || hash === '#data');
   const profileVisible = $derived(feature === 'profile' && !legacyVisible);
+
+  $effect(() => {
+    if (accountState !== 'ready') return;
+    const view = user ? feature : 'landing';
+    if (usageView === view) return;
+    usageView = view;
+    if (view === 'landing' || view === 'ai' || view === 'plan') {
+      void fetch('/api/usage', {
+        method: 'POST', credentials: 'omit', referrerPolicy: 'no-referrer', keepalive: true,
+        body: view === 'landing' ? 'landing' : 'planning_open',
+      }).catch(() => {});
+    }
+  });
 
   function setDevice(account: User | null) {
     rememberUser(account);
@@ -60,6 +82,25 @@
     } catch {
       // The current page can still change language without local storage.
     }
+  }
+
+  async function purgeLocal(id: string) {
+    if (user?.id === id) sync?.stop();
+    forgetRememberedAccount(id);
+    const url = '/planner/model.js';
+    const storage: typeof import('../../planner/model.js') = model ?? await import(/* @vite-ignore */ url);
+    try { localStorage.removeItem(reminderSettingsKey(id)); } catch {}
+    try { sessionStorage.removeItem('sylar-week'); } catch {}
+    await storage.purgeAccountStorage(id);
+    try { localStorage.removeItem(statusPrefix + id); } catch {}
+  }
+
+  async function sessionEnded(id: string) {
+    forgetDevice();
+    user = null;
+    accountState = 'loading';
+    const removed = await recoverDeletedAccounts(purgeLocal, id);
+    window.location.replace(removed.length ? '/?deleted=1' : '/?signin=recover' + window.location.hash);
   }
 
   async function mountPlanner(account: User) {
@@ -91,8 +132,7 @@
           }
         }
         if (status === 'signed-out') {
-          forgetDevice();
-          window.location.reload();
+          void sessionEnded(account.id);
         }
       });
       sync = accountConnection;
@@ -120,7 +160,12 @@
       if (!active) return;
       account = result.user;
       googleReady = result.googleReady;
-      if (rememberedUser()?.id !== account?.id) forgetDevice();
+      deletionReady = Boolean(result.deletionReady);
+      if (account && result.statusKey) recordAccountStatus(account.id, result.statusKey);
+      void recoverDeletedAccounts(purgeLocal).then(removed => {
+        if (removed.length && !account && active) deleted = true;
+      });
+      if (!account || rememberedUser()?.id !== account.id) forgetDevice();
       remembered = rememberedUser()?.id === account?.id && Boolean(account);
     } catch (error) {
       if (!active) return;
@@ -165,7 +210,12 @@
     const updateRoute = () => { hash = window.location.hash; };
     updateRoute();
     window.addEventListener('hashchange', updateRoute);
-    authInterrupted = new URL(window.location.href).searchParams.has('signin');
+    const query = new URL(window.location.href).searchParams;
+    recovery = query.get('signin') === 'recover';
+    authInterrupted = query.get('signin') === 'retry';
+    deleted = query.has('deleted');
+    if (query.get('delete') === 'review') deletion = 'review';
+    if (query.get('delete') === 'retry') deletion = 'retry';
 
     const lockIfUntrusted = () => {
       if (user && !navigator.onLine && rememberedUser()?.id !== user.id) {
@@ -181,6 +231,11 @@
       }
     };
     const deviceChanged = (event: StorageEvent) => {
+      if (user && event.key === statusPrefix + user.id && event.newValue === null) {
+        sync?.stop();
+        window.location.replace('/?deleted=1');
+        return;
+      }
       if (event.key !== offlineDeviceKey) return;
       remembered = Boolean(user && rememberedUser()?.id === user.id);
       lockIfUntrusted();
@@ -213,21 +268,23 @@
     }
   }
 
-  function signIn() {
-    authInterrupted = false;
-    void action(async () => {
-      const root = new URL('/', window.location.origin);
-      const callback = new URL(root);
-      callback.hash = window.location.hash;
-      root.searchParams.set('signin', 'retry');
-      const result = await auth.signIn.social({
-        provider: 'google', callbackURL: callback.href, errorCallbackURL: root.href,
-      });
-      if (result.error) throw result.error;
+  async function googleSignIn() {
+    const root = new URL('/', window.location.origin);
+    const callback = new URL(root);
+    callback.hash = window.location.hash;
+    root.searchParams.set('signin', 'retry');
+    const result = await auth.signIn.social({
+      provider: 'google', requestSignUp: true, callbackURL: callback.href, errorCallbackURL: root.href,
     });
+    if (result.error) throw result.error;
   }
 
-  function signOut() {
+  function signIn() {
+    authInterrupted = false;
+    void action(googleSignIn);
+  }
+
+  function signOut(switchAccount = false) {
     void action(async () => {
       let pending = true;
       try {
@@ -244,7 +301,61 @@
       if (result.error) throw result.error;
       sync?.stop();
       forgetDevice();
-      window.location.reload();
+      if (switchAccount) {
+        user = null;
+        try {
+          await googleSignIn();
+        } catch {
+          window.location.replace('/?signin=retry');
+        }
+      } else window.location.replace('/');
+    });
+  }
+
+  $effect(() => {
+    if (deletion === 'review' && deletionHeading) deletionHeading.focus();
+  });
+
+  function verifyDeletion() {
+    void action(async () => {
+      const response = await fetch('/api/account/reauth', {
+        method: 'POST', headers: {'x-sylar-account': user!.id}, cache: 'no-store',
+      });
+      if (!response.ok) throw new Error('Google verification unavailable');
+      const result = await response.json();
+      window.location.assign(result.url);
+    });
+  }
+
+  function cancelDeletion() {
+    void action(async () => {
+      if (deletionReady) {
+        const response = await fetch('/api/account/reauth', {method: 'DELETE'});
+        if (!response.ok) throw new Error('Could not cancel verification');
+      }
+      deletionReady = false;
+      deletion = 'closed';
+      history.replaceState(null, '', '/#profile');
+    });
+  }
+
+  function deleteAccount() {
+    if (!user || !deletionReady || deletion !== 'review') return;
+    const id = user.id;
+    void action(async () => {
+      const response = await fetch('/api/account', {method: 'DELETE', headers: {'x-sylar-account': id}});
+      if (!response.ok) {
+        if (response.status === 403) {
+          deletion = 'retry';
+          deletionReady = false;
+          return;
+        }
+        throw new Error('Deletion unavailable');
+      }
+      sync?.stop();
+      user = null;
+      await purgeLocal(id).catch(() => {});
+      window.location.replace('/?deleted=1');
     });
   }
 
@@ -263,6 +374,9 @@
   <meta name="description" content={messages.description} />
   <meta name="theme-color" content="#0b0b0b" />
   <link rel="stylesheet" href="/planner/style.css" />
+  <link rel="manifest" href="/pwa/manifest.webmanifest" />
+  <link rel="icon" type="image/png" href="/pwa/icon-192.png" />
+  <link rel="apple-touch-icon" href="/pwa/icon-192.png" />
 </svelte:head>
 
 {#snippet brand()}
@@ -305,6 +419,8 @@
             </svg>
             {messages.signIn}
           </button>
+          {#if recovery}<p role="status">{messages.recovery}</p>{/if}
+          {#if deleted}<p role="status">{messages.deleted}</p>{/if}
           {#if accountState === 'loading'}
             <p role="status">{messages.loading}</p>
           {:else if accountState === 'failed'}
@@ -315,6 +431,7 @@
           {:else if authInterrupted || failure}
             <p role="alert">{messages.signInFailed}</p>
           {/if}
+          <InstallControl lang={locale} />
         </div>
       </section>
       <div class="studio-landing-art" aria-hidden="true">
@@ -369,6 +486,9 @@
         <SyncReview items={conflicts} lang={locale} busy={busy || syncState === 'offline' || syncState === 'syncing'}
           resolve={(item, local) => action(() => sync!.resolve(item, local))} />
         {#if model && plannerState === 'ready'}
+          {#if profileReady && feature === 'today' && !hash.startsWith('#today:')}
+            <TrainingReminders {model} lang={locale} account={user.id} settings={false} />
+          {/if}
           <div data-sylar-feature={profileVisible || feature === 'weight' ? feature : undefined}>
             <ProfileFeature {model} lang={locale}
               feature={profileVisible ? 'profile' : feature === 'weight' ? 'weight' : undefined}
@@ -376,13 +496,13 @@
           </div>
           {#if profileReady}
             <section data-sylar-feature="today" hidden={feature !== 'today'}>
-              {#if feature === 'today' && !hash.startsWith('#today:')}<WeeklyReview {model} lang={locale} />{/if}
+              {#if feature === 'today' && !hash.startsWith('#today:')}<WeeklyReview {model} lang={locale} account={user!.id} />{/if}
               <Today {model} lang={locale} />
             </section>
             <section data-sylar-feature="week" hidden={feature !== 'week'}>
               <Week {model} lang={locale}>
                 {#snippet review(weekStart)}
-                  {#key weekStart}{#if model}<WeeklyReview {model} lang={locale} {weekStart} />{/if}{/key}
+                  {#key weekStart}{#if model}<WeeklyReview {model} lang={locale} account={user!.id} {weekStart} />{/if}{/key}
                 {/snippet}
               </Week>
             </section>
@@ -404,7 +524,8 @@
               {#if canCopy}
                 <button type="button" disabled={busy} onclick={() => window.confirm(messages.confirmGuest) && action(() => sync!.copyGuest())}>{messages.copyGuest}</button>
               {/if}
-              <button type="button" disabled={busy} onclick={signOut}>{messages.signOut}</button>
+              <button type="button" disabled={busy} onclick={() => signOut()}>{messages.signOut}</button>
+              {#if googleReady}<button type="button" disabled={busy} onclick={() => signOut(true)}>{messages.switchAccount}</button>{/if}
             </div>
             <label class="studio-device-option">
               <input type="checkbox" checked={remembered} disabled={busy || (!remembered && (!trustReady || (syncState !== 'synced' && syncState !== 'conflict')))}
@@ -416,7 +537,30 @@
             </label>
             <p>{messages.rememberHelp}</p>
             {@render language()}
+            <InstallControl lang={locale} />
+            {#if deletion === 'closed'}
+              <button type="button" class="studio-delete" disabled={busy || !googleReady} onclick={() => { deletion = 'start'; }}>{messages.deleteAccount}</button>
+            {:else}
+              <section class="studio-delete-review" aria-labelledby="delete-heading">
+                <h3 id="delete-heading" bind:this={deletionHeading} tabindex="-1">{messages.deleteAccount}</h3>
+                <p>{messages.deleteDetails}</p>
+                {#if deletion === 'retry' || (deletion === 'review' && !deletionReady)}
+                  <p role="alert">{messages.verifyAgain}</p>
+                {/if}
+                <div class="studio-account-actions">
+                  {#if deletion === 'review' && deletionReady}
+                    <button class="studio-delete" type="button" disabled={busy} onclick={deleteAccount}>{messages.permanentDelete}</button>
+                  {:else}
+                    <button type="button" disabled={busy || !googleReady} onclick={verifyDeletion}>{messages.verifyGoogle}</button>
+                  {/if}
+                  <button type="button" disabled={busy} onclick={cancelDeletion}>{messages.cancel}</button>
+                </div>
+              </section>
+            {/if}
           </div>
+          {#if profileVisible && model && profileReady}
+            <TrainingReminders {model} lang={locale} account={user.id} settings />
+          {/if}
           <details class="studio-card">
             <summary>{messages.plannerTools}</summary>
             <nav id="navigation" aria-label={messages.plannerTools}></nav>

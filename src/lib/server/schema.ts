@@ -1,4 +1,4 @@
-import {index, integer, jsonb, pgTable, primaryKey, text, timestamp, boolean, uniqueIndex} from 'drizzle-orm/pg-core';
+import {date, index, integer, jsonb, pgTable, primaryKey, text, timestamp, boolean, uniqueIndex} from 'drizzle-orm/pg-core';
 
 export const user = pgTable('user', {
   id: text().primaryKey(),
@@ -61,3 +61,14 @@ export const plannerWrite = pgTable('planner_write', {
   writeId: text('write_id').notNull(),
   revision: integer().notNull(),
 }, table => [primaryKey({columns: [table.userId, table.writeId]})]);
+
+// Opaque account-status key, with no Google identity or planner data.
+export const deletedAccount = pgTable('deleted_account', {
+  statusKey: text('status_key').primaryKey(),
+});
+
+export const usageCount = pgTable('usage_count', {
+  day: date().notNull(),
+  action: text().notNull(),
+  count: integer().notNull(),
+}, table => [primaryKey({columns: [table.day, table.action]})]);
