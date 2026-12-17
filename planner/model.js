@@ -1,5 +1,6 @@
 import {exercises} from './catalog.js';
 import {orderedJSON} from './serialization.js';
+import {reconcile, resolveConflict, sameConflict} from './reconcile.js';
 
 export const activities = ['club', 'strength', 'conditioning', 'recovery', 'other'];
 export const equipment = ['barbell', 'dumbbells', 'kettlebell', 'band', 'box', 'bench', 'ball', 'pullup', 'rope', 'bag', 'bike', 'rower', 'other'];
@@ -173,91 +174,80 @@ export async function commit(next, expectedRevision, accountId) {
     const data = db.name === guestStore ? backupData(next) : validatePlannerData(next);
     const updated = {...data, revision: expectedRevision + 1};
     if (db.name !== guestStore) {
-      updated.sync = {base: current.sync?.base ?? 0, writeId: uid()};
+      updated.sync = {...current.sync, base: current.sync?.base ?? 0, writeId: uid()};
     }
     return updated;
   });
 }
 
-export async function acceptRemote(expectedRevision, serverRevision, state, replaceLocal = false, accountId) {
-  const db = await database(accountId);
-  if (db.name === guestStore) throw new Error('invalidBackup');
-  const data = upgradePlannerData(state);
-  return writeState(db, current => {
-    if (current.revision !== expectedRevision || (!replaceLocal && current.sync?.writeId)) return;
-    return {...data, revision: current.revision + 1, sync: {base: serverRevision}};
+const cloudData = state => state ? upgradePlannerData(state) : backupData(newState(true));
+
+export async function acceptRemote(expectedRevision, serverRevision, state, accountId) {
+  return writeState(await database(accountId), current => {
+    if (current.revision !== expectedRevision || current.sync?.writeId) return;
+    const data = cloudData(state);
+    const review = reconcile(data, data, data, validatePlannerData, current.sync?.conflicts);
+    return {...data, revision: current.revision + 1, sync: {base: serverRevision, snapshot: data, conflicts: review.conflicts}};
   });
 }
 
-// The approval response covers exactly one cloud revision. Rebase a local edit made while
-// that request was in flight by adding only the server's plan and new bookings.
-export async function acceptPlanApproval(base, serverRevision, state, planId, accountId) {
-  const data = validatePlannerData(state);
-  const plan = data.plans.find(item => item.id === planId && item.approvedRevision === serverRevision);
-  if (serverRevision !== base + 1 || !plan) return;
+export async function stageSync(expectedRevision, accountId) {
   return writeState(await database(accountId), current => {
-    if (current.sync?.base !== base) return;
-    let next = data;
-    const pending = current.sync.writeId;
-    if (pending) {
-      const archived = new Map(data.plans.filter(item => item.status === 'archived').map(item => [item.id, item]));
-      const plans = current.plans.map(item => item.status === 'active' && archived.has(item.id)
-        ? {...item, status: 'archived', ended: archived.get(item.id).ended} : item);
-      const saved = new Set(current.occurrences.map(item => item.id));
-      const classes = new Set(plan.classOccurrenceIds ?? []);
-      next = validatePlannerData({...current, plans: [...plans, plan],
-        occurrences: [...current.occurrences, ...data.occurrences.filter(item =>
-          item.planId === planId || (classes.has(item.id) && !saved.has(item.id)))]});
-    }
-    return {...next, revision: current.revision + 1,
-      sync: {base: serverRevision, ...(pending ? {writeId: uid()} : {})}};
+    if (current.sync?.flight) return current;
+    if (current.revision !== expectedRevision || !current.sync?.writeId) return;
+    const {base, writeId} = current.sync;
+    const flight = {revision: base, writeId, state: backupData(current)};
+    return {...current, sync: {...current.sync, flight}};
+  });
+}
+
+export async function rebaseSync(flight, serverRevision, state, accountId) {
+  return writeState(await database(accountId), current => {
+    if (current.sync?.flight?.writeId !== flight.writeId) return;
+    const remote = cloudData(state);
+    const base = current.sync.snapshot ?? (flight.revision === 0 ? cloudData(null) : undefined);
+    const {state: data, conflicts, pending} = reconcile(base, backupData(current), remote,
+      validatePlannerData, current.sync.conflicts);
+    return {...data, revision: current.revision + 1, sync: {
+      base: serverRevision, snapshot: remote, conflicts, ...(pending ? {writeId: uid()} : {}),
+    }};
+  });
+}
+
+export async function markSynced(flight, serverRevision, accountId) {
+  return writeState(await database(accountId), current => {
+    if (current.sync?.flight?.writeId !== flight.writeId) return;
+    const {flight: _flight, writeId, ...rest} = current.sync;
+    return {...current, sync: {...rest, base: serverRevision, snapshot: flight.state,
+      ...(writeId !== flight.writeId ? {writeId} : {}),
+    }};
+  });
+}
+
+export async function resolveSyncConflict(reviewed, useLocal, accountId) {
+  return writeState(await database(accountId), current => {
+    const conflict = current.sync?.conflicts?.find(item => item.id === reviewed.id);
+    if (!conflict || !sameConflict(conflict, reviewed) || current.sync.flight) return;
+    const before = backupData(current);
+    const data = validatePlannerData(resolveConflict(before, conflict, useLocal));
+    const conflicts = current.sync.conflicts.filter(item => item.id !== conflict.id);
+    return {...data, revision: current.revision + 1, sync: {
+      ...current.sync, conflicts, ...(sameConflict(before, data) ? {} : {writeId: uid()}),
+    }};
   });
 }
 
 export async function acceptPlanTransition(before, serverRevision, state, accountId) {
   const base = before.sync?.base;
   if (serverRevision !== base + 1) return;
-  const data = validatePlannerData(state);
+  const remote = validatePlannerData(state);
   return writeState(await database(accountId), current => {
-    if (current.sync?.base !== base) return;
-    let next = data;
-    const pending = current.sync.writeId;
-    if (pending) {
-      const same = (left, right) => orderedJSON(left) === orderedJSON(right);
-      next = {...current};
-      for (const field of ['plans', 'occurrences', 'drafts']) {
-        const original = new Map(before[field].map(row => [row.id, row]));
-        const remote = new Map(data[field].map(row => [row.id, row]));
-        const local = new Map(current[field].map(row => [row.id, row]));
-        const changed = [...new Set([...original.keys(), ...remote.keys()])]
-          .filter(id => !same(original.get(id), remote.get(id)));
-        for (const id of changed) {
-          if (!same(local.get(id), original.get(id))) return;
-          if (field === 'occurrences' && original.has(id)
-            && (!same(before.logs.find(row => row.sessionId === id), current.logs.find(row => row.sessionId === id))
-              || !same(before.progress.find(row => row.id === id), current.progress.find(row => row.id === id)))) return;
-          if (remote.has(id)) local.set(id, remote.get(id));
-          else local.delete(id);
-        }
-        next[field] = [...local.values()];
-      }
-      try {
-        next = validatePlannerData(next);
-      } catch {
-        return;
-      }
-    }
-    return {...next, revision: current.revision + 1,
-      sync: {base: serverRevision, ...(pending ? {writeId: uid()} : {})}};
-  });
-}
-
-export async function markSynced(base, writeId, serverRevision, accountId) {
-  return writeState(await database(accountId), current => {
-    if (current.sync?.base !== base) return;
-    const sync = current.sync.writeId === writeId
-      ? {base: serverRevision} : {...current.sync, base: serverRevision};
-    return {...current, sync};
+    if (current.sync?.base !== base || current.sync.flight) return;
+    const {state: data, conflicts, pending} = reconcile(backupData(before), backupData(current), remote,
+      validatePlannerData, current.sync.conflicts);
+    return {...data, revision: current.revision + 1, sync: {
+      base: serverRevision, snapshot: remote, conflicts, ...(pending ? {writeId: uid()} : {}),
+    }};
   });
 }
 

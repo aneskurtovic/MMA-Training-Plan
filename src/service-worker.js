@@ -19,6 +19,13 @@ self.addEventListener('activate', event => {
 self.addEventListener('fetch', event => {
   const {request} = event;
   const url = new URL(request.url);
-  if (request.method !== 'GET' || url.origin !== self.location.origin || !assets.has(url.pathname)) return;
+  if (request.method !== 'GET' || url.origin !== self.location.origin || url.pathname.startsWith('/api/')) return;
+  if (request.mode === 'navigate' && url.pathname === '/') {
+    const isCallback = url.searchParams.has('signin');
+    if (isCallback) return;
+    event.respondWith(caches.open(cacheName).then(async cache => (await cache.match('/')) ?? fetch(request)));
+    return;
+  }
+  if (!assets.has(url.pathname)) return;
   event.respondWith(caches.open(cacheName).then(async cache => (await cache.match(url.pathname)) ?? fetch(request)));
 });

@@ -1,4 +1,4 @@
-import {index, integer, jsonb, pgTable, text, timestamp, boolean, uniqueIndex} from 'drizzle-orm/pg-core';
+import {index, integer, jsonb, pgTable, primaryKey, text, timestamp, boolean, uniqueIndex} from 'drizzle-orm/pg-core';
 
 export const user = pgTable('user', {
   id: text().primaryKey(),
@@ -55,3 +55,9 @@ export const planner = pgTable('planner', {
   writeId: text('write_id').notNull(),
   state: jsonb().notNull(),
 });
+
+export const plannerWrite = pgTable('planner_write', {
+  userId: text('user_id').notNull().references(() => user.id, {onDelete: 'cascade'}),
+  writeId: text('write_id').notNull(),
+  revision: integer().notNull(),
+}, table => [primaryKey({columns: [table.userId, table.writeId]})]);

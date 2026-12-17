@@ -3,6 +3,8 @@
   import {createAuthClient} from 'better-auth/svelte';
   import {copy, destinations, featureFor, icons, type Feature, type Locale} from '../lib/shell';
   import ProfileFeature from '../lib/profile/ProfileFeature.svelte';
+  import SyncReview, {type SyncConflict} from '../lib/SyncReview.svelte';
+  import {offlineDeviceKey, rememberedUser, rememberUser} from '../lib/offline-device';
   import Today from '../lib/training/Today.svelte';
   import Week from '../lib/calendar/Week.svelte';
   import WeeklyReview from '../lib/review/WeeklyReview.svelte';
@@ -25,7 +27,9 @@
   let plannerCanWrite = $state(false);
   let profileReady = $state(false);
   let syncState = $state<SyncStatus>('loading');
-  let remoteRevision = $state<number | null>(null);
+  let conflicts = $state.raw<SyncConflict[]>([]);
+  let remembered = $state(false);
+  let trustReady = $state(false);
   let canCopy = $state(false);
   let busy = $state(false);
   let failure = $state(false);
@@ -34,27 +38,18 @@
   let sync = $state.raw<Sync>();
   let model = $state.raw<typeof import('../../planner/model.js')>();
   const auth = createAuthClient();
-  const sessionKey = 'sylar-tab-account';
   const messages = $derived(copy[locale]);
   const feature = $derived(featureFor(hash));
   const legacyVisible = $derived(hash === '#periods' || hash === '#library' || hash === '#locations' || hash === '#data');
   const profileVisible = $derived(feature === 'profile' && !legacyVisible);
 
-  function storedUser(): User | null {
-    try {
-      return JSON.parse(sessionStorage.getItem(sessionKey) ?? 'null');
-    } catch {
-      return null;
-    }
+  function setDevice(account: User | null) {
+    rememberUser(account);
+    remembered = Boolean(account);
   }
 
-  function recordUser(account: User | null) {
-    try {
-      if (account) sessionStorage.setItem(sessionKey, JSON.stringify(account));
-      else sessionStorage.removeItem(sessionKey);
-    } catch {
-      // The planner can still run if tab storage is disabled.
-    }
+  function forgetDevice() {
+    try { setDevice(null); } catch { remembered = false; }
   }
 
   function setLocale(value: Locale) {
@@ -84,13 +79,19 @@
       if (!active) return;
       model = planner;
       planner.useAccountStorage(account.id);
-      const accountConnection: Sync = accountSync(account.id, (status: SyncStatus, remote: {revision: number} | null, guest: boolean) => {
+      const accountConnection: Sync = accountSync(account.id, (status: SyncStatus, review: SyncConflict[] = [], guest = false) => {
         syncState = status;
-        remoteRevision = remote?.revision ?? null;
-        canCopy = Boolean(guest);
-        if (status === 'synced') plannerCanWrite = true;
+        conflicts = review;
+        canCopy = guest;
+        if (status === 'synced' || status === 'conflict') {
+          plannerCanWrite = true;
+          trustReady = true;
+          if (rememberedUser()?.id === account.id) {
+            try { setDevice(account); } catch { remembered = false; }
+          }
+        }
         if (status === 'signed-out') {
-          recordUser(null);
+          forgetDevice();
           window.location.reload();
         }
       });
@@ -119,11 +120,13 @@
       if (!active) return;
       account = result.user;
       googleReady = result.googleReady;
-      recordUser(account);
-    } catch {
+      if (rememberedUser()?.id !== account?.id) forgetDevice();
+      remembered = rememberedUser()?.id === account?.id && Boolean(account);
+    } catch (error) {
       if (!active) return;
-      // Preserve the existing tab-only offline resume until trusted-device access is implemented.
-      account = navigator.onLine ? null : storedUser();
+      const unreachable = error instanceof TypeError || (error instanceof DOMException && error.name === 'TimeoutError');
+      account = unreachable ? rememberedUser() : null;
+      remembered = Boolean(account);
       if (!account) {
         accountState = 'failed';
         return;
@@ -164,9 +167,25 @@
     window.addEventListener('hashchange', updateRoute);
     authInterrupted = new URL(window.location.href).searchParams.has('signin');
 
-    const refresh = () => {
-      if (plannerState === 'ready' && document.visibilityState === 'visible') void sync?.sync().then(advancePlans);
+    const lockIfUntrusted = () => {
+      if (user && !navigator.onLine && rememberedUser()?.id !== user.id) {
+        sync?.stop();
+        window.location.reload();
+        return true;
+      }
+      return false;
     };
+    const refresh = () => {
+      if (!lockIfUntrusted() && plannerState === 'ready' && document.visibilityState === 'visible') {
+        void sync?.sync().then(advancePlans);
+      }
+    };
+    const deviceChanged = (event: StorageEvent) => {
+      if (event.key !== offlineDeviceKey) return;
+      remembered = Boolean(user && rememberedUser()?.id === user.id);
+      lockIfUntrusted();
+    };
+    window.addEventListener('storage', deviceChanged);
     for (const name of ['online', 'offline', 'sylar:local-change']) window.addEventListener(name, refresh);
     document.addEventListener('visibilitychange', refresh);
     const poll = setInterval(refresh, 30000);
@@ -174,6 +193,7 @@
     return () => {
       active = false;
       clearInterval(poll);
+      window.removeEventListener('storage', deviceChanged);
       window.removeEventListener('hashchange', updateRoute);
       for (const name of ['online', 'offline', 'sylar:local-change']) window.removeEventListener(name, refresh);
       document.removeEventListener('visibilitychange', refresh);
@@ -212,28 +232,19 @@
       let pending = true;
       try {
         await sync?.sync();
-        if (model) pending = Boolean((await model.load()).sync?.writeId);
+        if (model) {
+          const local = await model.load();
+          pending = Boolean(local.sync?.writeId || local.sync?.conflicts?.length);
+        }
       } catch {
         // Signing out must stay available when local storage is unreadable.
       }
       if (pending && !window.confirm(messages.confirmSignOut)) return;
       const result = await auth.signOut();
       if (result.error) throw result.error;
-      recordUser(null);
+      sync?.stop();
+      forgetDevice();
       window.location.reload();
-    });
-  }
-
-  function downloadBackup() {
-    void action(async () => {
-      const data = model!.backupData(await model!.load());
-      const backup = JSON.stringify({format: 'sylar-mma-backup', version: 1, data}, null, 2);
-      const url = URL.createObjectURL(new Blob([backup], {type: 'application/json'}));
-      const link = document.createElement('a');
-      link.href = url;
-      link.download = 'sylar-mma-device-backup.json';
-      link.click();
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
     });
   }
 
@@ -351,14 +362,12 @@
           {#if syncState === 'retry' && plannerState === 'ready'}
             <button type="button" disabled={busy} onclick={() => action(() => sync!.sync())}>{messages.tryAgain}</button>
           {/if}
-          {#if syncState === 'conflict' && remoteRevision !== null}
-            <button type="button" disabled={busy} onclick={downloadBackup}>{messages.keepBackup}</button>
-            <button type="button" disabled={busy} onclick={() => window.confirm(messages.confirmCloud) && action(() => sync!.useAccountCopy(remoteRevision!))}>{messages.accountCopy}</button>
-          {/if}
         </div>
       {/if}
 
       <main class="studio-content" id="app-content" tabindex="-1">
+        <SyncReview items={conflicts} lang={locale} busy={busy || syncState === 'offline' || syncState === 'syncing'}
+          resolve={(item, local) => action(() => sync!.resolve(item, local))} />
         {#if model && plannerState === 'ready'}
           <div data-sylar-feature={profileVisible || feature === 'weight' ? feature : undefined}>
             <ProfileFeature {model} lang={locale}
@@ -397,6 +406,15 @@
               {/if}
               <button type="button" disabled={busy} onclick={signOut}>{messages.signOut}</button>
             </div>
+            <label class="studio-device-option">
+              <input type="checkbox" checked={remembered} disabled={busy || (!remembered && (!trustReady || (syncState !== 'synced' && syncState !== 'conflict')))}
+                onchange={(event) => {
+                  const checked = event.currentTarget.checked;
+                  void action(async () => setDevice(checked ? user : null));
+                }} />
+              {messages.rememberDevice}
+            </label>
+            <p>{messages.rememberHelp}</p>
             {@render language()}
           </div>
           <details class="studio-card">

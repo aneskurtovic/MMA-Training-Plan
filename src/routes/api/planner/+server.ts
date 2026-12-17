@@ -1,7 +1,7 @@
 import {error, json} from '@sveltejs/kit';
 import {and, eq, sql} from 'drizzle-orm';
 import {getAuth, getDatabase} from '../../../lib/server/runtime';
-import {planner} from '../../../lib/server/schema';
+import {planner, plannerWrite, user} from '../../../lib/server/schema';
 import * as model from '../../../../planner/model.js';
 import {accountStateVersion, validatePlannerData} from '../../../../planner/model.js';
 import {isPlanRequest, reviewPlan, type PlanningSnapshot, type SavedPlan} from '../../../lib/ai/activation';
@@ -164,11 +164,22 @@ export const PUT: RequestHandler = async event => {
   const compatibleVersion = state.version === 1
     ? sql`${planner.state}->>'version' = '1'`
     : sql`${planner.state}->>'version' IN ('1', '2', ${String(accountStateVersion)})`;
-  const rows = body.revision === 0
-    ? await db.insert(planner).values({...values, userId, revision: 1}).onConflictDoNothing().returning()
-    : await db.update(planner).set({...values, revision: sql`${planner.revision} + 1`})
-      .where(and(eq(planner.userId, userId), eq(planner.revision, body.revision), compatibleVersion)).returning();
-  if (rows[0]) return json({revision: rows[0].revision, writeId: rows[0].writeId});
+  const saved = await db.transaction(async tx => {
+    // Serialize writes with account removal and retries on other devices.
+    const [owner] = await tx.select({id: user.id}).from(user).where(eq(user.id, userId)).for('update');
+    if (!owner) error(401, 'Sign in first');
+    const [receipt] = await tx.select({revision: plannerWrite.revision, writeId: plannerWrite.writeId}).from(plannerWrite)
+      .where(and(eq(plannerWrite.userId, userId), eq(plannerWrite.writeId, values.writeId)));
+    if (receipt) return receipt.revision === body.revision + 1 ? receipt : undefined;
+    const [row] = body.revision === 0
+      ? await tx.insert(planner).values({...values, userId, revision: 1}).onConflictDoNothing().returning()
+      : await tx.update(planner).set({...values, revision: sql`${planner.revision} + 1`})
+        .where(and(eq(planner.userId, userId), eq(planner.revision, body.revision), compatibleVersion)).returning();
+    if (!row) return;
+    await tx.insert(plannerWrite).values({userId, writeId: row.writeId, revision: row.revision});
+    return {revision: row.revision, writeId: row.writeId};
+  });
+  if (saved) return json(saved);
 
   const live = await snapshot(db, userId);
   if (live.writeId === body.writeId && live.revision === body.revision + 1) {

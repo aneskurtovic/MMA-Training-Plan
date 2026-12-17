@@ -109,11 +109,19 @@
     }
   }
   onMount(() => {
-    const onlineStatus = () => {online = navigator.onLine;};
+    let connectionChange = 0;
+    const onlineStatus = async () => {
+      const change = ++connectionChange;
+      online = false;
+      if (!navigator.onLine) return;
+      await connection.sync();
+      await refresh();
+      if (change === connectionChange) online = navigator.onLine;
+    };
     const stateEvents = ['sylar:local-change', 'sylar:cloud-change'];
     for (const event of stateEvents) addEventListener(event, refresh);
     for (const event of ['online', 'offline']) addEventListener(event, onlineStatus);
-    onlineStatus();
+    void onlineStatus();
     void refresh();
     return () => {
       for (const event of stateEvents) removeEventListener(event, refresh);

@@ -30,3 +30,9 @@ The database volume is shared across release directories. A failed application h
 ## Verify a production release
 
 After Woodpecker passes on `main`, Hetzner picks up the revision on the next timer run, normally within a few minutes. Compare the revision from `https://sylar.aneskurtovic.com/api/health` with the passing commit in Woodpecker. On Hetzner, `systemctl list-timers sylar-deploy.timer` shows the next check and `journalctl -u sylar-deploy.service -n 80` shows the deployment result. In Grafana, query `{stack="sylar-mma"}` for the app and PostgreSQL logs.
+
+### Proposed Woodpecker trigger
+
+Keep the timer as a fallback. Subscribe a narrow Hetzner receiver to GitHub commit-status events, which Woodpecker already publishes after completing its push pipeline. Verify the GitHub webhook signature and accept only this repository, the existing `ci/woodpecker/push/pipeline` context, a successful state and the configured Woodpecker URL. An event from another branch or an older SHA can wake the receiver, but should only be accepted for dispatch if its SHA is the current `main` tip. The receiver needs only permission to start `sylar-deploy.service` via systemd. Queue the start after verification and return promptly. Log the event SHA and service result. Retain the timer for missed events, retries and branch movement.
+
+Start the service with its existing no-argument entry point. The host must still fetch the exact `main` revision, independently recheck its Woodpecker status, and stop if `main` moved. The operator SHA argument deliberately bypasses the normal CI gate and is unsuitable for automation. The existing release script remains responsible for migrations, application health, rollback and promoting `current`. A final step inside the same Woodpecker pipeline would race the completed push status, so trigger from the published result.

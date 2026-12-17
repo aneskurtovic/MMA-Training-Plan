@@ -53,6 +53,10 @@
       accept(await load());
       if (!selected) select(requests.find(item => !snapshot?.plans.some(plan => plan.requestId === item.id))?.id
         ?? requests[0]?.id ?? '');
+      if (inspected && inspected.input === reply && request && snapshot
+        && inspected.revision !== snapshot.revision) {
+        inspected = {review: reviewPlan(model, snapshot, request, reply), input: reply, revision: snapshot.revision};
+      }
       if (message === 'load') message = undefined;
     } catch {
       message = 'load';
@@ -61,8 +65,16 @@
 
   onMount(() => {
     void refresh();
-    const updateOnline = () => { online = navigator.onLine; };
-    updateOnline();
+    let connectionChange = 0;
+    const updateOnline = async () => {
+      const change = ++connectionChange;
+      online = false;
+      if (!navigator.onLine) return;
+      await connection.sync();
+      await refresh();
+      if (change === connectionChange) online = navigator.onLine;
+    };
+    void updateOnline();
     const stateEvents = ['sylar:cloud-change', 'sylar:local-change'];
     for (const name of stateEvents) window.addEventListener(name, refresh);
     for (const name of ['online', 'offline']) window.addEventListener(name, updateOnline);

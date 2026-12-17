@@ -15,18 +15,27 @@ Update this section in place at each handoff. Only record changes that exist in 
 | Field | Current checkpoint |
 | --- | --- |
 | Integration branch | `dev/sylar-accounts` |
-| Starting point | Session 13 started from the Session 12 checkpoint `7f660af` on `dev/sylar-accounts`. |
-| Integrated session IDs | 01 `d274f38`, 02 `1c98f6b`, 03 `f49eca0`, 04 `1cdcce8`, 05 `88db456`, 06 `c1f9f0c`, 07 `378e651`, 08 `d2404ec`, 09 `45fcdab` with `2a6311f`, 10 `16aafd2`, 11 `dfa0025`, and 12 `c216570`. Phase 4 worker merges are `3348053` and `5edce99`. |
+| Starting point | Phase 6 starts from `b01d179fcc1efce74adf9f2e29a6fbc916242b26`, the fetched `origin/main` and Session 13 commit. |
+| Integrated session IDs | 01 `d274f38`, 02 `1c98f6b`, 03 `f49eca0`, 04 `1cdcce8`, 05 `88db456`, 06 `c1f9f0c`, 07 `378e651`, 08 `d2404ec`, 09 `45fcdab` with `2a6311f`, 10 `16aafd2`, 11 `dfa0025`, 12 `c216570`, and 13 `b01d179`. Phase 4 worker merges are `3348053` and `5edce99`. |
 | Phase 1 checkpoint | `73d23b723dabdab6f7ec065f3f707c3ed5441142` includes the integrated foundations and verification record. |
 | Phase 2 checkpoint | `e33b34fd760f146cedc6b059ecb6d2629db83621` integrates the profile, Today, Week links and shared storage validation. The board and code are available locally on `dev/sylar-accounts`. |
 | Phase 3 checkpoint | `376199d6bc4bbd792d91dd88e24b407e36a7ba6a` includes the signed-in two-week workflow, saved review, online approval and Today handoff. This board and the code are committed locally on `dev/sylar-accounts`. |
 | Phase 4 checkpoint | `16aafd218596ce95c34c770338ca414296e3efab` integrates Week, guided training and weekly review on account storage v3. The code and this board are local on `dev/sylar-accounts`. |
-| Phase 5 checkpoint | This local checkpoint completes Session 13 on `dev/sylar-accounts`. |
-| In progress | None. Phase 5 is complete. |
-| Next | Session 14 owns [offline and reconciliation](#phase-6--finish-the-account-and-mobile-experience). Start from the commit containing this board. |
+| Phase 5 checkpoint | `b01d179` passed Woodpecker and Pages and is live on Hetzner. |
+| In progress | Session 14 is verified locally. Session 15 follows from this checkpoint. |
+| Next | Session 15 owns [account controls and mobile finish](#phase-6--finish-the-account-and-mobile-experience). |
 | Shared decisions | Existing stack, Studio + Signal, English and Bosnian, copy/paste AI exchange, no test implementation before MVP. |
 | External dependencies | The development `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` were absent. For the verified local origin, authorize `http://localhost:5173/api/auth/callback/google` on the development web client and allow the test Google account in the consent screen. The isolated development run supplied `ORIGIN`, `DATABASE_URL` and `BETTER_AUTH_SECRET`. See [development accounts](DEVELOPMENT-ACCOUNTS.md). |
-| Next handoff | Keep the [online calendar transition contract](PLANNER-STORAGE.md#phase-5-plan-lifecycle) while implementing trusted-device restart and reconciliation. Drafts can remain local while they are edited. Calendar approval rechecks the reviewed revision and local date online. |
+| Next handoff | Preserve trusted-device recovery across ordinary sign-out and revoke and purge deleted accounts. See the deployment proposal in [Deploy Sylar MMA](../deploy/README.md#proposed-woodpecker-trigger). |
+
+## Release handoff and Session 14 verification
+
+- On December 17, 2026, fetched `origin/main` and the development checkout both resolved to `b01d179fcc1efce74adf9f2e29a6fbc916242b26`. GitHub's commit status reported `ci/woodpecker/push/pipeline` success and the Pages `deploy` check succeeded. The public Hetzner health response reported `status: ok` and the same revision. No catch-up deployment was needed. The earlier delay is historical and was not diagnosed from host journals.
+- Node 24.19.0 passed `npm run check` and `npm run build`. The new planner write receipt migration applied on isolated PostgreSQL 17.9. Chromium used seeded Better Auth sessions at 390 × 844 and 1440 × 900.
+- A trusted Chromium profile closed twice while offline. The cached workout shell, saved set mark and corrected 35-minute log survived. Chromium dropped the first successful PUT response and retried. PostgreSQL advanced once and held one workout log. The rest of the calendar was identical.
+- Independent duration and note edits merged across two devices. Simultaneous 40- and 45-minute edits appeared together in Needs review. Deferral and reload retained both values. Another effort edit synchronized during deferral, and choosing 45 retained both effort and the earlier note.
+- Reconnecting with a saved AI proposal synchronized the pending actual, surfaced a new class overlap and left Friday untouched until approval. Session 13 regression checks confirmed the Friday-only replacement and a single-save manual postponed-camp revision with hold release and preserved history.
+- Live Google OAuth, physical-device install and Phase 6 deployment remain acceptance checks.
 
 ## Session 13 verification
 

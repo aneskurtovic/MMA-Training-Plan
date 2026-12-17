@@ -1,10 +1,14 @@
-import {acceptPlanApproval, acceptPlanTransition, acceptRemote, accountStateVersion, backupData, commit, hasTrainingData, load, loadGuest, markSynced, newState} from './model.js';
+import {
+  acceptPlanTransition, acceptRemote, accountStateVersion, backupData, commit, hasTrainingData,
+  load, loadGuest, markSynced, rebaseSync, resolveSyncConflict, stageSync,
+} from './model.js';
 
 export function accountSync(userId, update) {
   let running;
   let queued = false;
   let stopped = false;
-  let conflict = null;
+  let verified = false;
+  let conflicts = [];
   const headers = {'x-sylar-account': userId, 'x-sylar-planner-version': String(accountStateVersion)};
 
   async function request(method, body) {
@@ -20,6 +24,7 @@ export function accountSync(userId, update) {
       update('signed-out');
       return null;
     }
+    if (stopped) return null;
     if (method === 'POST' && response.status === 422) return {conflict: false, data: {code: 'invalid'}};
     if (!response.ok && response.status !== 409) throw new Error('Sync failed');
     return {conflict: response.status === 409, data: await response.json()};
@@ -30,34 +35,52 @@ export function accountSync(userId, update) {
   }
 
   async function transfer() {
+    let local = await load(userId);
+    conflicts = local.sync?.conflicts ?? [];
     if (!navigator.onLine) {
-      update('offline', conflict);
+      verified = false;
+      update('offline', conflicts);
       return;
     }
-    update('syncing');
-    const local = await load(userId);
+    update('syncing', conflicts);
     if (local.sync?.writeId) {
-      const base = local.sync.base;
-      const result = await request('PUT', {revision: base, writeId: local.sync.writeId, state: backupData(local)});
-      if (!result) return;
-      if (result.conflict) {
-        conflict = result.data;
-        update('conflict', conflict);
+      const staged = await stageSync(local.revision, userId);
+      if (!staged) {
+        queued = true;
         return;
       }
-      await markSynced(base, local.sync.writeId, result.data.revision, userId);
-    } else {
-      const result = await request('GET');
+      const flight = staged.sync.flight;
+      const result = await request('PUT', flight);
       if (!result) return;
-      if (result.data.revision > (local.sync?.base ?? 0)) {
-        if (await acceptRemote(local.revision, result.data.revision, result.data.state, false, userId)) changed();
-        else queued = true;
+      if (result.conflict) {
+        if (await rebaseSync(flight, result.data.revision, result.data.state, userId)) changed();
+        queued = true;
+        return;
+      }
+      await markSynced(flight, result.data.revision, userId);
+      local = await load(userId);
+      if (local.sync?.writeId) {
+        queued = true;
+        return;
       }
     }
-    conflict = null;
-    const [latest, guest] = await Promise.all([load(userId), loadGuest()]);
+
+    const result = await request('GET');
+    if (!result) return;
+    if (!local.sync?.snapshot || result.data.revision > local.sync.base) {
+      if (await acceptRemote(local.revision, result.data.revision, result.data.state, userId)) changed();
+      else {
+        queued = true;
+        return;
+      }
+    }
+    const [latest, guest] = await Promise.all([load(userId), loadGuest().catch(() => null)]);
+    if (stopped) return;
+    conflicts = latest.sync?.conflicts ?? [];
     queued ||= Boolean(latest.sync?.writeId);
-    update('synced', null, !latest.sync?.writeId && !hasTrainingData(latest) && hasTrainingData(guest));
+    verified = !queued;
+    if (verified) update(conflicts.length ? 'conflict' : 'synced', conflicts,
+      Boolean(guest && !hasTrainingData(latest) && hasTrainingData(guest)));
   }
 
   async function drain() {
@@ -67,7 +90,8 @@ export function accountSync(userId, update) {
         if (navigator.locks) await navigator.locks.request('sylar-sync:' + userId, transfer);
         else await transfer();
       } catch {
-        update(navigator.onLine ? (conflict ? 'conflict' : 'retry') : 'offline', conflict);
+        verified = false;
+        if (!stopped) update(navigator.onLine ? 'retry' : 'offline', conflicts);
         break;
       }
     }
@@ -78,7 +102,7 @@ export function accountSync(userId, update) {
     queued = true;
     running ??= drain().finally(() => {
       running = undefined;
-      if (queued) void sync();
+      if (queued && !stopped) void sync();
     });
     return running;
   }
@@ -87,17 +111,17 @@ export function accountSync(userId, update) {
     if (!navigator.onLine || stopped) return {code: 'online'};
     await sync();
     async function activate() {
-      if (stopped) return {code: 'online'};
+      if (!verified || stopped) return {code: 'online'};
       const current = await load(userId);
       if (current.revision !== reviewedRevision) return {code: 'stale'};
-      if (current.sync?.writeId || !current.sync?.base) return {code: 'pending'};
+      if (current.sync?.writeId || current.sync?.conflicts?.length || !current.sync?.base) return {code: 'pending'};
       const base = current.sync.base;
       const result = await request('POST', {requestId, revision: base});
       if (!result) return {code: 'online'};
       if (result.conflict) return {code: 'stale'};
       if (result.data.code) return result.data;
       const {planId, revision, state} = result.data;
-      if (state && await acceptPlanApproval(base, revision, state, planId, userId)) changed();
+      if (state && await acceptPlanTransition(current, revision, state, userId)) changed();
       return {planId};
     }
     const result = navigator.locks ? await navigator.locks.request('sylar-sync:' + userId, activate) : await activate();
@@ -110,10 +134,10 @@ export function accountSync(userId, update) {
     if (!navigator.onLine || stopped) return {code: 'online'};
     await sync();
     async function apply() {
-      if (stopped) return {code: 'online'};
+      if (!verified || stopped) return {code: 'online'};
       const current = await load(userId);
       if (current.revision !== reviewedRevision) return {code: 'stale'};
-      if (current.sync?.writeId || !current.sync?.base) return {code: 'pending'};
+      if (current.sync?.writeId || current.sync?.conflicts?.length || !current.sync?.base) return {code: 'pending'};
       const result = await request('POST', {transition: command, revision: current.sync.base, accepted, reviewedDate});
       if (!result) return {code: 'online'};
       if (result.conflict) return {code: 'stale'};
@@ -130,20 +154,11 @@ export function accountSync(userId, update) {
     return result;
   }
 
-  async function useAccountCopy(serverRevision) {
-    if (!conflict || conflict.revision !== serverRevision || !navigator.onLine) return;
-    const local = await load(userId);
-    const result = await request('GET');
-    if (!result) return;
-    if (result.data.revision !== serverRevision) {
-      conflict = result.data;
-      update('conflict', conflict);
-      return;
-    }
-    if (await acceptRemote(local.revision, serverRevision, result.data.state ?? newState(true), true, userId)) {
-      conflict = null;
-      changed();
-    }
+  async function resolve(reviewed, useLocal) {
+    await sync();
+    if (!verified || stopped) return;
+    const resolved = await resolveSyncConflict(reviewed, useLocal, userId);
+    if (resolved) changed();
     await sync();
   }
 
@@ -159,5 +174,5 @@ export function accountSync(userId, update) {
     await sync();
   }
 
-  return {sync, approve, transition, useAccountCopy, copyGuest, stop() { stopped = true; }};
+  return {sync, approve, transition, resolve, copyGuest, stop() { stopped = true; }};
 }
