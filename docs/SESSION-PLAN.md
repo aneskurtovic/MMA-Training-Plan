@@ -16,17 +16,20 @@ Update this section in place at each handoff. Only record changes that exist in 
 | --- | --- |
 | Integration branch | `dev/sylar-accounts` |
 | Starting point | Phase 6 starts from `b01d179fcc1efce74adf9f2e29a6fbc916242b26`, the fetched `origin/main` and Session 13 commit. |
-| Integrated session IDs | 01 `d274f38`, 02 `1c98f6b`, 03 `f49eca0`, 04 `1cdcce8`, 05 `88db456`, 06 `c1f9f0c`, 07 `378e651`, 08 `d2404ec`, 09 `45fcdab` with `2a6311f`, 10 `16aafd2`, 11 `dfa0025`, 12 `c216570`, and 13 `b01d179`. Phase 4 worker merges are `3348053` and `5edce99`. |
+| Integrated session IDs | 01 `d274f38`, 02 `1c98f6b`, 03 `f49eca0`, 04 `1cdcce8`, 05 `88db456`, 06 `c1f9f0c`, 07 `378e651`, 08 `d2404ec`, 09 `45fcdab` with `2a6311f`, 10 `16aafd2`, 11 `dfa0025`, 12 `c216570`, 13 `b01d179`, 14 `54386ed`, and 15 `c556d49`. Phase 4 worker merges are `3348053` and `5edce99`. |
 | Phase 1 checkpoint | `73d23b723dabdab6f7ec065f3f707c3ed5441142` includes the integrated foundations and verification record. |
 | Phase 2 checkpoint | `e33b34fd760f146cedc6b059ecb6d2629db83621` integrates the profile, Today, Week links and shared storage validation. The board and code are available locally on `dev/sylar-accounts`. |
 | Phase 3 checkpoint | `376199d6bc4bbd792d91dd88e24b407e36a7ba6a` includes the signed-in two-week workflow, saved review, online approval and Today handoff. This board and the code are committed locally on `dev/sylar-accounts`. |
 | Phase 4 checkpoint | `16aafd218596ce95c34c770338ca414296e3efab` integrates Week, guided training and weekly review on account storage v3. The code and this board are local on `dev/sylar-accounts`. |
 | Phase 5 checkpoint | `b01d179` passed Woodpecker and Pages and is live on Hetzner. |
-| In progress | Session 14 is verified locally. Session 15 follows from this checkpoint. |
-| Next | Session 15 owns [account controls and mobile finish](#phase-6--finish-the-account-and-mobile-experience). |
+| Session 14 checkpoint | `54386edd2fc349dae1c9fe51081e4febe78bcdd9` integrates offline recovery and reconciliation. |
+| Session 15 base | `54386edd2fc349dae1c9fe51081e4febe78bcdd9` |
+| Phase 6 checkpoint | `c556d491baf4f6c8bf3db8680be74a04c03c8c3a` integrates Session 15. Phase 6 is verified locally on `dev/sylar-accounts`. |
+| Production verification | Hetzner reports `b01d179fcc1efce74adf9f2e29a6fbc916242b26`. Woodpecker push and GitHub Pages passed for that SHA. The Phase 6 commits are local. |
+| Next | Review the open release acceptance checks below. The Woodpecker trigger is a separate deployment decision. |
 | Shared decisions | Existing stack, Studio + Signal, English and Bosnian, copy/paste AI exchange, no test implementation before MVP. |
-| External dependencies | The development `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` were absent. For the verified local origin, authorize `http://localhost:5173/api/auth/callback/google` on the development web client and allow the test Google account in the consent screen. The isolated development run supplied `ORIGIN`, `DATABASE_URL` and `BETTER_AUTH_SECRET`. See [development accounts](DEVELOPMENT-ACCOUNTS.md). |
-| Next handoff | Preserve trusted-device recovery across ordinary sign-out and revoke and purge deleted accounts. See the deployment proposal in [Deploy Sylar MMA](../deploy/README.md#proposed-woodpecker-trigger). |
+| External dependencies | Actual Google acceptance needs the development OAuth client credentials, an allowed test identity and the matching redirect URL. The production-build browser harness used `http://localhost:5193/api/auth/callback/google` with a local Google fixture. See [development accounts](DEVELOPMENT-ACCOUNTS.md). |
+| Release handoff | A signed commit-status event could start the existing Hetzner service while retaining the host-side CI gate and timer fallback. See [the proposal](../deploy/README.md#proposed-woodpecker-trigger). |
 
 ## Release handoff and Session 14 verification
 
@@ -37,12 +40,32 @@ Update this section in place at each handoff. Only record changes that exist in 
 - Reconnecting with a saved AI proposal synchronized the pending actual, surfaced a new class overlap and left Friday untouched until approval. Session 13 regression checks confirmed the Friday-only replacement and a single-save manual postponed-camp revision with hold release and preserved history.
 - Live Google OAuth, physical-device install and Phase 6 deployment remain acceptance checks.
 
+## Session 15 verification
+
+- **Build and storage.** On Node 24.19.0, `npm run check` reported zero errors or warnings and `npm run build` passed. All migrations applied in a fresh isolated PostgreSQL 17.9 database. The final build repeated the Session 14 offline, replay, merge, deferral and stale-preview checks.
+- **Account lifecycle.** Chromium exercised Google authorization, token exchange and callback against a local identity fixture. Deletion required a new session from the same identity, followed by a separate confirmation. Cancelling cleared the confirmation. PostgreSQL cascaded the user, Google linkage, sessions, planner state and write receipts. A phone with a pending offline workout reconnected, was denied access and cleared its local state. The old credential and old account header were rejected. Signup with the same Google identity received a new ID and an empty planner.
+- **Switching and recovery.** The account chooser switched to a second account with separate records. Ordinary session expiry locked access and retained the device's pending workout. Signing in again as the same account recovered that workout in one cloud revision. A shared device stayed locked after cold offline reopen.
+- **Mobile and reminders.** Chromium's installability check passed. The manifest, icons and worker were served by the production build. The English and Bosnian screens were exercised at 390 × 844 and 1440 × 900. Morning reminder opt-in and dismissal survived reload. The next-week reminder respected its chosen time, flexible work, planned rest and dismissal. The staged Pages guest planner also reopened offline.
+- **Analytics.** PostgreSQL recorded daily counts for landing and planning opens. The browser sent those actions without credentials or a referrer.
+- **Session 13 regression.** Only the selected Friday workout changed. Other workouts, independent classes, existing actuals and checklist progress were preserved. Manual and AI postponed-camp revisions published the new schedule and hold release in one save. Queued camp handover, cancellation and reflection, structural replacement and selected weekly class retention also passed.
+
+### Carryover and release acceptance
+
+| Item | Status |
+| --- | --- |
+| Week bulk actions | Week supports individual move, skip, restore and replacement with overlap review. Plan Editor has a plan-draft week-copy preview. Week still needs multi-session move, swap and general week copy. A permanent club timetable change uses end recurrence plus a new rule. |
+| Weekly Review-to-AI handoff | Review saves the optional check-in and copies a summary. Its adjust link opens the active plan, where the athlete can start a remaining-plan AI request. A direct handoff that scopes the request to remaining weeks and includes selected review feedback is open. |
+| Reminder delivery | In-app opt-ins and timing are available. App-closed delivery, OS push, and scheduled server-side weekly processing remain open. Closed-week notices are calculated while the app is open or upon return. |
+| Phase 6 release | Run Woodpecker and Pages for the approved Phase 6 SHA, apply migrations on Hetzner, and verify that the health endpoint reports that exact revision. Confirm OAuth with the real Google client and a disposable identity, physical Android and iOS installation and reload, and the consent and stale-device paths on the installed builds. Exercise a real external AI copy/paste exchange and sync near the planner request-size limit. |
+| Data retention and restore | Confirm tenant backup expiry and rehearse reconciling the latest deletion markers into an older backup before enabling traffic. Confirm an auth-secret rotation path for remembered clients with older status keys. |
+| Release automation | The immediate Woodpecker trigger is proposed. The serving revision had already caught up when checked, so the earlier delay has no host diagnosis in this checkpoint. |
+
 ## Session 13 verification
 
 - **Friday replacement.** Chromium at 390 × 844 reviewed a single AI replacement carried forward from a saved approval. A fresh 1440 × 900 browser read the saved Week from PostgreSQL. Only the Friday prescription changed. Its original prescription, other occurrences, independent recurring classes, actual logs and checklist progress were preserved.
 - **Fight camp.** Confirming an estimate kept the workout calendar intact. Postponement hid the countdown and future camp workouts while the independent class stayed available. Manual and AI revisions published the new date and phases and released the hold with a single PostgreSQL revision. The camp kept its identity, previous event data, elapsed hold history and recorded training. A queued camp postponed and restored its handover, cancellation withdrew the remaining camp work, and an optional reflection saved to the archive.
 - **Structural and weekly changes.** A structural proposal offered both plan identities. Choosing replacement archived the incumbent and preserved its history. A weekly proposal selected a club option as an independent class with a program reference. An applied draft could be submitted again without creating a calendar change or account revision.
-- **Verification scope.** Node 24.19.0 passed `npm run check` and `npm run build`. Chromium used seeded Better Auth sessions, pasted sample replies and an isolated PostgreSQL 17.9 database. Live Google OAuth, an external AI service, a physical phone and CI remain unverified for this checkpoint. Session 13 is local.
+- **Verification scope.** Node 24.19.0 passed `npm run check` and `npm run build`. Chromium used seeded Better Auth sessions, pasted sample replies and an isolated PostgreSQL 17.9 database. The original Chromium run used fixtures. The release handoff above records subsequent CI and live health verification.
 
 ## Session 12 verification
 
@@ -73,7 +96,7 @@ Update this section in place at each handoff. Only record changes that exist in 
 
 - Live Google redirect, consent and callback need a development `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`, the callback `http://localhost:5173/api/auth/callback/google` authorized on the OAuth web client and an allowed test account. The development run used seeded sessions after sign-in. Live external AI and physical phone hardware were outside this verification.
 - Weekly closing derives statuses from the currently saved schedule and actual logs on view or while the page is open. Older weeks expose their own grouped notice through Week. Server background delivery and push remain deferred. Plan pause, withdrawal and camp integration depend on Phase 5. Trusted-device restart and conflict reconciliation remain Session 14.
-- A permanent timetable change uses end recurrence plus add recurring class. Bulk move, swap and week-copy previews are outstanding. The optional check-in and copyable weekly summary are available. The review-to-scoped-AI-adjustment handoff depends on the Phase 5 draft and revision flows.
+- A permanent timetable change uses end recurrence plus add recurring class. See the Phase 6 carryover table for current bulk-action and Weekly Review handoff status.
 
 ## Phase 3 verification
 
