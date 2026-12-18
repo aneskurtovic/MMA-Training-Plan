@@ -9,6 +9,28 @@ The goal is a phone that works between sets and a desktop that makes a whole wee
 | Today, Workout, Week, Plan | [Training mobile](training-mobile.png) | [Training desktop](training-desktop.png) |
 | AI planning, Weight, Profile, Weekly review | [Management mobile](management-mobile.png) | [Management desktop](management-desktop.png) |
 
+## Preview the approved mockups
+
+Each phone board reads left to right. Each desktop board follows the same order across the top row, then the bottom row.
+
+<details>
+<summary>Today, Workout, Week and Plan</summary>
+
+![Mobile views of Today, bench press logging, the weekly agenda and fight camp](training-mobile.png)
+
+![Desktop views of Today, bench press logging, the weekly calendar and fight camp](training-desktop.png)
+
+</details>
+
+<details>
+<summary>AI planning, Weight, Profile and Weekly review</summary>
+
+![Mobile views of AI planning, weight history, athlete settings and weekly review](management-mobile.png)
+
+![Desktop views of AI planning, weight history, athlete settings and weekly review](management-desktop.png)
+
+</details>
+
 ## Boundaries
 
 Use [product invariants](../INVARIANTS.md), [user flows](../USER-FLOWS.md) and current working behavior to review every change. Record discrepancies before replacing controls. Preserve [storage and synchronization](../PLANNER-STORAGE.md), auth, routes, IDs, permissions, validation, locale keys, backup formats and AI exchange schemas. No migration, new service, external model calls or new analytics. Keep the signed-out experience, guest planner and legacy tools working. Redesign only the signed-in surfaces listed here.
