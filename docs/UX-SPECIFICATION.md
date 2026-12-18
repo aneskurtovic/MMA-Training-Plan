@@ -1,5 +1,7 @@
 # Mobile and desktop experience
 
+See the [approved refined hybrid direction and implementation sequence](refined-hybrid/README.md) for the eight signed-in screens and their [acceptance checks](refined-hybrid/ACCEPTANCE.md).
+
 Design for an athlete holding a phone between activities. Put the next action first. Keep JSON within the exchange screen. All names below are working labels. Preserve English and Bosnian UI support and the language of user-entered content.
 
 ## First visit and required profile
